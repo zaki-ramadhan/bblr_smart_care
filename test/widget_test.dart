@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {
-  testWidgets('renders five-tab shell', (tester) async {
+  testWidgets('navigates from splash to login', (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
 
     await tester.pumpWidget(
@@ -18,15 +18,16 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
+    
+    // Check for Splash screen initially
     expect(find.text('BBLR Smart Care'), findsOneWidget);
-    expect(find.text('Beranda'), findsAtLeastNWidgets(1));
-    expect(find.text('Input BB'), findsOneWidget);
-    expect(find.text('Grafik'), findsOneWidget);
-    expect(find.text('Pengingat'), findsOneWidget);
-    expect(find.text('Alert'), findsOneWidget);
+    
+    // Wait for the simulated auth check delay (2 seconds)
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    // Should now be on Login Page
+    expect(find.text('Selamat Datang'), findsOneWidget);
+    expect(find.text('Masuk'), findsAtLeastNWidgets(1));
   });
 }
 

@@ -6,9 +6,12 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../core/widgets/app_surface_card.dart';
-import '../widgets/weight_entry_form_sheet.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../features/shared/presentation/widgets/baby_profile_card.dart';
+import '../widgets/weight_entry_form.dart';
 
 class WeightInputPage extends StatelessWidget {
   const WeightInputPage({super.key});
@@ -16,76 +19,102 @@ class WeightInputPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = AppScope.watch(context);
+    final baby = controller.baby;
 
     return AppShellScaffold(
       currentTab: AppTab.weight,
       title: 'Input Berat Badan',
       subtitle:
           'Gunakan form yang konsisten agar riwayat timbang tetap rapi dan valid.',
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => WeightEntryFormSheet.show(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Tambah'),
-      ),
       body: Column(
         children: [
-          AppSurfaceCard(
-            child: Row(
-              children: [
-                const Icon(AppIcons.info, size: 18),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'Field inti: tanggal, jam, berat badan, dan catatan singkat. Validasi menolak berat 0 gram.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (controller.entries.isEmpty)
-            const AppEmptyState(
-              title: 'Belum ada data timbang',
+          if (baby != null && baby.hasIdentity) ...[
+            BabyProfileCard(baby: baby),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (controller.isLoading && !controller.hasLoaded)
+            const AppLoadingState()
+          else if (baby == null || !baby.hasIdentity)
+            AppEmptyState(
+              title: 'Data bayi belum tersedia',
               description:
-                  'Tambahkan catatan pertama untuk mulai memantau pertumbuhan.',
+                  'Profil bayi belum ada, jadi form timbang belum bisa digunakan.',
+              actionLabel: 'Lihat Profil',
+              onAction: () => controller.setTab(AppTab.profile),
             )
-          else
-            ...controller.entries.reversed.map((entry) {
-              final formattedDate = DateFormat(
-                'dd MMM yyyy, HH:mm',
-              ).format(entry.measuredAt);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: AppSurfaceCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
+          else if (controller.hasLoadError && controller.entries.isEmpty)
+            AppEmptyState(
+              title: 'Riwayat timbang belum siap',
+              description:
+                  controller.loadErrorMessage ?? 'Data timbang gagal dimuat.',
+              actionLabel: 'Coba lagi',
+              onAction: controller.retryLoad,
+            )
+          else ...[
+            const WeightEntryForm(showTitle: false),
+            const SizedBox(height: AppSpacing.md),
+            if (controller.entries.isEmpty)
+              const AppEmptyState(
+                title: 'Belum ada data timbang',
+                description:
+                    'Tambahkan catatan pertama untuk mulai memantau pertumbuhan.',
+              )
+            else ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Riwayat terbaru',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ...controller.entries.reversed.map((entry) {
+                final formattedDate = DateFormat(
+                  'dd MMM yyyy, HH:mm',
+                ).format(entry.measuredAt);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: AppSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${entry.weightGram} gram',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary600,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          formattedDate,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (entry.note.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
-                            '${entry.weightGram} gram',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const Spacer(),
-                          Text(
-                            formattedDate,
+                            entry.note,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
-                      ),
-                      if (entry.note.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          entry.note,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ],
+          ],
         ],
       ),
     );

@@ -8,10 +8,18 @@ class ReminderSetting {
     required this.enabled,
   });
 
+  const ReminderSetting.empty()
+    : hour = 0,
+      minute = 0,
+      timezone = '',
+      enabled = false;
+
   final int hour;
   final int minute;
   final String timezone;
   final bool enabled;
+
+  bool get isConfigured => timezone.isNotEmpty;
 
   TimeOfDay get timeOfDay => TimeOfDay(hour: hour, minute: minute);
 

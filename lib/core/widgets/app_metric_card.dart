@@ -24,12 +24,12 @@ class AppMetricCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: 12),
           Text(
             value,
             style: Theme.of(
               context,
-            ).textTheme.titleLarge?.copyWith(color: valueColor),
+            ).textTheme.headlineSmall?.copyWith(color: valueColor),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(caption, style: Theme.of(context).textTheme.bodySmall),

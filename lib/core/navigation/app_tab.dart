@@ -23,10 +23,10 @@ enum AppTab {
     activeIcon: AppIcons.reminder,
     inactiveIcon: AppIcons.reminderOutline,
   ),
-  alert(
-    label: 'Alert',
-    activeIcon: AppIcons.alert,
-    inactiveIcon: AppIcons.alertOutline,
+  profile(
+    label: 'Profil',
+    activeIcon: AppIcons.person,
+    inactiveIcon: AppIcons.personOutline,
   );
 
   const AppTab({

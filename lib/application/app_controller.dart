@@ -8,6 +8,9 @@ import '../data/models/reminder_setting.dart';
 import '../data/models/weight_entry.dart';
 import '../data/repositories/care_repository.dart';
 import '../services/notification/app_notification_service.dart';
+import '../core/navigation/app_tab.dart';
+
+enum AuthStatus { initial, authenticated, unauthenticated }
 
 class AppController extends ChangeNotifier {
   AppController({
@@ -19,6 +22,18 @@ class AppController extends ChangeNotifier {
   final CareRepository _repository;
   final AppNotificationService _notificationService;
 
+  AuthStatus _authStatus = AuthStatus.initial;
+  AuthStatus get authStatus => _authStatus;
+
+  AppTab _currentTab = AppTab.home;
+  AppTab get currentTab => _currentTab;
+
+  void setTab(AppTab tab) {
+    if (_currentTab == tab) return;
+    _currentTab = tab;
+    notifyListeners();
+  }
+
   bool _isLoading = true;
   bool _didLoad = false;
   String? _loadErrorMessage;
@@ -29,6 +44,8 @@ class AppController extends ChangeNotifier {
   List<CareNotification> _notifications = const [];
 
   bool get isLoading => _isLoading;
+  bool get hasLoaded => _didLoad;
+  bool get hasLoadError => _loadErrorMessage != null;
   String? get loadErrorMessage => _loadErrorMessage;
   BabyProfile? get baby => _baby;
   List<WeightEntry> get entries => _entries;
@@ -51,8 +68,8 @@ class AppController extends ChangeNotifier {
   int get unreadNotificationCount =>
       _notifications.where((item) => item.unread).length;
 
-  Future<void> load() async {
-    if (_didLoad) {
+  Future<void> load({bool force = false}) async {
+    if (_didLoad && !force) {
       return;
     }
 
@@ -61,24 +78,49 @@ class AppController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _notificationService.initialize();
-      await _notificationService.requestPermissions();
-
-      _baby = await _repository.getBabyProfile();
-      _entries = await _repository.getWeightEntries();
-      _reminder = await _repository.getReminderSetting();
-      _alerts = await _repository.getAlerts();
-      _notifications = await _repository.getNotifications();
+      await _initializeNotifications();
+      
+      // Simulating splash and auth check
+      await Future.delayed(const Duration(seconds: 2));
+      _authStatus = AuthStatus.unauthenticated;
+      
+      await _reloadAllState();
 
       _didLoad = true;
-      _isLoading = false;
-      notifyListeners();
-    } catch (_) {
-      _isLoading = false;
+    } catch (error, stackTrace) {
+      debugPrint('AppController.load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
       _loadErrorMessage = 'Data aplikasi gagal dimuat.';
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
+
+  Future<AppActionResult> login(String email, String password) async {
+    return _guardAction(
+      successMessage: 'Berhasil masuk.',
+      failureMessage: 'Gagal masuk. Periksa kembali email dan password.',
+      action: () async {
+        await Future.delayed(const Duration(seconds: 1));
+        _authStatus = AuthStatus.authenticated;
+        _currentTab = AppTab.home;
+      },
+    );
+  }
+
+  Future<AppActionResult> logout() async {
+    return _guardAction(
+      successMessage: 'Berhasil keluar.',
+      failureMessage: 'Gagal keluar.',
+      action: () async {
+        await Future.delayed(const Duration(milliseconds: 500));
+        _authStatus = AuthStatus.unauthenticated;
+      },
+    );
+  }
+
+  Future<void> retryLoad() => load(force: true);
 
   Future<AppActionResult> addWeightEntry({
     required int weightGram,
@@ -102,7 +144,7 @@ class AppController extends ChangeNotifier {
           message: 'Catatan timbang terbaru sudah masuk ke riwayat.',
           channel: NotificationChannel.inApp,
         );
-        await _reloadMutableState();
+        await _reloadAllState();
       },
     );
   }
@@ -139,7 +181,7 @@ class AppController extends ChangeNotifier {
               : 'Pengingat harian tidak akan dikirim sampai diaktifkan lagi.',
           channel: NotificationChannel.localReminder,
         );
-        await _reloadMutableState();
+        await _reloadAllState();
       },
     );
   }
@@ -168,7 +210,7 @@ class AppController extends ChangeNotifier {
           message: 'Jadwal timbang harian sudah diubah.',
           channel: NotificationChannel.localReminder,
         );
-        await _reloadMutableState();
+        await _reloadAllState();
       },
     );
   }
@@ -184,7 +226,7 @@ class AppController extends ChangeNotifier {
           message: 'Status alert sudah ditandai selesai.',
           channel: NotificationChannel.inApp,
         );
-        await _reloadMutableState();
+        await _reloadAllState();
       },
     );
   }
@@ -195,7 +237,7 @@ class AppController extends ChangeNotifier {
       failureMessage: 'Notifikasi gagal diperbarui.',
       action: () async {
         await _repository.markAllNotificationsRead();
-        await _reloadMutableState();
+        await _reloadAllState();
       },
     );
   }
@@ -216,7 +258,13 @@ class AppController extends ChangeNotifier {
     );
   }
 
-  Future<void> _reloadMutableState() async {
+  Future<void> _initializeNotifications() async {
+    await _notificationService.initialize();
+    await _notificationService.requestPermissions();
+  }
+
+  Future<void> _reloadAllState() async {
+    _baby = await _repository.getBabyProfile();
     _entries = await _repository.getWeightEntries();
     _reminder = await _repository.getReminderSetting();
     _alerts = await _repository.getAlerts();
@@ -232,7 +280,9 @@ class AppController extends ChangeNotifier {
       await action();
       notifyListeners();
       return AppActionResult.success(successMessage);
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('AppController action failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
       return AppActionResult.failure(failureMessage);
     }
   }

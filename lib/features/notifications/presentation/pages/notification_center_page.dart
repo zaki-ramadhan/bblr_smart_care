@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../application/app_scope.dart';
+import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_feedback.dart';
+import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 
 class NotificationCenterPage extends StatelessWidget {
@@ -38,9 +40,22 @@ class NotificationCenterPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-        children: controller.notifications.isEmpty
-            ? const [
+        children: controller.isLoading && !controller.hasLoaded
+            ? const [AppLoadingState()]
+            : controller.hasLoadError && controller.notifications.isEmpty
+            ? [
                 AppEmptyState(
+                  title: 'Notifikasi belum siap',
+                  description:
+                      controller.loadErrorMessage ??
+                      'Riwayat notifikasi gagal dimuat.',
+                  actionLabel: 'Coba lagi',
+                  onAction: controller.retryLoad,
+                ),
+              ]
+            : controller.notifications.isEmpty
+            ? [
+                const AppEmptyState(
                   title: 'Belum ada notifikasi',
                   description: 'Riwayat notifikasi akan muncul di halaman ini.',
                 ),

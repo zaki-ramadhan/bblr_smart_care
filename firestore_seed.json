@@ -1,0 +1,119 @@
+{
+  "users": [
+    {
+      "id": "user-parent-001",
+      "displayName": "Ibu Aini",
+      "email": "ibu.aini@example.com",
+      "role": "parent",
+      "activeBabyId": "baby-001",
+      "babyIds": ["baby-001"]
+    },
+    {
+      "id": "user-admin-001",
+      "displayName": "Admin Klinik",
+      "email": "admin.bblr@example.com",
+      "role": "admin",
+      "activeBabyId": "baby-001",
+      "babyIds": ["baby-001"]
+    }
+  ],
+  "babies": [
+    {
+      "id": "baby-001",
+      "name": "Aini Zhafira",
+      "ageDays": 28,
+      "categoryLabel": "BBLR",
+      "targetMinGainGram": 20,
+      "targetMaxGainGram": 30,
+      "caregiverIds": ["user-parent-001", "user-admin-001"],
+      "weight_entries": [
+        {
+          "id": "weight-1",
+          "measuredAt": "2026-05-15T08:00:00+07:00",
+          "weightGram": 1850,
+          "note": "Pagi hari sebelum menyusu."
+        },
+        {
+          "id": "weight-2",
+          "measuredAt": "2026-05-16T08:00:00+07:00",
+          "weightGram": 1910,
+          "note": ""
+        },
+        {
+          "id": "weight-3",
+          "measuredAt": "2026-05-17T08:00:00+07:00",
+          "weightGram": 1990,
+          "note": ""
+        },
+        {
+          "id": "weight-4",
+          "measuredAt": "2026-05-18T08:00:00+07:00",
+          "weightGram": 2050,
+          "note": ""
+        },
+        {
+          "id": "weight-5",
+          "measuredAt": "2026-05-19T08:00:00+07:00",
+          "weightGram": 2110,
+          "note": ""
+        },
+        {
+          "id": "weight-6",
+          "measuredAt": "2026-05-20T08:00:00+07:00",
+          "weightGram": 2150,
+          "note": ""
+        },
+        {
+          "id": "weight-7",
+          "measuredAt": "2026-05-21T08:00:00+07:00",
+          "weightGram": 2190,
+          "note": "Bayi tenang, sesi timbang berjalan baik."
+        }
+      ],
+      "reminder_settings": {
+        "id": "daily",
+        "hour": 8,
+        "minute": 0,
+        "timezone": "Asia/Jakarta",
+        "enabled": true,
+        "repeatDaily": true
+      },
+      "alerts": [
+        {
+          "id": "alert-1",
+          "title": "Kenaikan 2 hari perlu dipantau",
+          "message": "Pastikan sesi timbang dilakukan pada jam yang sama setiap hari.",
+          "severity": "medium",
+          "resolved": false,
+          "createdAt": "2026-05-21T09:00:00+07:00"
+        },
+        {
+          "id": "alert-2",
+          "title": "ASI dan rutinitas timbang",
+          "message": "Jaga pola menyusu dan dokumentasikan hasil timbang harian.",
+          "severity": "low",
+          "resolved": false,
+          "createdAt": "2026-05-20T08:15:00+07:00"
+        }
+      ],
+      "notification_inbox": [
+        {
+          "id": "notif-1",
+          "title": "Pengingat aktif",
+          "message": "Jadwal timbang harian aktif pukul 08:00.",
+          "channel": "localReminder",
+          "unread": true,
+          "createdAt": "2026-05-21T07:30:00+07:00"
+        },
+        {
+          "id": "notif-2",
+          "title": "Berat naik sesuai target",
+          "message": "Kenaikan harian terakhir berada di atas target minimal.",
+          "channel": "inApp",
+          "unread": false,
+          "createdAt": "2026-05-20T08:30:00+07:00"
+        }
+      ]
+    }
+  ]
+}

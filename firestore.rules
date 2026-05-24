@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userDoc(request.auth.uid).data.role == 'admin';
+    }
+
+    function canAccessBaby(babyId) {
+      return isSignedIn() &&
+        (
+          isAdmin() ||
+          request.auth.uid in get(/databases/$(database)/documents/babies/$(babyId)).data.caregiverIds
+        );
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if false;
+    }
+
+    match /babies/{babyId} {
+      allow read: if canAccessBaby(babyId);
+      allow create: if isAdmin();
+      allow update: if canAccessBaby(babyId);
+      allow delete: if false;
+
+      match /weight_entries/{entryId} {
+        allow read: if canAccessBaby(babyId);
+        allow create: if canAccessBaby(babyId);
+        allow update: if canAccessBaby(babyId);
+        allow delete: if isAdmin();
+      }
+
+      match /reminder_settings/{settingId} {
+        allow read: if canAccessBaby(babyId);
+        allow create: if canAccessBaby(babyId);
+        allow update: if canAccessBaby(babyId);
+        allow delete: if false;
+      }
+
+      match /alerts/{alertId} {
+        allow read: if canAccessBaby(babyId);
+        allow create: if canAccessBaby(babyId);
+        allow update: if canAccessBaby(babyId);
+        allow delete: if isAdmin();
+      }
+
+      match /notification_inbox/{notificationId} {
+        allow read: if canAccessBaby(babyId);
+        allow create: if canAccessBaby(babyId);
+        allow update: if canAccessBaby(babyId);
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

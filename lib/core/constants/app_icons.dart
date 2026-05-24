@@ -11,6 +11,8 @@ abstract final class AppIcons {
   static const reminderOutline = Icons.notifications_outlined;
   static const alert = Icons.warning_rounded;
   static const alertOutline = Icons.warning_amber_outlined;
+  static const person = Icons.person_rounded;
+  static const personOutline = Icons.person_outlined;
   static const baby = Icons.child_care_rounded;
   static const calendar = Icons.calendar_month_outlined;
   static const clock = Icons.schedule_outlined;

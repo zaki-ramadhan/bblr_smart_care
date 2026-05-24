@@ -8,6 +8,14 @@ class BabyProfile {
     required this.targetMaxGainGram,
   });
 
+  const BabyProfile.empty()
+    : id = '',
+      name = '',
+      ageDays = 0,
+      categoryLabel = '',
+      targetMinGainGram = 0,
+      targetMaxGainGram = 0;
+
   final String id;
   final String name;
   final int ageDays;
@@ -15,6 +23,10 @@ class BabyProfile {
   final int targetMinGainGram;
   final int targetMaxGainGram;
 
+  bool get hasIdentity => id.isNotEmpty && name.isNotEmpty;
+
   String get targetRangeLabel =>
-      '$targetMinGainGram-$targetMaxGainGram gram/hari';
+      hasIdentity && targetMinGainGram > 0 && targetMaxGainGram > 0
+      ? '$targetMinGainGram-$targetMaxGainGram gram/hari'
+      : '-';
 }

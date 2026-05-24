@@ -16,88 +16,225 @@ class FirebaseCareRepository implements CareRepository {
   final FirebaseFirestore _firestore;
   final String babyId;
 
+  DocumentReference<Map<String, dynamic>> get _babyRef =>
+      _firestore.collection('babies').doc(babyId);
+
+  CollectionReference<Map<String, dynamic>> get _weightEntriesRef =>
+      _babyRef.collection('weight_entries');
+
+  DocumentReference<Map<String, dynamic>> get _reminderRef =>
+      _babyRef.collection('reminder_settings').doc('daily');
+
+  CollectionReference<Map<String, dynamic>> get _alertsRef =>
+      _babyRef.collection('alerts');
+
+  CollectionReference<Map<String, dynamic>> get _notificationsRef =>
+      _babyRef.collection('notification_inbox');
+
   @override
   Future<void> addNotification(CareNotification notification) {
-    return _firestore
-        .collection('notification_inbox')
-        .doc(notification.id)
-        .set({
-          'title': notification.title,
-          'message': notification.message,
-          'createdAt': Timestamp.fromDate(notification.createdAt),
-          'channel': notification.channel.name,
-          'unread': notification.unread,
-          'babyId': babyId,
-        });
+    return _notificationsRef.doc(notification.id).set({
+      'title': notification.title,
+      'message': notification.message,
+      'createdAt': Timestamp.fromDate(notification.createdAt),
+      'channel': notification.channel.name,
+      'unread': notification.unread,
+      'babyId': babyId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   @override
   Future<List<AlertItem>> getAlerts() async {
-    throw UnimplementedError(
-      'Wire alert query after Firebase project is configured.',
-    );
+    final snapshot = await _alertsRef
+        .orderBy('createdAt', descending: true)
+        .get();
+    return snapshot.docs.map(_alertFromDocument).toList();
   }
 
   @override
   Future<BabyProfile> getBabyProfile() async {
-    throw UnimplementedError(
-      'Wire baby profile query after Firebase project is configured.',
+    final snapshot = await _babyRef.get();
+    if (!snapshot.exists) {
+      return const BabyProfile.empty();
+    }
+
+    final data = snapshot.data()!;
+    return BabyProfile(
+      id: snapshot.id,
+      name: data['name'] as String? ?? '',
+      ageDays: data['ageDays'] as int? ?? 0,
+      categoryLabel: data['categoryLabel'] as String? ?? 'BBLR',
+      targetMinGainGram: data['targetMinGainGram'] as int? ?? 20,
+      targetMaxGainGram: data['targetMaxGainGram'] as int? ?? 30,
     );
   }
 
   @override
   Future<List<CareNotification>> getNotifications() async {
-    throw UnimplementedError(
-      'Wire notification query after Firebase project is configured.',
-    );
+    final snapshot = await _notificationsRef
+        .orderBy('createdAt', descending: true)
+        .get();
+    return snapshot.docs.map(_notificationFromDocument).toList();
   }
 
   @override
   Future<ReminderSetting> getReminderSetting() async {
-    throw UnimplementedError(
-      'Wire reminder query after Firebase project is configured.',
+    final snapshot = await _reminderRef.get();
+    if (!snapshot.exists) {
+      return const ReminderSetting.empty();
+    }
+
+    final data = snapshot.data()!;
+    return ReminderSetting(
+      hour: data['hour'] as int? ?? 8,
+      minute: data['minute'] as int? ?? 0,
+      timezone: data['timezone'] as String? ?? 'Asia/Jakarta',
+      enabled: data['enabled'] as bool? ?? true,
     );
   }
 
   @override
   Future<List<WeightEntry>> getWeightEntries() async {
-    throw UnimplementedError(
-      'Wire weight entry query after Firebase project is configured.',
-    );
+    final snapshot = await _weightEntriesRef.orderBy('measuredAt').get();
+    return snapshot.docs.map(_weightEntryFromDocument).toList();
   }
 
   @override
   Future<void> markAlertResolved(String alertId) async {
-    await _firestore.collection('alerts').doc(alertId).update({
+    await _alertsRef.doc(alertId).update({
       'resolved': true,
+      'resolvedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 
   @override
   Future<void> markAllNotificationsRead() async {
-    throw UnimplementedError(
-      'Wire bulk notification update after Firebase project is configured.',
-    );
+    final unreadSnapshot = await _notificationsRef
+        .where('unread', isEqualTo: true)
+        .get();
+    if (unreadSnapshot.docs.isEmpty) {
+      return;
+    }
+
+    final batch = _firestore.batch();
+    for (final doc in unreadSnapshot.docs) {
+      batch.update(doc.reference, {
+        'unread': false,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+
+  @override
+  Future<void> saveBabyProfile(BabyProfile profile) async {
+    await _babyRef.set({
+      'name': profile.name,
+      'ageDays': profile.ageDays,
+      'categoryLabel': profile.categoryLabel,
+      'targetMinGainGram': profile.targetMinGainGram,
+      'targetMaxGainGram': profile.targetMaxGainGram,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<void> saveAlert(AlertItem alert) async {
+    await _alertsRef.doc(alert.id).set({
+      'title': alert.title,
+      'message': alert.message,
+      'severity': alert.severity.name,
+      'resolved': alert.resolved,
+      'createdAt': Timestamp.fromDate(alert.createdAt),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   @override
   Future<void> saveReminderSetting(ReminderSetting setting) async {
-    await _firestore.collection('reminder_settings').doc(babyId).set({
+    await _reminderRef.set({
       'hour': setting.hour,
       'minute': setting.minute,
       'timezone': setting.timezone,
       'enabled': setting.enabled,
+      'repeatDaily': true,
       'babyId': babyId,
-    });
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   @override
   Future<void> saveWeightEntry(WeightEntry entry) async {
-    await _firestore.collection('weight_entries').doc(entry.id).set({
+    await _weightEntriesRef.doc(entry.id).set({
       'babyId': babyId,
       'measuredAt': Timestamp.fromDate(entry.measuredAt),
       'weightGram': entry.weightGram,
       'note': entry.note,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  AlertItem _alertFromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? const <String, dynamic>{};
+    return AlertItem(
+      id: doc.id,
+      title: data['title'] as String? ?? '',
+      message: data['message'] as String? ?? '',
+      severity: _severityFromString(data['severity'] as String?),
+      createdAt: _timestampToDateTime(data['createdAt']),
+      resolved: data['resolved'] as bool? ?? false,
+    );
+  }
+
+  CareNotification _notificationFromDocument(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? const <String, dynamic>{};
+    return CareNotification(
+      id: doc.id,
+      title: data['title'] as String? ?? '',
+      message: data['message'] as String? ?? '',
+      createdAt: _timestampToDateTime(data['createdAt']),
+      channel: _channelFromString(data['channel'] as String?),
+      unread: data['unread'] as bool? ?? true,
+    );
+  }
+
+  WeightEntry _weightEntryFromDocument(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? const <String, dynamic>{};
+    return WeightEntry(
+      id: doc.id,
+      measuredAt: _timestampToDateTime(data['measuredAt']),
+      weightGram: data['weightGram'] as int? ?? 0,
+      note: data['note'] as String? ?? '',
+    );
+  }
+
+  DateTime _timestampToDateTime(Object? value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
+  AlertSeverity _severityFromString(String? value) {
+    return switch (value) {
+      'high' => AlertSeverity.high,
+      'medium' => AlertSeverity.medium,
+      _ => AlertSeverity.low,
+    };
+  }
+
+  NotificationChannel _channelFromString(String? value) {
+    return switch (value) {
+      'push' => NotificationChannel.push,
+      'localReminder' => NotificationChannel.localReminder,
+      _ => NotificationChannel.inApp,
+    };
   }
 }

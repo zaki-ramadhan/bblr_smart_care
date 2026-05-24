@@ -26,42 +26,42 @@ abstract final class AppTheme {
 
     final textTheme = GoogleFonts.interTextTheme(base.textTheme).copyWith(
       headlineLarge: GoogleFonts.inter(
-        fontSize: 28,
+        fontSize: 34,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
       ),
       headlineSmall: GoogleFonts.inter(
-        fontSize: 22,
+        fontSize: 26,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
       ),
       titleLarge: GoogleFonts.inter(
-        fontSize: 18,
+        fontSize: 22,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
       ),
       titleMedium: GoogleFonts.inter(
-        fontSize: 15,
+        fontSize: 18,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
       bodyLarge: GoogleFonts.inter(
-        fontSize: 15,
+        fontSize: 18,
         fontWeight: FontWeight.w500,
         color: AppColors.textPrimary,
       ),
       bodyMedium: GoogleFonts.inter(
-        fontSize: 13,
+        fontSize: 16,
         fontWeight: FontWeight.w500,
         color: AppColors.textSecondary,
       ),
       bodySmall: GoogleFonts.inter(
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: FontWeight.w500,
         color: AppColors.textMuted,
       ),
       labelLarge: GoogleFonts.inter(
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w700,
         color: AppColors.textOnDark,
       ),
@@ -69,6 +69,13 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _FadeTransitionBuilder(),
+          TargetPlatform.iOS: _FadeTransitionBuilder(),
+          TargetPlatform.windows: _FadeTransitionBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
@@ -76,6 +83,7 @@ abstract final class AppTheme {
         centerTitle: false,
         elevation: 0,
         titleTextStyle: textTheme.titleLarge,
+        iconTheme: const IconThemeData(size: 24),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -93,28 +101,34 @@ abstract final class AppTheme {
           foregroundColor: AppColors.textOnDark,
           disabledBackgroundColor: AppColors.primary100,
           disabledForegroundColor: AppColors.textMuted,
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(100),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
           textStyle: textTheme.titleMedium,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary700,
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(50),
           side: const BorderSide(color: AppColors.primary600),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(100),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+          textStyle: textTheme.titleMedium,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary700,
           textStyle: textTheme.titleMedium,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 76,
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primary100,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -122,7 +136,7 @@ abstract final class AppTheme {
               ? AppColors.primary700
               : AppColors.textMuted;
           return GoogleFonts.inter(
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: color,
           );
@@ -131,22 +145,26 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        hintStyle: textTheme.bodyMedium,
+        hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
         labelStyle: textTheme.bodyMedium,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
+          horizontal: 24,
+          vertical: 17,
+        ),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 56,
+          minHeight: 48,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(100),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(100),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(100),
           borderSide: const BorderSide(color: AppColors.primary600, width: 1.2),
         ),
       ),
@@ -167,6 +185,25 @@ abstract final class AppTheme {
         color: AppColors.border,
         thickness: 1,
       ),
+    );
+  }
+}
+
+
+class _FadeTransitionBuilder extends PageTransitionsBuilder {
+  const _FadeTransitionBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+      child: child,
     );
   }
 }

@@ -6,6 +6,9 @@ import 'bootstrap/app_bootstrap.dart';
 import 'core/navigation/app_tab.dart';
 import 'core/theme/app_theme.dart';
 import 'features/shell/presentation/pages/root_tab_page.dart';
+import 'features/alerts/presentation/pages/alerts_page.dart';
+import 'features/splash/presentation/pages/splash_page.dart';
+import 'features/auth/presentation/pages/login_page.dart';
 
 class BblrSmartCareApp extends StatefulWidget {
   const BblrSmartCareApp({super.key, AppBootstrap? bootstrap})
@@ -39,11 +42,25 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
   Widget build(BuildContext context) {
     return AppScope(
       controller: _controller,
-      child: MaterialApp(
-        title: 'BBLR Smart Care',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: const RootTabPage(currentTab: AppTab.home),
+      child: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, child) {
+          final home = switch (_controller.authStatus) {
+            AuthStatus.initial => const SplashPage(),
+            AuthStatus.authenticated => const RootTabPage(),
+            AuthStatus.unauthenticated => const LoginPage(),
+          };
+
+          return MaterialApp(
+            title: 'BBLR Smart Care',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: home,
+            routes: {
+              '/alerts': (context) => const AlertsPage(),
+            },
+          );
+        },
       ),
     );
   }

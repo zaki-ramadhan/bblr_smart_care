@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -26,7 +27,9 @@ class LocalNotificationService implements AppNotificationService {
 
     try {
       await _plugin.cancel(id: _notificationId);
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      _logError('cancelDailyReminder', error, stackTrace);
+    }
   }
 
   @override
@@ -49,7 +52,8 @@ class LocalNotificationService implements AppNotificationService {
       _initialized = true;
     } on MissingPluginException {
       _initialized = false;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      _logError('initialize', error, stackTrace);
       _initialized = false;
     }
   }
@@ -71,7 +75,9 @@ class LocalNotificationService implements AppNotificationService {
             IOSFlutterLocalNotificationsPlugin
           >()
           ?.requestPermissions(alert: true, badge: true, sound: true);
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      _logError('requestPermissions', error, stackTrace);
+    }
   }
 
   @override
@@ -115,6 +121,13 @@ class LocalNotificationService implements AppNotificationService {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      _logError('scheduleDailyReminder', error, stackTrace);
+    }
+  }
+
+  void _logError(String method, Object error, StackTrace stackTrace) {
+    debugPrint('LocalNotificationService.$method failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
   }
 }
