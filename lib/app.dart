@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'application/app_controller.dart';
 import 'application/app_scope.dart';
@@ -55,6 +56,9 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
             title: 'BBLR Smart Care',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
+            locale: const Locale('id', 'ID'),
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('id', 'ID'), Locale('en')],
             home: home,
             routes: {
               '/alerts': (context) => const AlertsPage(),

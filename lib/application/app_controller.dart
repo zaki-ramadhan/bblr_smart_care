@@ -5,6 +5,7 @@ import '../data/models/alert_item.dart';
 import '../data/models/baby_profile.dart';
 import '../data/models/care_notification.dart';
 import '../data/models/reminder_setting.dart';
+import '../data/models/user_profile.dart';
 import '../data/models/weight_entry.dart';
 import '../data/repositories/care_repository.dart';
 import '../services/notification/app_notification_service.dart';
@@ -42,6 +43,11 @@ class AppController extends ChangeNotifier {
   ReminderSetting? _reminder;
   List<AlertItem> _alerts = const [];
   List<CareNotification> _notifications = const [];
+  UserProfile _userProfile = const UserProfile(
+    name: 'Ibu Aini',
+    email: 'ibu.aini@example.com',
+    phone: '081234567890',
+  );
 
   bool get isLoading => _isLoading;
   bool get hasLoaded => _didLoad;
@@ -52,6 +58,7 @@ class AppController extends ChangeNotifier {
   ReminderSetting? get reminder => _reminder;
   List<AlertItem> get alerts => _alerts;
   List<CareNotification> get notifications => _notifications;
+  UserProfile get userProfile => _userProfile;
 
   WeightEntry? get latestEntry => _entries.isEmpty ? null : _entries.last;
 
@@ -121,6 +128,16 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> retryLoad() => load(force: true);
+
+  Future<AppActionResult> updateUserProfile(UserProfile profile) async {
+    return _guardAction(
+      successMessage: 'Profil berhasil diperbarui.',
+      failureMessage: 'Profil gagal diperbarui.',
+      action: () async {
+        _userProfile = profile;
+      },
+    );
+  }
 
   Future<AppActionResult> addWeightEntry({
     required int weightGram,

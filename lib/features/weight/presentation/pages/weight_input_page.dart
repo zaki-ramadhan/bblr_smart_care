@@ -72,6 +72,9 @@ class WeightInputPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).push(
                       AppRouter.buildWeightHistoryRoute(),
                     ),
+                    style: TextButton.styleFrom(
+                      textStyle: const TextStyle(fontSize: 16),
+                    ),
                     child: const Text('Lihat semua'),
                   ),
                 ],

@@ -89,62 +89,63 @@ class ReminderPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        final selectedTime = await ReminderTimePicker.pick(
-                          context,
-                          reminder.timeOfDay,
-                        );
-                        if (selectedTime == null || !context.mounted) {
-                          return;
-                        }
-                        final result = await controller.updateReminderTime(
-                          selectedTime,
-                        );
-                        if (!context.mounted) {
-                          return;
-                        }
-                        if (!result.isSuccess) {
-                          await AppFeedback.showError(context, result.message);
-                          return;
-                        }
-                        await AppFeedback.showSuccess(context, result.message);
-                      },
-                      child: const Text('Ubah Jadwal'),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final selectedTime = await ReminderTimePicker.pick(
+                        context,
+                        reminder.timeOfDay,
+                      );
+                      if (selectedTime == null || !context.mounted) return;
+                      final result = await controller.updateReminderTime(selectedTime);
+                      if (!context.mounted) return;
+                      if (!result.isSuccess) {
+                        await AppFeedback.showError(context, result.message);
+                        return;
+                      }
+                      await AppFeedback.showSuccess(context, result.message);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                     ),
+                    child: const Text('Ubah Jadwal'),
                   ),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: SwitchListTile(
-                      value: reminder.enabled,
-                      onChanged: (value) async {
-                        if (!value) {
-                          final confirmed = await AppConfirmDialog.show(
-                            context,
-                            title: 'Matikan pengingat?',
-                            message:
-                                'Pengingat harian tidak akan muncul sampai diaktifkan lagi.',
-                            confirmLabel: 'Matikan',
-                          );
-                          if (!confirmed || !context.mounted) {
-                            return;
-                          }
-                        }
-                        final result = await controller.toggleReminder(value);
-                        if (!context.mounted) {
-                          return;
-                        }
-                        if (!result.isSuccess) {
-                          await AppFeedback.showError(context, result.message);
-                          return;
-                        }
-                        await AppFeedback.showSuccess(context, result.message);
-                      },
-                      title: const Text('Aktif'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Aktif',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(width: 6),
+                      Transform.scale(
+                        scale: 0.8,
+                        child: Switch(
+                          value: reminder.enabled,
+                          onChanged: (value) async {
+                            if (!value) {
+                              final confirmed = await AppConfirmDialog.show(
+                                context,
+                                title: 'Matikan pengingat?',
+                                message: 'Pengingat harian tidak akan muncul sampai diaktifkan lagi.',
+                                confirmLabel: 'Matikan',
+                              );
+                              if (!confirmed || !context.mounted) return;
+                            }
+                            final result = await controller.toggleReminder(value);
+                            if (!context.mounted) return;
+                            if (!result.isSuccess) {
+                              await AppFeedback.showError(context, result.message);
+                              return;
+                            }
+                            await AppFeedback.showSuccess(context, result.message);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
