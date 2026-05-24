@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 enum AppTextFieldType { text, email, phone, password }
 
 class AppTextField extends StatefulWidget {
@@ -99,6 +101,15 @@ class _AppTextFieldState extends State<AppTextField> {
                 ),
               )
             : null,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(100)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: const BorderSide(color: AppColors.primary600, width: 1.2),
+        ),
       ),
     );
   }
@@ -185,6 +196,15 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
               ),
             ],
           ),
+        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(100)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(100),
+          borderSide: const BorderSide(color: AppColors.primary600, width: 1.2),
         ),
       ),
     );

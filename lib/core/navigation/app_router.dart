@@ -4,6 +4,7 @@ import 'package:page_transition/page_transition.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/notifications/presentation/pages/notification_center_page.dart';
 import '../../features/shell/presentation/pages/root_tab_page.dart';
+import '../../features/weight/presentation/pages/weight_history_page.dart';
 import 'app_tab.dart';
 
 abstract final class AppRouter {
@@ -22,6 +23,15 @@ abstract final class AppRouter {
       duration: const Duration(milliseconds: 210),
       reverseDuration: const Duration(milliseconds: 180),
       child: const NotificationCenterPage(),
+    );
+  }
+
+  static Route<void> buildWeightHistoryRoute() {
+    return PageTransition<void>(
+      type: PageTransitionType.rightToLeft,
+      duration: const Duration(milliseconds: 210),
+      reverseDuration: const Duration(milliseconds: 180),
+      child: const WeightHistoryPage(),
     );
   }
 }

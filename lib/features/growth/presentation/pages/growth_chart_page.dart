@@ -54,17 +54,22 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
             )
           : Column(
               children: [
-                Row(
-                  children: [
-                    for (final days in const [7, 30, 90]) ...[
-                      _RangeChip(
-                        label: '$days Hari',
-                        selected: _selectedDays == days,
-                        onTap: () => setState(() => _selectedDays = days),
-                      ),
-                      if (days != 90) const SizedBox(width: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8EDEB),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final days in const [7, 30, 90])
+                        _RangeChip(
+                          label: '$days Hari',
+                          selected: _selectedDays == days,
+                          onTap: () => setState(() => _selectedDays = days),
+                        ),
                     ],
-                  ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSurfaceCard(
@@ -83,12 +88,18 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       const SizedBox(height: AppSpacing.md),
                       SizedBox(
                         height: 220,
-                        child: LineChart(
-                          LineChartData(
-                            minX: 0,
-                            maxX: (entries.length - 1).toDouble(),
-                            minY: (entries.first.weightGram - 80).toDouble(),
-                            maxY: (entries.last.weightGram + 80).toDouble(),
+                        child: Builder(builder: (context) {
+                          final weights = entries.map((e) => e.weightGram).toList();
+                          final minW = weights.reduce((a, b) => a < b ? a : b);
+                          final maxW = weights.reduce((a, b) => a > b ? a : b);
+                          final range = (maxW - minW).clamp(200, double.infinity);
+                          final pad = (range * 0.2).roundToDouble();
+                          return LineChart(
+                            LineChartData(
+                              minX: 0,
+                              maxX: (entries.length - 1).toDouble(),
+                              minY: (minW - pad).toDouble(),
+                              maxY: (maxW + pad).toDouble(),
                             borderData: FlBorderData(show: false),
                             gridData: FlGridData(
                               drawVerticalLine: false,
@@ -113,6 +124,10 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                               bottomTitles: AxisTitles(
                                 sideTitles: SideTitles(
                                   showTitles: true,
+                                  reservedSize: 32,
+                                  interval: entries.length <= 5
+                                      ? 1
+                                      : (entries.length / 4).ceilToDouble(),
                                   getTitlesWidget: (value, meta) {
                                     final index = value.toInt();
                                     if (index < 0 || index >= entries.length) {
@@ -122,7 +137,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Text(
                                         DateFormat(
-                                          'dd MMM',
+                                          'dd/MM',
                                         ).format(entries[index].measuredAt),
                                         style: Theme.of(
                                           context,
@@ -155,7 +170,8 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                               ),
                             ],
                           ),
-                        ),
+                        );
+                        }),
                       ),
                     ],
                   ),
@@ -221,26 +237,21 @@ class _RangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary600 : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? AppColors.primary600 : AppColors.border,
-            ),
+            color: selected ? AppColors.primary600 : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: selected
-                    ? AppColors.textOnDark
-                    : AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
+                color: selected ? AppColors.textOnDark : AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

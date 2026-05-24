@@ -67,20 +67,8 @@ class ReminderPage extends StatelessWidget {
         AppSurfaceCard(
           child: Column(
             children: [
-              Container(
-                width: 148,
-                height: 148,
-                decoration: BoxDecoration(
-                  color: AppColors.primary50,
-                  borderRadius: BorderRadius.circular(74),
-                  border: Border.all(color: AppColors.primary100, width: 8),
-                ),
-                child: const Icon(
-                  AppIcons.clock,
-                  size: 72,
-                  color: AppColors.primary700,
-                ),
-              ),
+              const SizedBox(height: AppSpacing.md),
+              Image.asset('assets/img/clock.png', width: 148, height: 148),
               const SizedBox(height: AppSpacing.md),
               Text(
                 'Waktu Penimbangan',

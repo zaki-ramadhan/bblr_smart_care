@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../application/app_scope.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_loading_state.dart';
@@ -60,15 +61,23 @@ class WeightInputPage extends StatelessWidget {
                     'Tambahkan catatan pertama untuk mulai memantau pertumbuhan.',
               )
             else ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Riwayat terbaru',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Riwayat terbaru',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      AppRouter.buildWeightHistoryRoute(),
+                    ),
+                    child: const Text('Lihat semua'),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              ...controller.entries.reversed.map((entry) {
+              ...controller.entries.reversed.take(5).map((entry) {
                 final formattedDate = DateFormat(
                   'dd MMM yyyy, HH:mm',
                 ).format(entry.measuredAt);

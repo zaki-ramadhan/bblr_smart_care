@@ -6,6 +6,7 @@ import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../core/widgets/app_feedback.dart';
+import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -79,6 +80,14 @@ class ProfilePage extends StatelessWidget {
                   subtitle: 'Keluar dari sesi saat ini',
                   color: AppColors.danger,
                   onTap: () async {
+                    final confirmed = await AppConfirmDialog.show(
+                      context,
+                      title: 'Keluar dari akun?',
+                      message: 'Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses aplikasi.',
+                      confirmLabel: 'Keluar',
+                      isDestructive: true,
+                    );
+                    if (!confirmed || !context.mounted) return;
                     final result = await controller.logout();
                     if (context.mounted) {
                       if (result.isSuccess) {

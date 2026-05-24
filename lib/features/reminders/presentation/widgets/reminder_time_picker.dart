@@ -14,6 +14,8 @@ abstract final class ReminderTimePicker {
         value: selected,
         onChange: (value) => selected = value,
         is24HrFormat: true,
+        okStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
+        cancelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
       ),
     );
 

@@ -104,14 +104,33 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: _noteController,
-                maxLines: 2,
-                maxLength: 140,
-                decoration: const InputDecoration(
-                  hintText:
-                      'Timbang bayi pada jam yang sama setiap hari sebelum menyusu.',
-                ),
+              Builder(
+                builder: (context) {
+                  final scheme = Theme.of(context).colorScheme;
+                  return TextField(
+                    controller: _noteController,
+                    maxLines: 2,
+                    maxLength: 140,
+                    decoration: InputDecoration(
+                      hintText:
+                          'Timbang bayi pada jam yang sama setiap hari sebelum menyusu.',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: scheme.outline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: scheme.primary,
+                          width: 1.2,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.md),
               SizedBox(
@@ -185,6 +204,8 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
         onChange: (time) => _selectedTime = time,
         minuteInterval: TimePickerInterval.ONE,
         is24HrFormat: true,
+        okStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
+        cancelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
       ),
     );
     setState(() {});
