@@ -197,18 +197,23 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
   }
 
   Future<void> _pickTime() async {
+    var cancelled = false;
     await Navigator.of(context).push(
       showPicker(
         context: context,
         value: _selectedTime,
         onChange: (time) => _selectedTime = time,
+        onCancel: () {
+          cancelled = true;
+          Navigator.of(context).pop();
+        },
         minuteInterval: TimePickerInterval.ONE,
         is24HrFormat: true,
         okStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
         cancelStyle: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600),
       ),
     );
-    setState(() {});
+    if (!cancelled) setState(() {});
   }
 
   Future<void> _save() async {
