@@ -20,7 +20,6 @@ class GrowthChartPage extends StatefulWidget {
 }
 
 class _GrowthChartPageState extends State<GrowthChartPage> {
-  // Filter dalam satuan minggu (jumlah entry yang ditampilkan)
   int _selectedWeeks = 4;
 
   @override
@@ -209,7 +208,6 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
 
   List<WeightEntry> _filteredEntries(List<WeightEntry> source) {
     if (source.isEmpty) return source;
-    // Ambil N entry terakhir sesuai filter minggu
     if (source.length <= _selectedWeeks) return source;
     return source.sublist(source.length - _selectedWeeks);
   }

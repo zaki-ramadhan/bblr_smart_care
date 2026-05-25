@@ -14,8 +14,6 @@ abstract final class DummyData {
     targetMaxGainGram: 210,
   );
 
-  // Entry mingguan: 1 kali per minggu selama 4 minggu penelitian
-  // Kenaikan per minggu: 155–175 gram (dalam rentang target 140–210 gram/minggu)
   static final weightEntries = <WeightEntry>[
     WeightEntry(id: 'w-01', measuredAt: DateTime(2026, 4, 27, 8), weightGram: 1620, note: 'Minggu 1 – berat awal.'),
     WeightEntry(id: 'w-02', measuredAt: DateTime(2026, 5, 4, 8), weightGram: 1780, note: 'Minggu 2 – naik 160 gram.'),

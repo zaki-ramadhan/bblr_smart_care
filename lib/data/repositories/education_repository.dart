@@ -8,7 +8,6 @@ class EducationRepository {
 
   final FirebaseFirestore _firestore;
 
-  // In-memory cache to avoid redundant Firestore reads
   List<EducationVideo>? _cache;
   DateTime? _cacheTime;
   static const _cacheTtl = Duration(minutes: 10);

@@ -14,7 +14,6 @@ class CloudinaryService {
 
   static const _cachePrefix = 'cloudinary_url_';
 
-  /// Upload file lokal ke Cloudinary. Returns secure_url.
   Future<String> uploadFile(File file) async {
     final filename = file.path.split(Platform.pathSeparator).last;
     if (!EducationVideo.isValidExtension(filename)) {
@@ -46,7 +45,6 @@ class CloudinaryService {
     return url;
   }
 
-  /// Validasi URL eksternal — harus berakhir dengan ekstensi video yang valid.
   String validateAndNormalizeUrl(String url) {
     final trimmed = url.trim();
     if (!EducationVideo.isValidVideoUrl(trimmed)) {
@@ -57,7 +55,6 @@ class CloudinaryService {
     return trimmed;
   }
 
-  /// Cache URL yang sudah divalidasi agar tidak perlu re-validasi.
   Future<void> cacheUrl(String key, String url) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('$_cachePrefix$key', url);

@@ -68,15 +68,11 @@ class AppController extends ChangeNotifier {
   WeightEntry? get previousEntry =>
       _entries.length < 2 ? null : _entries[_entries.length - 2];
 
-  /// Kenaikan BB mingguan = BB entry terakhir − BB entry sebelumnya
-  /// (setiap entry mewakili 1 minggu)
   int get latestGainGram {
     if (latestEntry == null || previousEntry == null) return 0;
     return latestEntry!.weightGram - previousEntry!.weightGram;
   }
 
-  /// Rata-rata kenaikan BB = total kenaikan ÷ jumlah minggu (interval antar entry)
-  /// Rumus: (BB terakhir − BB pertama) ÷ (jumlah entry − 1)
   double get averageWeeklyGainGram {
     if (_entries.length < 2) return 0;
     final totalGain = _entries.last.weightGram - _entries.first.weightGram;
