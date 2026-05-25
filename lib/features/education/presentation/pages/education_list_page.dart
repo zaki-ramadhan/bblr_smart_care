@@ -49,56 +49,25 @@ class _EducationListPageState extends State<EducationListPage> {
   List<EducationVideo> _videosForCategory(String cat) =>
       _videos.where((v) => v.category == cat).toList();
 
-  /// Only categories that have at least one video
-  List<String> get _activeCategories => EducationVideo.categories
-      .where((c) => _videosForCategory(c).isNotEmpty)
-      .toList();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: NestedScrollView(
-        headerSliverBuilder: (_, _) => [
-          SliverAppBar(
-            expandedHeight: 120,
-            floating: false,
-            pinned: true,
-            backgroundColor: AppColors.primary700,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.refresh_rounded),
-                tooltip: 'Muat ulang',
-                onPressed: () => _load(force: true),
-              ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.fromLTRB(20, 0, 0, 16),
-              title: const Text(
-                'Edukasi Digital',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w800,
-                  fontSize: 22,
-                ),
-              ),
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary900, AppColors.primary600],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ),
-            ),
+      appBar: AppBar(
+        title: const Text('Edukasi Digital'),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Muat ulang',
+            onPressed: () => _load(force: true),
           ),
         ],
-        body: _buildBody(),
       ),
+      body: _buildBody(),
     );
   }
 
@@ -148,40 +117,15 @@ class _EducationListPageState extends State<EducationListPage> {
       );
     }
 
-    if (_videos.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: const BoxDecoration(
-                  color: AppColors.primary50, shape: BoxShape.circle),
-              child: const Icon(Icons.video_library_outlined,
-                  size: 40, color: AppColors.primary500),
-            ),
-            const SizedBox(height: 16),
-            const Text('Belum ada video edukasi tersedia.',
-                style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 15,
-                    height: 1.5)),
-          ],
-        ),
-      );
-    }
-
-    final active = _activeCategories;
-
+    // Always show all categories — empty ones show placeholder inside row
     return RefreshIndicator(
       onRefresh: () => _load(force: true),
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 8, bottom: 32),
-        itemCount: active.length,
+        itemCount: EducationVideo.categories.length,
         itemBuilder: (_, i) => _PlaylistRow(
-          category: active[i],
-          videos: _videosForCategory(active[i]),
+          category: EducationVideo.categories[i],
+          videos: _videosForCategory(EducationVideo.categories[i]),
           onTap: (v) => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => EducationDetailPage(video: v)),
           ),
@@ -242,15 +186,27 @@ class _PlaylistRow extends StatelessWidget {
           // Horizontal scroll cards
           SizedBox(
             height: 210,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              itemCount: videos.length,
-              itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: _VideoCard(video: videos[i], onTap: () => onTap(videos[i])),
-              ),
-            ),
+            child: videos.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Center(
+                      child: Text(
+                        'Belum ada video untuk kategori ini.',
+                        style: const TextStyle(
+                            fontSize: 13, color: AppColors.textMuted),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    itemCount: videos.length,
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: _VideoCard(
+                          video: videos[i], onTap: () => onTap(videos[i])),
+                    ),
+                  ),
           ),
         ],
       ),
