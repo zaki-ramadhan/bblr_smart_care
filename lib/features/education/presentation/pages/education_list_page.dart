@@ -5,6 +5,18 @@ import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
 import 'education_detail_page.dart';
 
+// Category icon mapping
+const _categoryIcons = <String, IconData>{
+  'Pemberian ASI': Icons.water_drop_rounded,
+  'Kangaroo Mother Care (KMC)': Icons.favorite_rounded,
+  'Tanda Bahaya Bayi': Icons.warning_amber_rounded,
+  'Jadwal Kontrol Rutin': Icons.calendar_month_rounded,
+  'Perawatan di Rumah': Icons.home_rounded,
+  'Monitoring Berat Badan': Icons.monitor_weight_rounded,
+  'Menjaga Suhu Tubuh': Icons.thermostat_rounded,
+  'Pemantauan Kondisi Bayi': Icons.health_and_safety_rounded,
+};
+
 class EducationListPage extends StatefulWidget {
   const EducationListPage({super.key});
 
@@ -47,16 +59,12 @@ class _EducationListPageState extends State<EducationListPage> {
     }
   }
 
-  List<EducationVideo> get _filtered {
-    if (_selectedCategory == null) return _videos;
-    return _videos.where((v) => v.category == _selectedCategory).toList();
-  }
+  List<EducationVideo> get _filtered => _selectedCategory == null
+      ? _videos
+      : _videos.where((v) => v.category == _selectedCategory).toList();
 
-  void _goToDetail(EducationVideo video) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => EducationDetailPage(video: video)),
-    );
-  }
+  int _countForCategory(String cat) =>
+      _videos.where((v) => v.category == cat).length;
 
   @override
   Widget build(BuildContext context) {
@@ -65,12 +73,26 @@ class _EducationListPageState extends State<EducationListPage> {
       body: NestedScrollView(
         headerSliverBuilder: (_, _) => [
           SliverAppBar(
-            expandedHeight: 140,
+            expandedHeight: 130,
             floating: false,
             pinned: true,
             backgroundColor: AppColors.primary700,
             foregroundColor: Colors.white,
             elevation: 0,
+            leading: _selectedCategory != null
+                ? IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => setState(() => _selectedCategory = null),
+                  )
+                : null,
+            title: Text(
+              _selectedCategory ?? 'Edukasi Digital',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh_rounded),
@@ -79,15 +101,6 @@ class _EducationListPageState extends State<EducationListPage> {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.fromLTRB(20, 0, 0, 56),
-              title: const Text(
-                'Edukasi Digital',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 20,
-                ),
-              ),
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -101,7 +114,9 @@ class _EducationListPageState extends State<EducationListPage> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 0, 16),
                     child: Text(
-                      '${_videos.length} video tersedia',
+                      _selectedCategory != null
+                          ? '${_filtered.length} video ditemukan'
+                          : '${_videos.length} video tersedia · ${EducationVideo.categories.length} kategori',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 13,
@@ -109,14 +124,6 @@ class _EducationListPageState extends State<EducationListPage> {
                     ),
                   ),
                 ),
-              ),
-            ),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(48),
-              child: _CategoryTabs(
-                selected: _selectedCategory,
-                onSelected: (cat) => setState(
-                    () => _selectedCategory = _selectedCategory == cat ? null : cat),
               ),
             ),
           ),
@@ -159,9 +166,10 @@ class _EducationListPageState extends State<EducationListPage> {
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Coba Lagi'),
                 style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary600,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 12)),
+                  backgroundColor: AppColors.primary600,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
               ),
             ],
           ),
@@ -169,6 +177,33 @@ class _EducationListPageState extends State<EducationListPage> {
       );
     }
 
+    // No category selected → show 2-column category grid
+    if (_selectedCategory == null) {
+      return RefreshIndicator(
+        onRefresh: () => _load(force: true),
+        child: GridView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.55,
+          ),
+          itemCount: EducationVideo.categories.length,
+          itemBuilder: (_, i) {
+            final cat = EducationVideo.categories[i];
+            return _CategoryCard(
+              label: cat,
+              icon: _categoryIcons[cat] ?? Icons.play_lesson_rounded,
+              count: _countForCategory(cat),
+              onTap: () => setState(() => _selectedCategory = cat),
+            );
+          },
+        ),
+      );
+    }
+
+    // Category selected → show video list
     final list = _filtered;
     if (list.isEmpty) {
       return Center(
@@ -178,7 +213,7 @@ class _EducationListPageState extends State<EducationListPage> {
             Container(
               width: 80,
               height: 80,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.primary50,
                 shape: BoxShape.circle,
               ),
@@ -186,11 +221,9 @@ class _EducationListPageState extends State<EducationListPage> {
                   size: 40, color: AppColors.primary500),
             ),
             const SizedBox(height: 16),
-            Text(
-              _selectedCategory != null
-                  ? 'Belum ada video untuk\nkategori ini.'
-                  : 'Belum ada video edukasi\ntersedia.',
-              style: const TextStyle(
+            const Text(
+              'Belum ada video untuk\nkategori ini.',
+              style: TextStyle(
                   color: AppColors.textSecondary, fontSize: 14, height: 1.5),
               textAlign: TextAlign.center,
             ),
@@ -206,54 +239,79 @@ class _EducationListPageState extends State<EducationListPage> {
         itemCount: list.length,
         itemBuilder: (_, i) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _VideoCard(video: list[i], onTap: () => _goToDetail(list[i])),
+          child: _VideoCard(
+            video: list[i],
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (_) => EducationDetailPage(video: list[i])),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-// ── Category tabs ─────────────────────────────────────────────────────────────
+// ── Category card (2-col grid) ────────────────────────────────────────────────
 
-class _CategoryTabs extends StatelessWidget {
-  const _CategoryTabs({required this.selected, required this.onSelected});
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.label,
+    required this.icon,
+    required this.count,
+    required this.onTap,
+  });
 
-  final String? selected;
-  final ValueChanged<String> onSelected;
+  final String label;
+  final IconData icon;
+  final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      color: AppColors.primary700,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        itemCount: EducationVideo.categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final cat = EducationVideo.categories[i];
-          final isSelected = selected == cat;
-          return GestureDetector(
-            onTap: () => onSelected(cat),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              decoration: BoxDecoration(
-                color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.primary100,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: AppColors.primary700),
               ),
-              child: Text(
-                cat,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.primary700 : Colors.white,
+              const Spacer(),
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                  height: 1.3,
                 ),
               ),
-            ),
-          );
-        },
+              const SizedBox(height: 3),
+              Text(
+                '$count video',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -278,7 +336,6 @@ class _VideoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Thumbnail
             Stack(
               children: [
                 Container(
@@ -290,7 +347,6 @@ class _VideoCard extends StatelessWidget {
                           errorBuilder: (_, _, _) => const _ThumbnailPlaceholder())
                       : const _ThumbnailPlaceholder(),
                 ),
-                // Play button overlay
                 Positioned.fill(
                   child: Center(
                     child: Container(
@@ -305,28 +361,8 @@ class _VideoCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Category badge
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary700.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      video.category,
-                      style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
               ],
             ),
-            // Info
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
@@ -348,9 +384,7 @@ class _VideoCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textMuted,
-                          height: 1.4),
+                          fontSize: 13, color: AppColors.textMuted, height: 1.4),
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -359,9 +393,9 @@ class _VideoCard extends StatelessWidget {
                       const Icon(Icons.play_circle_outline_rounded,
                           size: 15, color: AppColors.primary500),
                       const SizedBox(width: 4),
-                      Text(
+                      const Text(
                         'Tonton video',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12,
                             color: AppColors.primary600,
                             fontWeight: FontWeight.w600),
@@ -386,7 +420,7 @@ class _ThumbnailPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Icon(Icons.video_library_rounded,
           size: 48, color: AppColors.primary500),
     );
