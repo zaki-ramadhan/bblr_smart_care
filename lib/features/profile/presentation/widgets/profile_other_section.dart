@@ -7,7 +7,9 @@ import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 
 class ProfileOtherSection extends StatelessWidget {
-  const ProfileOtherSection({super.key});
+  const ProfileOtherSection({super.key, this.isAdmin = false});
+
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -17,28 +19,41 @@ class ProfileOtherSection extends StatelessWidget {
         Text('Lainnya', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppSpacing.sm),
         AppSurfaceCard(
-          child: _ActionTile(
-            icon: Icons.logout_rounded,
-            label: 'Keluar',
-            color: AppColors.danger,
-            onTap: () async {
-              final confirmed = await AppConfirmDialog.show(
-                context,
-                title: 'Keluar dari akun?',
-                message: 'Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses aplikasi.',
-                confirmLabel: 'Keluar',
-                isDestructive: true,
-              );
-              if (!confirmed || !context.mounted) return;
-              final result = await AppScope.read(context).logout();
-              if (context.mounted) {
-                if (result.isSuccess) {
-                  await AppFeedback.showSuccess(context, result.message);
-                } else {
-                  await AppFeedback.showError(context, result.message);
-                }
-              }
-            },
+          child: Column(
+            children: [
+              _ActionTile(
+                icon: Icons.play_lesson_rounded,
+                label: isAdmin ? 'Manajemen Edukasi Digital' : 'Edukasi Digital',
+                onTap: () => Navigator.of(context).pushNamed(
+                  isAdmin ? '/admin/education' : '/education',
+                ),
+              ),
+              const Divider(height: 1),
+              _ActionTile(
+                icon: Icons.logout_rounded,
+                label: 'Keluar',
+                color: AppColors.danger,
+                onTap: () async {
+                  final confirmed = await AppConfirmDialog.show(
+                    context,
+                    title: 'Keluar dari akun?',
+                    message:
+                        'Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses aplikasi.',
+                    confirmLabel: 'Keluar',
+                    isDestructive: true,
+                  );
+                  if (!confirmed || !context.mounted) return;
+                  final result = await AppScope.read(context).logout();
+                  if (context.mounted) {
+                    if (result.isSuccess) {
+                      await AppFeedback.showSuccess(context, result.message);
+                    } else {
+                      await AppFeedback.showError(context, result.message);
+                    }
+                  }
+                },
+              ),
+            ],
           ),
         ),
       ],
@@ -74,12 +89,13 @@ class _ActionTile extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: color ?? AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+                      color: color ?? AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: color ?? AppColors.textMuted, size: 20),
+            Icon(Icons.chevron_right_rounded,
+                color: color ?? AppColors.textMuted, size: 20),
           ],
         ),
       ),

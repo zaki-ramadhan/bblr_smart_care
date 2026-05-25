@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:page_transition/page_transition.dart';
 
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/education/presentation/pages/admin_education_page.dart';
+import '../../features/education/presentation/pages/education_list_page.dart';
 import '../../features/notifications/presentation/pages/notification_center_page.dart';
-import '../../features/shell/presentation/pages/root_tab_page.dart';
 import '../../features/weight/presentation/pages/weight_history_page.dart';
-import 'app_tab.dart';
 
 abstract final class AppRouter {
   static Route<void> buildRegisterRoute() {
@@ -32,6 +32,24 @@ abstract final class AppRouter {
       duration: const Duration(milliseconds: 210),
       reverseDuration: const Duration(milliseconds: 180),
       child: const WeightHistoryPage(),
+    );
+  }
+
+  static Route<void> buildEducationRoute() {
+    return PageTransition<void>(
+      type: PageTransitionType.rightToLeft,
+      duration: const Duration(milliseconds: 210),
+      reverseDuration: const Duration(milliseconds: 180),
+      child: const EducationListPage(),
+    );
+  }
+
+  static Route<void> buildAdminEducationRoute() {
+    return PageTransition<void>(
+      type: PageTransitionType.rightToLeft,
+      duration: const Duration(milliseconds: 210),
+      reverseDuration: const Duration(milliseconds: 180),
+      child: const AdminEducationPage(),
     );
   }
 }

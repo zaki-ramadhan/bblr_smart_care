@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'application/app_controller.dart';
 import 'application/app_scope.dart';
 import 'bootstrap/app_bootstrap.dart';
-import 'core/navigation/app_tab.dart';
+import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/shell/presentation/pages/root_tab_page.dart';
 import 'features/alerts/presentation/pages/alerts_page.dart';
@@ -61,8 +61,14 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             supportedLocales: const [Locale('id', 'ID'), Locale('en')],
             home: home,
-            routes: {
-              '/alerts': (context) => const AlertsPage(),
+            onGenerateRoute: (settings) {
+              return switch (settings.name) {
+                '/alerts' => MaterialPageRoute(
+                    builder: (_) => const AlertsPage()),
+                '/education' => AppRouter.buildEducationRoute(),
+                '/admin/education' => AppRouter.buildAdminEducationRoute(),
+                _ => null,
+              };
             },
           );
         },

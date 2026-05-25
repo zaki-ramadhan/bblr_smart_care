@@ -15,6 +15,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = AppScope.watch(context);
+    final isAdmin = controller.userProfile.role == 'Admin';
 
     return AppShellScaffold(
       currentTab: AppTab.profile,
@@ -27,9 +28,9 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           ProfileAccountSection(user: controller.userProfile),
           const SizedBox(height: AppSpacing.lg),
-          ProfileBabySection(baby: controller.baby),
-          const SizedBox(height: AppSpacing.lg),
-          const ProfileOtherSection(),
+          if (!isAdmin) ProfileBabySection(baby: controller.baby),
+          if (!isAdmin) const SizedBox(height: AppSpacing.lg),
+          ProfileOtherSection(isAdmin: isAdmin),
           const SizedBox(height: AppSpacing.xl),
           const Center(
             child: Text(
