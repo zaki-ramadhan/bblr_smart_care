@@ -27,6 +27,6 @@ class BabyProfile {
 
   String get targetRangeLabel =>
       hasIdentity && targetMinGainGram > 0 && targetMaxGainGram > 0
-      ? '$targetMinGainGram-$targetMaxGainGram gram/hari'
+      ? '$targetMinGainGram-$targetMaxGainGram gram/minggu'
       : '-';
 }

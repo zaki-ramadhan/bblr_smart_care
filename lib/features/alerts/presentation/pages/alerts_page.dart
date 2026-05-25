@@ -42,8 +42,8 @@ class AlertsPage extends StatelessWidget {
           : controller.alerts.isEmpty
           ? AppEmptyState(
               title: 'Tidak ada peringatan',
-              description: 'Semua kondisi bayi normal. Terus catat timbang harian agar sistem dapat memantau perkembangan.',
-              actionLabel: 'Catat Timbang Hari Ini',
+              description: 'Semua kondisi bayi normal. Terus catat timbang mingguan agar sistem dapat memantau perkembangan.',
+              actionLabel: 'Catat Timbang Minggu Ini',
               onAction: () {
                 Navigator.of(context).pop();
                 controller.setTab(AppTab.weight);

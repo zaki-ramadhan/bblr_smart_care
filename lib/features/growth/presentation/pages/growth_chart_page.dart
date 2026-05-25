@@ -1,13 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../application/app_scope.dart';
-import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/weight_format.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_metric_card.dart';
@@ -23,7 +20,8 @@ class GrowthChartPage extends StatefulWidget {
 }
 
 class _GrowthChartPageState extends State<GrowthChartPage> {
-  int _selectedDays = 7;
+  // Filter dalam satuan minggu (jumlah entry yang ditampilkan)
+  int _selectedWeeks = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +32,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
       currentTab: AppTab.growth,
       title: 'Grafik Pertumbuhan',
       subtitle:
-          'Pantau tren kenaikan dengan visual yang fokus dan mudah dibaca.',
+          'Pantau tren kenaikan mingguan dengan visual yang fokus dan mudah dibaca.',
       body: controller.isLoading && !controller.hasLoaded
           ? const AppLoadingState()
           : controller.hasLoadError && entries.isEmpty
@@ -61,11 +59,11 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                   ),
                   child: Row(
                     children: [
-                      for (final days in const [7, 30, 90])
+                      for (final weeks in const [4, 8, 12])
                         _RangeChip(
-                          label: '$days Hari',
-                          selected: _selectedDays == days,
-                          onTap: () => setState(() => _selectedDays = days),
+                          label: '$weeks Minggu',
+                          selected: _selectedWeeks == weeks,
+                          onTap: () => setState(() => _selectedWeeks = weeks),
                         ),
                     ],
                   ),
@@ -76,22 +74,22 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Grafik kenaikan berat badan',
+                        'Grafik kenaikan berat badan mingguan',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '(kg)',
+                        '(gram)',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       SizedBox(
                         height: 220,
                         child: Builder(builder: (context) {
-                          final weights = entries.map((e) => e.weightGram / 1000.0).toList();
+                          final weights = entries.map((e) => e.weightGram.toDouble()).toList();
                           final minW = weights.reduce((a, b) => a < b ? a : b);
                           final maxW = weights.reduce((a, b) => a > b ? a : b);
-                          final range = (maxW - minW).clamp(0.2, double.infinity);
+                          final range = (maxW - minW).clamp(50.0, double.infinity);
                           final pad = range * 0.2;
                           return LineChart(
                             LineChartData(
@@ -111,7 +109,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                               leftTitles: AxisTitles(
                                 sideTitles: SideTitles(
                                   showTitles: true,
-                                  reservedSize: 42,
+                                  reservedSize: 52,
                                   getTitlesWidget: (value, meta) => Text(
                                     value.toInt().toString(),
                                     style: Theme.of(
@@ -124,9 +122,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                                 sideTitles: SideTitles(
                                   showTitles: true,
                                   reservedSize: 32,
-                                  interval: entries.length <= 5
-                                      ? 1
-                                      : (entries.length / 4).ceilToDouble(),
+                                  interval: 1,
                                   getTitlesWidget: (value, meta) {
                                     final index = value.toInt();
                                     if (index < 0 || index >= entries.length) {
@@ -135,9 +131,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Text(
-                                        DateFormat(
-                                          'dd/MM',
-                                        ).format(entries[index].measuredAt),
+                                        'Mg ${index + 1}',
                                         style: Theme.of(
                                           context,
                                         ).textTheme.bodySmall,
@@ -182,9 +176,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       child: AppMetricCard(
                         label: 'BB awal',
                         value: '${entries.first.weightGram} gram',
-                        caption: DateFormat(
-                          'dd MMM yyyy',
-                        ).format(entries.first.measuredAt),
+                        caption: 'Minggu 1',
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -192,33 +184,34 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       child: AppMetricCard(
                         label: 'BB terakhir',
                         value: '${entries.last.weightGram} gram',
-                        caption: DateFormat(
-                          'dd MMM yyyy',
-                        ).format(entries.last.measuredAt),
+                        caption: 'Minggu ${entries.length}',
                       ),
                     ),
                   ],
                 ),
+                if (entries.length >= 2) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Builder(builder: (context) {
+                    final totalGain = entries.last.weightGram - entries.first.weightGram;
+                    final weekCount = entries.length - 1;
+                    final avg = totalGain / weekCount;
+                    return AppMetricCard(
+                      label: 'Rata-rata kenaikan',
+                      value: '${avg.toStringAsFixed(0)} gram/minggu',
+                      caption: 'Total $totalGain gram dalam $weekCount minggu',
+                    );
+                  }),
+                ],
               ],
             ),
     );
   }
 
   List<WeightEntry> _filteredEntries(List<WeightEntry> source) {
-    if (source.isEmpty) {
-      return source;
-    }
-
-    final cutoff = DateTime.now().subtract(Duration(days: _selectedDays - 1));
-    final filtered = source
-        .where(
-          (entry) => !entry.measuredAt.isBefore(
-            DateTime(cutoff.year, cutoff.month, cutoff.day),
-          ),
-        )
-        .toList();
-
-    return filtered.isEmpty ? source : filtered;
+    if (source.isEmpty) return source;
+    // Ambil N entry terakhir sesuai filter minggu
+    if (source.length <= _selectedWeeks) return source;
+    return source.sublist(source.length - _selectedWeeks);
   }
 }
 

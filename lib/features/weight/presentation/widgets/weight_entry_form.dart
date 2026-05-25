@@ -129,7 +129,7 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
                     maxLines: 2,
                     maxLength: 140,
                     decoration: InputDecoration(
-                      hintText: 'Timbang bayi pada jam yang sama setiap hari sebelum menyusu.',
+                      hintText: 'Timbang bayi pada jam yang sama setiap minggu sebelum menyusu.',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),

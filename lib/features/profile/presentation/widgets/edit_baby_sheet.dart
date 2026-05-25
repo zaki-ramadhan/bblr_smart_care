@@ -163,14 +163,14 @@ class _EditBabySheetState extends State<EditBabySheet> {
                 Expanded(
                   child: AppTextField(
                     controller: _minGainCtrl,
-                    labelText: 'Target Min (gram/hari)',
+                    labelText: 'Target Min (gram/minggu)',
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppTextField(
                     controller: _maxGainCtrl,
-                    labelText: 'Target Max (gram/hari)',
+                    labelText: 'Target Max (gram/minggu)',
                   ),
                 ),
               ],

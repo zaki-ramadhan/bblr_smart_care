@@ -115,13 +115,13 @@ class LocalNotificationService implements AppNotificationService {
       await _plugin.zonedSchedule(
         id: _notificationId,
         title: 'Waktu timbang bayi',
-        body: 'Jangan lupa catat berat badan bayi hari ini.',
+        body: 'Jangan lupa catat berat badan bayi minggu ini.',
         scheduledDate: scheduled,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'daily_reminder_channel',
             'Daily Reminders',
-            channelDescription: 'Pengingat timbang harian bayi BBLR',
+            channelDescription: 'Pengingat timbang mingguan bayi BBLR',
             importance: Importance.high,
             priority: Priority.high,
           ),

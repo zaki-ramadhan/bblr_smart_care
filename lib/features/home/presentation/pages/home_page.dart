@@ -26,7 +26,7 @@ class HomePage extends StatelessWidget {
       currentTab: AppTab.home,
       title: 'Beranda',
       subtitle:
-          'Monitoring harian berat badan bayi BBLR dengan alur yang sederhana.',
+          'Monitoring mingguan berat badan bayi BBLR dengan alur yang sederhana.',
       body: _buildBody(
         context,
         controller: controller,
@@ -67,7 +67,7 @@ class HomePage extends StatelessWidget {
     if (latestEntry == null) {
       return AppEmptyState(
         title: 'Belum ada catatan timbang',
-        description: 'Catat berat badan ${baby.name} hari ini untuk mulai memantau perkembangannya.',
+        description: 'Catat berat badan ${baby.name} minggu ini untuk mulai memantau perkembangannya.',
         actionLabel: 'Catat Timbang Pertama',
         onAction: () => controller.setTab(AppTab.weight),
       );
@@ -75,6 +75,7 @@ class HomePage extends StatelessWidget {
 
     final latestDate = DateFormat('dd MMM yyyy').format(latestEntry.measuredAt);
     final gainGram = controller.previousEntry != null ? controller.latestGainGram : null;
+    final averageGain = controller.averageWeeklyGainGram;
 
     return Column(
       children: [
@@ -90,6 +91,8 @@ class HomePage extends StatelessWidget {
           note: latestEntry.note,
           previousWeightGram: controller.previousEntry?.weightGram,
           currentWeightGram: latestEntry.weightGram,
+          averageGain: averageGain,
+          weekCount: controller.entries.length - 1,
         ),
         const SizedBox(height: AppSpacing.md),
         _TargetCard(
@@ -148,6 +151,8 @@ class _GainCard extends StatelessWidget {
     required this.gainGram,
     required this.note,
     required this.currentWeightGram,
+    required this.averageGain,
+    required this.weekCount,
     this.previousWeightGram,
   });
 
@@ -155,6 +160,8 @@ class _GainCard extends StatelessWidget {
   final String note;
   final int currentWeightGram;
   final int? previousWeightGram;
+  final double averageGain;
+  final int weekCount;
 
   @override
   Widget build(BuildContext context) {
@@ -172,17 +179,17 @@ class _GainCard extends StatelessWidget {
       color = AppColors.success;
       icon = Icons.trending_up_rounded;
       label = '+$gainGram';
-      subtitle = 'Naik dari penimbangan sebelumnya';
+      subtitle = 'Naik dari penimbangan minggu lalu';
     } else if (gainGram! < 0) {
       color = AppColors.danger;
       icon = Icons.trending_down_rounded;
       label = '$gainGram';
-      subtitle = 'Turun dari penimbangan sebelumnya';
+      subtitle = 'Turun dari penimbangan minggu lalu';
     } else {
       color = AppColors.textSecondary;
       icon = Icons.trending_flat_rounded;
       label = '0';
-      subtitle = 'Stagnan dari penimbangan sebelumnya';
+      subtitle = 'Stagnan dari penimbangan minggu lalu';
     }
 
     return _HomeCard(
@@ -202,7 +209,7 @@ class _GainCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Perubahan berat badan',
+                Text('Kenaikan berat minggu ini',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 4),
                 RichText(
@@ -228,7 +235,7 @@ class _GainCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 if (previousWeightGram != null)
                   Text(
-                    'Sebelumnya $previousWeightGram g → Sekarang $currentWeightGram g',
+                    'Minggu lalu $previousWeightGram g → Minggu ini $currentWeightGram g',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textMuted,
                         ),
@@ -238,6 +245,15 @@ class _GainCard extends StatelessWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                if (weekCount > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Rata-rata: ${averageGain.toStringAsFixed(0)} gram/minggu ($weekCount minggu)',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                  ),
+                ],
                 if (gainGram != null && gainGram != 0 && note.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
@@ -312,14 +328,14 @@ class _TargetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Target kenaikan harian',
+                    Text('Target kenaikan mingguan',
                         style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
-                            '$min–$max gram/hari',
+                            '$min–$max gram/minggu',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -388,8 +404,8 @@ class _TargetCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             gainGram != null
-                ? 'Kenaikan hari ini: $gain gram dari target $min–$max gram'
-                : 'Catat timbang hari ini untuk melihat progres',
+                ? 'Kenaikan minggu ini: $gain gram dari target $min–$max gram'
+                : 'Catat timbang minggu ini untuk melihat progres',
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
@@ -402,7 +418,7 @@ class _TargetCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onCatatTimbang,
                 icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Catat Timbang Sekarang'),
+                label: const Text('Catat Timbang Minggu Ini'),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(

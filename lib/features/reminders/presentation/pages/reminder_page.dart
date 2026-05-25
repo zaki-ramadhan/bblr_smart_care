@@ -24,7 +24,7 @@ class ReminderPage extends StatelessWidget {
       currentTab: AppTab.reminder,
       title: 'Pengingat',
       subtitle:
-          'Siapkan pengingat yang jelas untuk menjaga disiplin timbang harian.',
+          'Siapkan pengingat yang jelas untuk menjaga disiplin timbang mingguan.',
       body: _buildBody(context, controller: controller),
     );
   }
@@ -49,7 +49,7 @@ class ReminderPage extends StatelessWidget {
     if (reminder == null || !reminder.isConfigured) {
       return AppEmptyState(
         title: 'Pengingat belum diatur',
-        description: 'Aktifkan pengingat harian agar Anda tidak lupa menimbang bayi setiap hari.',
+        description: 'Aktifkan pengingat mingguan agar Anda tidak lupa menimbang bayi setiap minggu.',
         actionLabel: 'Aktifkan Pengingat',
         onAction: () async {
           final result = await controller.initializeReminder();
@@ -85,7 +85,7 @@ class ReminderPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Jangan lupa menimbang berat badan bayi hari ini.',
+                'Jangan lupa menimbang berat badan bayi minggu ini.',
                 style: Theme.of(context).textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),

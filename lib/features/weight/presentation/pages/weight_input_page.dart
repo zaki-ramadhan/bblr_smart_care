@@ -26,7 +26,7 @@ class WeightInputPage extends StatelessWidget {
       currentTab: AppTab.weight,
       title: 'Input Berat Badan',
       subtitle:
-          'Gunakan form yang konsisten agar riwayat timbang tetap rapi dan valid.',
+          'Gunakan form yang konsisten agar riwayat timbang mingguan tetap rapi dan valid.',
       body: Column(
         children: [
           if (baby != null && baby.hasIdentity) ...[

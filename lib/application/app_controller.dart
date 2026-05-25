@@ -68,9 +68,19 @@ class AppController extends ChangeNotifier {
   WeightEntry? get previousEntry =>
       _entries.length < 2 ? null : _entries[_entries.length - 2];
 
+  /// Kenaikan BB mingguan = BB entry terakhir − BB entry sebelumnya
+  /// (setiap entry mewakili 1 minggu)
   int get latestGainGram {
     if (latestEntry == null || previousEntry == null) return 0;
     return latestEntry!.weightGram - previousEntry!.weightGram;
+  }
+
+  /// Rata-rata kenaikan BB = total kenaikan ÷ jumlah minggu (interval antar entry)
+  /// Rumus: (BB terakhir − BB pertama) ÷ (jumlah entry − 1)
+  double get averageWeeklyGainGram {
+    if (_entries.length < 2) return 0;
+    final totalGain = _entries.last.weightGram - _entries.first.weightGram;
+    return totalGain / (_entries.length - 1);
   }
 
   int get unreadNotificationCount =>
@@ -331,11 +341,11 @@ class AppController extends ChangeNotifier {
     }
     return _guardAction(
       successMessage: enabled
-          ? 'Pengingat harian berhasil diaktifkan.'
-          : 'Pengingat harian berhasil dimatikan.',
+          ? 'Pengingat mingguan berhasil diaktifkan.'
+          : 'Pengingat mingguan berhasil dimatikan.',
       failureMessage: enabled
-          ? 'Pengingat harian gagal diaktifkan.'
-          : 'Pengingat harian gagal dimatikan.',
+          ? 'Pengingat mingguan gagal diaktifkan.'
+          : 'Pengingat mingguan gagal dimatikan.',
       action: () async {
         final next = reminder.copyWith(enabled: enabled);
         await _activeRepository.saveReminderSetting(next);
@@ -347,8 +357,8 @@ class AppController extends ChangeNotifier {
         await _pushInfoNotification(
           title: enabled ? 'Pengingat diaktifkan' : 'Pengingat dimatikan',
           message: enabled
-              ? 'Pengingat timbang harian akan dikirim sesuai jadwal.'
-              : 'Pengingat harian tidak akan dikirim sampai diaktifkan lagi.',
+              ? 'Pengingat timbang mingguan akan dikirim sesuai jadwal.'
+              : 'Pengingat mingguan tidak akan dikirim sampai diaktifkan lagi.',
           channel: NotificationChannel.localReminder,
         );
         await _reloadAllState();
@@ -372,7 +382,7 @@ class AppController extends ChangeNotifier {
         }
         await _pushInfoNotification(
           title: 'Jadwal pengingat diperbarui',
-          message: 'Jadwal timbang harian sudah diubah.',
+          message: 'Jadwal timbang mingguan sudah diubah.',
           channel: NotificationChannel.localReminder,
         );
         await _reloadAllState();
