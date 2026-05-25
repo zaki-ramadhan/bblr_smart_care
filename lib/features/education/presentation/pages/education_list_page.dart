@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
+import 'education_category_page.dart';
 import 'education_detail_page.dart';
 
 class EducationListPage extends StatefulWidget {
@@ -168,14 +169,36 @@ class _PlaylistRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  '${videos.length} video',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.primary600,
-                    fontWeight: FontWeight.w600,
+                if (videos.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => EducationCategoryPage(
+                          category: category, videos: videos),
+                    )),
+                    child: const Row(
+                      children: [
+                        Text(
+                          'Lihat semua',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.primary600,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(width: 2),
+                        Icon(Icons.chevron_right_rounded,
+                            size: 16, color: AppColors.primary600),
+                      ],
+                    ),
+                  )
+                else
+                  const Text(
+                    '0 video',
+                    style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w500),
                   ),
-                ),
               ],
             ),
           ),
@@ -213,7 +236,7 @@ class _EmptyPlaylistCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFF8F8F8),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
+          border: Border.all(color: const Color(0xFFCCCCCC)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

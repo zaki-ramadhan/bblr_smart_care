@@ -81,10 +81,8 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
       backgroundColor: Colors.black,
       body: Column(
         children: [
-          // ── Player area (always black bg) ──
           _buildPlayer(),
 
-          // ── Info area ──
           Expanded(
             child: Container(
               decoration: const BoxDecoration(
@@ -94,7 +92,6 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
-                  // Category + back row
                   Row(
                     children: [
                       Container(
@@ -117,7 +114,6 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Title
                   Text(
                     video.title,
                     style: const TextStyle(
@@ -161,7 +157,6 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
   }
 
   Widget _buildPlayer() {
-    // Back button overlay
     Widget backBtn = SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(8),
