@@ -186,15 +186,13 @@ class _PlaylistRow extends StatelessWidget {
           SizedBox(
             height: 210,
             child: videos.isEmpty
-                ? Padding(
+                ? ListView(
+                    scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Center(
-                      child: Text(
-                        'Belum ada video untuk kategori ini.',
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.textMuted),
-                      ),
-                    ),
+                    children: [
+                      _EmptyPlaylistCard(),
+                      _EmptyPlaylistCard(),
+                    ],
                   )
                 : ListView.builder(
                     scrollDirection: Axis.horizontal,
@@ -206,6 +204,54 @@ class _PlaylistRow extends StatelessWidget {
                           video: videos[i], onTap: () => onTap(videos[i])),
                     ),
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Empty playlist card ───────────────────────────────────────────────────────
+
+class _EmptyPlaylistCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 180,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        color: AppColors.primary50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary100),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: const BoxDecoration(
+              color: AppColors.primary100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.video_library_outlined,
+                size: 26, color: AppColors.primary500),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Belum ada\nvideo',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary700,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Segera hadir',
+            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
           ),
         ],
       ),
