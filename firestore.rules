@@ -60,5 +60,12 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
     }
+
+    match /education_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
   }
 }

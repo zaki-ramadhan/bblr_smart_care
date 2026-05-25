@@ -35,7 +35,14 @@ class _EducationListPageState extends State<EducationListPage> {
       final videos = await _repo.getVideos(forceRefresh: force);
       if (mounted) setState(() => _videos = videos);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Gagal memuat video. Periksa koneksi internet Anda.');
+      debugPrint('EducationListPage._load error: $e');
+      final msg = e.toString().toLowerCase();
+      final errorText = msg.contains('permission') || msg.contains('denied')
+          ? 'Akses ditolak. Hubungi administrator.'
+          : msg.contains('unavailable') || msg.contains('network')
+              ? 'Gagal memuat video. Periksa koneksi internet Anda.'
+              : 'Gagal memuat video: $e';
+      if (mounted) setState(() => _error = errorText);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
