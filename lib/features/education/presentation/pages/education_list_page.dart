@@ -211,16 +211,16 @@ class _EmptyPlaylistCard extends StatelessWidget {
       aspectRatio: 19 / 6,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
+          color: const Color(0xFFF8F8F8),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE0E0E0)),
+          border: Border.all(color: const Color(0xFFEEEEEE)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: const [
             Icon(Icons.video_library_outlined,
-                size: 24, color: Color(0xFF9E9E9E)),
+                size: 24, color: Color(0xFF757575)),
             SizedBox(width: 12),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
