@@ -117,7 +117,6 @@ class _EducationListPageState extends State<EducationListPage> {
       );
     }
 
-    // Always show all categories — empty ones show placeholder inside row
     return RefreshIndicator(
       onRefresh: () => _load(force: true),
       child: ListView.builder(
@@ -135,7 +134,6 @@ class _EducationListPageState extends State<EducationListPage> {
   }
 }
 
-// ── Playlist row (one per category) ──────────────────────────────────────────
 
 class _PlaylistRow extends StatelessWidget {
   const _PlaylistRow({
@@ -155,7 +153,6 @@ class _PlaylistRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section header
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
             child: Row(
@@ -182,17 +179,12 @@ class _PlaylistRow extends StatelessWidget {
               ],
             ),
           ),
-          // Horizontal scroll cards
           SizedBox(
             height: 210,
             child: videos.isEmpty
-                ? ListView(
-                    scrollDirection: Axis.horizontal,
+                ? Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    children: [
-                      _EmptyPlaylistCard(),
-                      _EmptyPlaylistCard(),
-                    ],
+                    child: _EmptyPlaylistCard(),
                   )
                 : ListView.builder(
                     scrollDirection: Axis.horizontal,
@@ -211,55 +203,58 @@ class _PlaylistRow extends StatelessWidget {
   }
 }
 
-// ── Empty playlist card ───────────────────────────────────────────────────────
 
 class _EmptyPlaylistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 180,
-      margin: const EdgeInsets.only(right: 12),
-      decoration: BoxDecoration(
-        color: AppColors.primary50,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary100),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: const BoxDecoration(
-              color: AppColors.primary100,
-              shape: BoxShape.circle,
+    return AspectRatio(
+      aspectRatio: 19 / 6,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.primary50,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.primary100),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: AppColors.primary100,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.video_library_outlined,
+                  size: 24, color: AppColors.primary500),
             ),
-            child: const Icon(Icons.video_library_outlined,
-                size: 26, color: AppColors.primary500),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Belum ada\nvideo',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary700,
-              height: 1.4,
+            const SizedBox(width: 16),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Text(
+                  'Belum ada video',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary700,
+                  ),
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'Konten segera hadir',
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Segera hadir',
-            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-// ── Video card (horizontal scroll item) ──────────────────────────────────────
 
 class _VideoCard extends StatelessWidget {
   const _VideoCard({required this.video, required this.onTap});
@@ -276,7 +271,6 @@ class _VideoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Thumbnail
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: Stack(
@@ -309,7 +303,6 @@ class _VideoCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            // Title
             Text(
               video.title,
               maxLines: 2,
