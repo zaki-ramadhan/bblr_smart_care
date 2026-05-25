@@ -176,7 +176,7 @@ class _VideoFormPageState extends State<VideoFormPage> {
       String videoUrl;
       if (_uploadMode == 'file') {
         _showSnack('Mengupload video ke Cloudinary...');
-        videoUrl = await _cloudinary.uploadFile(_pickedFile!);
+        videoUrl = await _cloudinary.uploadFile(_pickedFile!, category: _category);
       } else {
         videoUrl = _cloudinary.validateAndNormalizeUrl(_urlCtrl.text);
       }

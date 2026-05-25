@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models/education_video.dart';
 
@@ -12,9 +11,9 @@ class CloudinaryService {
   static const _uploadUrl =
       'https://api.cloudinary.com/v1_1/$_cloudName/video/upload';
 
-  static const _cachePrefix = 'cloudinary_url_';
-
-  Future<String> uploadFile(File file) async {
+  /// Upload file ke Cloudinary.
+  /// [category] dipakai sebagai prefix nama file agar terorganisir per kategori.
+  Future<String> uploadFile(File file, {String category = 'umum'}) async {
     final filename = file.path.split(Platform.pathSeparator).last;
     if (!EducationVideo.isValidExtension(filename)) {
       throw CloudinaryException(
@@ -22,14 +21,19 @@ class CloudinaryService {
       );
     }
 
+    final slug = _slugify(category);
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final publicId = '$_folder/${slug}_$timestamp';
+
     final request = http.MultipartRequest('POST', Uri.parse(_uploadUrl))
       ..fields['upload_preset'] = _uploadPreset
-      ..fields['folder'] = _folder
+      ..fields['public_id'] = publicId
       ..files.add(await http.MultipartFile.fromPath('file', file.path));
 
     final streamedResponse = await request.send().timeout(
       const Duration(minutes: 5),
-      onTimeout: () => throw CloudinaryException('Upload timeout. Periksa koneksi internet Anda.'),
+      onTimeout: () =>
+          throw CloudinaryException('Upload timeout. Periksa koneksi internet Anda.'),
     );
     final response = await http.Response.fromStream(streamedResponse);
 
@@ -49,25 +53,20 @@ class CloudinaryService {
     final trimmed = url.trim();
     if (!EducationVideo.isValidVideoUrl(trimmed)) {
       throw CloudinaryException(
-        'URL tidak valid. Pastikan URL diakhiri dengan ekstensi video (${EducationVideo.allowedExtensions.join(', ')}).',
+        'URL tidak valid. Pastikan URL diakhiri dengan ekstensi video (${EducationVideo.allowedExtensions.join(', ')}) atau merupakan URL Cloudinary yang valid.',
       );
     }
     return trimmed;
   }
 
-  Future<void> cacheUrl(String key, String url) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('$_cachePrefix$key', url);
-  }
-
-  Future<String?> getCachedUrl(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('$_cachePrefix$key');
-  }
-
-  Future<void> clearCache(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('$_cachePrefix$key');
+  /// Konversi nama kategori ke slug aman untuk nama file.
+  /// Contoh: "Kangaroo Mother Care (KMC)" → "kangaroo_mother_care_kmc"
+  static String _slugify(String text) {
+    return text
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\w\s]'), '')
+        .trim()
+        .replaceAll(RegExp(r'\s+'), '_');
   }
 }
 

@@ -6,6 +6,7 @@ import 'application/app_scope.dart';
 import 'bootstrap/app_bootstrap.dart';
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/admin/presentation/pages/admin_shell_page.dart';
 import 'features/shell/presentation/pages/root_tab_page.dart';
 import 'features/alerts/presentation/pages/alerts_page.dart';
 import 'features/splash/presentation/pages/splash_page.dart';
@@ -23,6 +24,7 @@ class BblrSmartCareApp extends StatefulWidget {
 
 class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
   late final AppController _controller;
+  bool _minSplashElapsed = false;
 
   @override
   void initState() {
@@ -32,6 +34,9 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
       notificationService: widget.bootstrap.notificationService,
       repositoryFactory: widget.bootstrap.repositoryFactory,
     )..load();
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _minSplashElapsed = true);
+    });
   }
 
   @override
@@ -47,11 +52,16 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, child) {
-          final home = switch (_controller.authStatus) {
-            AuthStatus.initial => const SplashPage(),
-            AuthStatus.authenticated => const RootTabPage(),
-            AuthStatus.unauthenticated => const LoginPage(),
-          };
+          final Widget home;
+          if (_controller.authStatus == AuthStatus.initial || !_minSplashElapsed) {
+            home = const SplashPage();
+          } else if (_controller.authStatus == AuthStatus.unauthenticated) {
+            home = const LoginPage();
+          } else if (_controller.userProfile.role == 'Admin') {
+            home = const AdminShellPage();
+          } else {
+            home = const RootTabPage();
+          }
 
           return MaterialApp(
             title: 'BBLR Smart Care',
