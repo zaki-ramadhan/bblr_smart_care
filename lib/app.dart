@@ -30,6 +30,7 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
     _controller = AppController(
       repository: widget.bootstrap.repository,
       notificationService: widget.bootstrap.notificationService,
+      repositoryFactory: widget.bootstrap.repositoryFactory,
     )..load();
   }
 

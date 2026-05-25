@@ -66,8 +66,6 @@ class DummyCareRepository implements CareRepository {
 
   @override
   Future<void> saveBabyProfile(BabyProfile profile) async {
-    // In dummy mode, we don't persist profile changes beyond session usually,
-    // but we can update the static if needed. For now, just keep it simple.
   }
 
   @override

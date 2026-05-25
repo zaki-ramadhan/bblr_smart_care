@@ -18,14 +18,11 @@ void main() {
         ),
       ),
     );
-    
-    // Check for Splash screen initially
+
     expect(find.text('BBLR Smart Care'), findsOneWidget);
-    
-    // Wait for the simulated auth check delay (2 seconds)
+
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    // Should now be on Login Page
     expect(find.text('Selamat Datang'), findsOneWidget);
     expect(find.text('Masuk'), findsAtLeastNWidgets(1));
   });

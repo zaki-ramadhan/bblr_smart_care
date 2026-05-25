@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_icons.dart';
+import '../../../../application/app_scope.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_feedback.dart';
 import '../../../shared/presentation/widgets/app_text_field.dart';
@@ -37,11 +37,21 @@ class _RegisterPageState extends State<RegisterPage> {
     if (_nameError != null || _emailError != null || _passwordError != null) return;
 
     setState(() => _isLoading = true);
-    // TODO: Implement register logic
-    await Future.delayed(const Duration(seconds: 1));
+
+    final result = await AppScope.read(context).register(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
     if (!mounted) return;
     setState(() => _isLoading = false);
-    await AppFeedback.showError(context, 'Fitur daftar belum tersedia.');
+
+    if (!result.isSuccess) {
+      await AppFeedback.showError(context, result.message);
+      return;
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override

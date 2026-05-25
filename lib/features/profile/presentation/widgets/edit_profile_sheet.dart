@@ -91,7 +91,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Edit Profil', style: Theme.of(context).textTheme.titleMedium),
+            Text('Edit Profil', style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
               controller: _nameCtrl,
@@ -103,7 +103,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               errorText: _nameError,
             ),
             const SizedBox(height: AppSpacing.md),
-            // Email — read only
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(

@@ -34,19 +34,18 @@ class AlertsPage extends StatelessWidget {
           ? const AppLoadingState()
           : controller.hasLoadError && controller.alerts.isEmpty
           ? AppEmptyState(
-              title: 'Alert belum siap',
-              description:
-                  controller.loadErrorMessage ?? 'Data alert gagal dimuat.',
-              actionLabel: 'Coba lagi',
+              title: 'Data gagal dimuat',
+              description: 'Terjadi masalah saat memuat peringatan. Periksa koneksi internet Anda lalu coba lagi.',
+              actionLabel: 'Muat Ulang',
               onAction: controller.retryLoad,
             )
           : controller.alerts.isEmpty
           ? AppEmptyState(
-              title: 'Belum ada alert',
-              description: 'Saat ini tidak ada peringatan yang perlu tindakan.',
-              actionLabel: 'Input Berat Badan',
+              title: 'Tidak ada peringatan',
+              description: 'Semua kondisi bayi normal. Terus catat timbang harian agar sistem dapat memantau perkembangan.',
+              actionLabel: 'Catat Timbang Hari Ini',
               onAction: () {
-                Navigator.of(context).pop(); // Back to shell
+                Navigator.of(context).pop();
                 controller.setTab(AppTab.weight);
               },
             )

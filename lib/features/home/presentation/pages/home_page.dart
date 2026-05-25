@@ -8,7 +8,6 @@ import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_loading_state.dart';
-import '../../../../core/widgets/app_metric_card.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../data/models/baby_profile.dart';
 import '../../../../data/models/weight_entry.dart';
@@ -49,55 +48,394 @@ class HomePage extends StatelessWidget {
 
     if (controller.hasLoadError && (baby == null || !baby.hasIdentity)) {
       return AppEmptyState(
-        title: 'Beranda belum siap',
-        description:
-            controller.loadErrorMessage ?? 'Data aplikasi gagal dimuat.',
-        actionLabel: 'Coba lagi',
+        title: 'Data gagal dimuat',
+        description: 'Terjadi masalah saat memuat data. Periksa koneksi internet Anda lalu coba lagi.',
+        actionLabel: 'Muat Ulang',
         onAction: controller.retryLoad,
       );
     }
 
-    if (baby == null || !baby.hasIdentity || latestEntry == null) {
+    if (baby == null || !baby.hasIdentity) {
       return AppEmptyState(
-        title: 'Data utama belum lengkap',
-        description:
-            'Data bayi dan catatan timbang pertama belum tersedia. Gunakan fitur seeder di profil untuk mengisi data.',
-        actionLabel: 'Buka Profil',
+        title: 'Data bayi belum ada',
+        description: 'Tambahkan data bayi terlebih dahulu agar beranda dapat menampilkan informasi pemantauan.',
+        actionLabel: 'Lengkapi Data Bayi',
         onAction: () => controller.setTab(AppTab.profile),
       );
     }
 
+    if (latestEntry == null) {
+      return AppEmptyState(
+        title: 'Belum ada catatan timbang',
+        description: 'Catat berat badan ${baby.name} hari ini untuk mulai memantau perkembangannya.',
+        actionLabel: 'Catat Timbang Pertama',
+        onAction: () => controller.setTab(AppTab.weight),
+      );
+    }
+
     final latestDate = DateFormat('dd MMM yyyy').format(latestEntry.measuredAt);
-    final gainLabel = controller.latestGainGram >= 0
-        ? '+${controller.latestGainGram} gram'
-        : '${controller.latestGainGram} gram';
+    final gainGram = controller.previousEntry != null ? controller.latestGainGram : null;
 
     return Column(
       children: [
         BabyProfileCard(baby: baby),
         const SizedBox(height: AppSpacing.md),
-        AppMetricCard(
-          label: 'Berat badan terakhir',
-          value: '${latestEntry.weightGram} gram',
-          caption: latestDate,
+        _WeightCard(
+          weightGram: latestEntry.weightGram,
+          date: latestDate,
         ),
         const SizedBox(height: AppSpacing.md),
-        AppMetricCard(
-          label: 'Kenaikan dari kemarin',
-          value: gainLabel,
-          caption: latestEntry.note.isEmpty
-              ? 'Pantau penimbangan di jam yang sama setiap hari.'
-              : latestEntry.note,
-          valueColor: AppColors.success,
+        _GainCard(
+          gainGram: gainGram,
+          note: latestEntry.note,
+          previousWeightGram: controller.previousEntry?.weightGram,
+          currentWeightGram: latestEntry.weightGram,
         ),
         const SizedBox(height: AppSpacing.md),
-        AppMetricCard(
-          label: 'Target berat badan',
-          value: '${baby.targetMinGainGram}-${baby.targetMaxGainGram} gram/hari',
-          caption: 'Pastikan kenaikan harian tetap stabil.',
-          valueColor: AppColors.secondary700,
+        _TargetCard(
+          baby: baby,
+          gainGram: gainGram,
+          onCatatTimbang: () => controller.setTab(AppTab.weight),
         ),
       ],
+    );
+  }
+}
+
+class _WeightCard extends StatelessWidget {
+  const _WeightCard({required this.weightGram, required this.date});
+
+  final int weightGram;
+  final String date;
+
+  @override
+  Widget build(BuildContext context) {
+    return _HomeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Berat badan terakhir',
+              style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: '$weightGram',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const WidgetSpan(child: SizedBox(width: 6)),
+                TextSpan(
+                  text: 'gram',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(date, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _GainCard extends StatelessWidget {
+  const _GainCard({
+    required this.gainGram,
+    required this.note,
+    required this.currentWeightGram,
+    this.previousWeightGram,
+  });
+
+  final int? gainGram;
+  final String note;
+  final int currentWeightGram;
+  final int? previousWeightGram;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color;
+    final IconData icon;
+    final String label;
+    final String subtitle;
+
+    if (gainGram == null) {
+      color = AppColors.textSecondary;
+      icon = Icons.remove_rounded;
+      label = '0';
+      subtitle = 'Belum ada data pembanding';
+    } else if (gainGram! > 0) {
+      color = AppColors.success;
+      icon = Icons.trending_up_rounded;
+      label = '+$gainGram';
+      subtitle = 'Naik dari penimbangan sebelumnya';
+    } else if (gainGram! < 0) {
+      color = AppColors.danger;
+      icon = Icons.trending_down_rounded;
+      label = '$gainGram';
+      subtitle = 'Turun dari penimbangan sebelumnya';
+    } else {
+      color = AppColors.textSecondary;
+      icon = Icons.trending_flat_rounded;
+      label = '0';
+      subtitle = 'Stagnan dari penimbangan sebelumnya';
+    }
+
+    return _HomeCard(
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Perubahan berat badan',
+                    style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 4),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: label,
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(color: color),
+                      ),
+                      const WidgetSpan(child: SizedBox(width: 4)),
+                      TextSpan(
+                        text: 'gram',
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                if (previousWeightGram != null)
+                  Text(
+                    'Sebelumnya $previousWeightGram g → Sekarang $currentWeightGram g',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                  )
+                else
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                if (gainGram != null && gainGram != 0 && note.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    note,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TargetCard extends StatelessWidget {
+  const _TargetCard({
+    required this.baby,
+    required this.gainGram,
+    required this.onCatatTimbang,
+  });
+
+  final BabyProfile baby;
+  final int? gainGram;
+  final VoidCallback onCatatTimbang;
+
+  @override
+  Widget build(BuildContext context) {
+    final min = baby.targetMinGainGram;
+    final max = baby.targetMaxGainGram;
+    final gain = gainGram ?? 0;
+
+    // Progress: 0..1 clamped, target range is min..max
+    final progress = max > 0 ? (gain / max).clamp(0.0, 1.0) : 0.0;
+    final targetMin = min / max; // where the "min" threshold sits on the bar
+
+    final Color barColor;
+    final String statusLabel;
+    if (gainGram == null) {
+      barColor = AppColors.border;
+      statusLabel = 'Belum ada data';
+    } else if (gain >= min && gain <= max) {
+      barColor = AppColors.success;
+      statusLabel = 'Tercapai';
+    } else if (gain > max) {
+      barColor = AppColors.info;
+      statusLabel = 'Melebihi target';
+    } else {
+      barColor = AppColors.danger;
+      statusLabel = 'Belum tercapai';
+    }
+
+    return _HomeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.flag_outlined,
+                    color: AppColors.secondary700, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Target kenaikan harian',
+                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '$min–$max gram/hari',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: barColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            statusLabel,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    color: barColor,
+                                    fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Stack(
+            children: [
+              // Background track
+              Container(
+                height: 8,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              // Min threshold marker
+              if (max > 0)
+                Positioned(
+                  left: MediaQuery.of(context).size.width * targetMin * 0.72,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 2,
+                    decoration: BoxDecoration(
+                      color: AppColors.textMuted,
+                      borderRadius: BorderRadius.circular(1),
+                    ),
+                  ),
+                ),
+              // Progress fill
+              FractionallySizedBox(
+                widthFactor: progress,
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: barColor,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            gainGram != null
+                ? 'Kenaikan hari ini: $gain gram dari target $min–$max gram'
+                : 'Catat timbang hari ini untuk melihat progres',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.textMuted),
+          ),
+          if (gainGram == null) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: onCatatTimbang,
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('Catat Timbang Sekarang'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeCard extends StatelessWidget {
+  const _HomeCard({required this.child, this.color, this.borderColor});
+
+  final Widget child;
+  final Color? color;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color ?? AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor ?? AppColors.border),
+      ),
+      child: child,
     );
   }
 }

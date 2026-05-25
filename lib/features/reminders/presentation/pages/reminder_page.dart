@@ -11,7 +11,6 @@ import '../../../../core/widgets/app_feedback.dart';
 import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../core/widgets/app_surface_card.dart';
-import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 import '../widgets/reminder_time_picker.dart';
 
 class ReminderPage extends StatelessWidget {
@@ -40,21 +39,24 @@ class ReminderPage extends StatelessWidget {
     if (controller.hasLoadError &&
         (reminder == null || !reminder.isConfigured)) {
       return AppEmptyState(
-        title: 'Pengingat belum siap',
-        description:
-            controller.loadErrorMessage ?? 'Jadwal pengingat gagal dimuat.',
-        actionLabel: 'Coba lagi',
+        title: 'Data gagal dimuat',
+        description: 'Terjadi masalah saat memuat pengingat. Periksa koneksi internet Anda lalu coba lagi.',
+        actionLabel: 'Muat Ulang',
         onAction: controller.retryLoad,
       );
     }
 
     if (reminder == null || !reminder.isConfigured) {
       return AppEmptyState(
-        title: 'Pengingat belum tersedia',
-        description:
-            'Jadwal pengingat harian belum ada di backend. Gunakan fitur seeder di profil untuk inisialisasi.',
-        actionLabel: 'Buka Profil',
-        onAction: () => controller.setTab(AppTab.profile),
+        title: 'Pengingat belum diatur',
+        description: 'Aktifkan pengingat harian agar Anda tidak lupa menimbang bayi setiap hari.',
+        actionLabel: 'Aktifkan Pengingat',
+        onAction: () async {
+          final result = await controller.initializeReminder();
+          if (context.mounted && !result.isSuccess) {
+            await AppFeedback.showError(context, result.message);
+          }
+        },
       );
     }
 
@@ -116,34 +118,15 @@ class ReminderPage extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Icon(Icons.check_circle_rounded,
+                          color: AppColors.success, size: 18),
+                      const SizedBox(width: 6),
                       Text(
                         'Aktif',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(width: 6),
-                      Transform.scale(
-                        scale: 0.8,
-                        child: Switch(
-                          value: reminder.enabled,
-                          onChanged: (value) async {
-                            if (!value) {
-                              final confirmed = await AppConfirmDialog.show(
-                                context,
-                                title: 'Matikan pengingat?',
-                                message: 'Pengingat harian tidak akan muncul sampai diaktifkan lagi.',
-                                confirmLabel: 'Matikan',
-                              );
-                              if (!confirmed || !context.mounted) return;
-                            }
-                            final result = await controller.toggleReminder(value);
-                            if (!context.mounted) return;
-                            if (!result.isSuccess) {
-                              await AppFeedback.showError(context, result.message);
-                              return;
-                            }
-                            await AppFeedback.showSuccess(context, result.message);
-                          },
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.success,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ],
                   ),

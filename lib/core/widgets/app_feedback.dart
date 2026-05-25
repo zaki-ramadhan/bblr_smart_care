@@ -50,6 +50,7 @@ abstract final class AppFeedback {
       margin: const EdgeInsets.all(16),
       borderRadius: BorderRadius.circular(12),
       backgroundColor: color,
+      animationDuration: const Duration(milliseconds: 250),
     ).show(context);
   }
 }

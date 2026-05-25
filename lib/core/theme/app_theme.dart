@@ -80,9 +80,9 @@ abstract final class AppTheme {
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         surfaceTintColor: Colors.transparent,
-        centerTitle: false,
+        centerTitle: true,
         elevation: 0,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         iconTheme: const IconThemeData(size: 24),
       ),
       cardTheme: CardThemeData(

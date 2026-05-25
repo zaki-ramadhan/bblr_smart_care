@@ -124,7 +124,6 @@ class _MemoryRepository implements CareRepository {
 
   @override
   Future<void> saveBabyProfile(BabyProfile profile) async {
-    // For tests, we don't necessarily need to persist this unless a test checks it
   }
 
   @override

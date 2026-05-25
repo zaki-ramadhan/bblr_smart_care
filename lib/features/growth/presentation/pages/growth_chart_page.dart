@@ -7,6 +7,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/weight_format.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_metric_card.dart';
@@ -38,18 +39,16 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
           ? const AppLoadingState()
           : controller.hasLoadError && entries.isEmpty
           ? AppEmptyState(
-              title: 'Grafik belum siap',
-              description:
-                  controller.loadErrorMessage ?? 'Data grafik gagal dimuat.',
-              actionLabel: 'Coba lagi',
+              title: 'Data gagal dimuat',
+              description: 'Terjadi masalah saat memuat data. Periksa koneksi internet Anda lalu coba lagi.',
+              actionLabel: 'Muat Ulang',
               onAction: controller.retryLoad,
             )
           : entries.isEmpty
           ? AppEmptyState(
-              title: 'Belum ada data grafik',
-              description:
-                  'Tambahkan data timbang untuk mulai membentuk grafik.',
-              actionLabel: 'Input Berat Badan',
+              title: 'Belum ada data timbang',
+              description: 'Grafik akan terbentuk setelah Anda mencatat berat badan bayi minimal satu kali.',
+              actionLabel: 'Catat Timbang Sekarang',
               onAction: () => controller.setTab(AppTab.weight),
             )
           : Column(
@@ -82,24 +81,24 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '(gram)',
+                        '(kg)',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       SizedBox(
                         height: 220,
                         child: Builder(builder: (context) {
-                          final weights = entries.map((e) => e.weightGram).toList();
+                          final weights = entries.map((e) => e.weightGram / 1000.0).toList();
                           final minW = weights.reduce((a, b) => a < b ? a : b);
                           final maxW = weights.reduce((a, b) => a > b ? a : b);
-                          final range = (maxW - minW).clamp(200, double.infinity);
-                          final pad = (range * 0.2).roundToDouble();
+                          final range = (maxW - minW).clamp(0.2, double.infinity);
+                          final pad = range * 0.2;
                           return LineChart(
                             LineChartData(
                               minX: 0,
                               maxX: (entries.length - 1).toDouble(),
-                              minY: (minW - pad).toDouble(),
-                              maxY: (maxW + pad).toDouble(),
+                              minY: minW - pad,
+                              maxY: maxW + pad,
                             borderData: FlBorderData(show: false),
                             gridData: FlGridData(
                               drawVerticalLine: false,

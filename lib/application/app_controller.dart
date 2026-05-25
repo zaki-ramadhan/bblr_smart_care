@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'app_action_result.dart';
 import '../data/models/alert_item.dart';
@@ -17,11 +19,15 @@ class AppController extends ChangeNotifier {
   AppController({
     required CareRepository repository,
     required AppNotificationService notificationService,
+    CareRepository Function(String uid)? repositoryFactory,
   }) : _repository = repository,
-       _notificationService = notificationService;
+       _notificationService = notificationService,
+       _repositoryFactory = repositoryFactory;
 
   final CareRepository _repository;
   final AppNotificationService _notificationService;
+  final CareRepository Function(String uid)? _repositoryFactory;
+  late CareRepository _activeRepository = _repository;
 
   AuthStatus _authStatus = AuthStatus.initial;
   AuthStatus get authStatus => _authStatus;
@@ -43,11 +49,8 @@ class AppController extends ChangeNotifier {
   ReminderSetting? _reminder;
   List<AlertItem> _alerts = const [];
   List<CareNotification> _notifications = const [];
-  UserProfile _userProfile = const UserProfile(
-    name: 'Ibu Aini',
-    email: 'ibu.aini@example.com',
-    phone: '081234567890',
-  );
+  UserProfile _userProfile = const UserProfile.empty();
+  bool _needsBabySetup = false;
 
   bool get isLoading => _isLoading;
   bool get hasLoaded => _didLoad;
@@ -59,40 +62,43 @@ class AppController extends ChangeNotifier {
   List<AlertItem> get alerts => _alerts;
   List<CareNotification> get notifications => _notifications;
   UserProfile get userProfile => _userProfile;
+  bool get needsBabySetup => _needsBabySetup;
 
   WeightEntry? get latestEntry => _entries.isEmpty ? null : _entries.last;
-
   WeightEntry? get previousEntry =>
       _entries.length < 2 ? null : _entries[_entries.length - 2];
 
   int get latestGainGram {
-    if (latestEntry == null || previousEntry == null) {
-      return 0;
-    }
+    if (latestEntry == null || previousEntry == null) return 0;
     return latestEntry!.weightGram - previousEntry!.weightGram;
   }
 
   int get unreadNotificationCount =>
-      _notifications.where((item) => item.unread).length;
+      _notifications.where((n) => n.unread).length;
+
+  void clearNeedsBabySetup() => _needsBabySetup = false;
 
   Future<void> load({bool force = false}) async {
-    if (_didLoad && !force) {
-      return;
-    }
+    if (_didLoad && !force) return;
 
     _isLoading = true;
     _loadErrorMessage = null;
     notifyListeners();
 
     try {
-      await _initializeNotifications();
-      
-      // Simulating splash and auth check
-      await Future.delayed(const Duration(seconds: 2));
-      _authStatus = AuthStatus.unauthenticated;
-      
-      await _reloadAllState();
+      _initializeNotifications().ignore();
 
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        _authStatus = AuthStatus.authenticated;
+        if (_repositoryFactory != null) {
+          _activeRepository = _repositoryFactory!(user.uid);
+        }
+        await _loadUserProfile(user);
+        await _reloadAllState();
+      } else {
+        _authStatus = AuthStatus.unauthenticated;
+      }
       _didLoad = true;
     } catch (error, stackTrace) {
       debugPrint('AppController.load failed: $error');
@@ -104,16 +110,85 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  Future<void> retryLoad() => load(force: true);
+
   Future<AppActionResult> login(String email, String password) async {
-    return _guardAction(
-      successMessage: 'Berhasil masuk.',
-      failureMessage: 'Gagal masuk. Periksa kembali email dan password.',
-      action: () async {
-        await Future.delayed(const Duration(seconds: 1));
-        _authStatus = AuthStatus.authenticated;
-        _currentTab = AppTab.home;
-      },
-    );
+    try {
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user!;
+      await _loadUserProfile(user);
+      _authStatus = AuthStatus.authenticated;
+      _currentTab = AppTab.home;
+      _loadErrorMessage = null;
+      if (_repositoryFactory != null) {
+        _activeRepository = _repositoryFactory!(user.uid);
+      }
+      await _reloadAllState();
+      _didLoad = true;
+      notifyListeners();
+      return const AppActionResult.success('Berhasil masuk.');
+    } on FirebaseAuthException catch (e) {
+      debugPrint('FirebaseAuthException login: code=${e.code} msg=${e.message}');
+      final message = switch (e.code) {
+        'user-not-found' || 'invalid-credential' =>
+          'Akun dengan email ini tidak ditemukan.',
+        'wrong-password' => 'Password salah. Silakan coba lagi.',
+        'invalid-email' => 'Format email tidak valid.',
+        'user-disabled' => 'Akun ini telah dinonaktifkan.',
+        'too-many-requests' => 'Terlalu banyak percobaan. Coba lagi nanti.',
+        _ => 'Gagal masuk (${e.code}): ${e.message ?? '-'}',
+      };
+      return AppActionResult.failure(message);
+    } catch (_) {
+      return const AppActionResult.failure('Gagal masuk. Periksa koneksi internet Anda.');
+    }
+  }
+
+  Future<AppActionResult> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user!;
+      await user.updateDisplayName(name.trim());
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'name': name.trim(),
+        'email': email.trim(),
+        'phone': '',
+        'role': 'Orang Tua',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      _userProfile = UserProfile(name: name.trim(), email: email.trim(), phone: '');
+      _authStatus = AuthStatus.authenticated;
+      _currentTab = AppTab.home;
+      _loadErrorMessage = null;
+      _needsBabySetup = true;
+      if (_repositoryFactory != null) {
+        _activeRepository = _repositoryFactory!(user.uid);
+      }
+      await _reloadAllState();
+      _didLoad = true;
+      notifyListeners();
+      return const AppActionResult.success('Akun berhasil dibuat.');
+    } on FirebaseAuthException catch (e) {
+      final message = switch (e.code) {
+        'email-already-in-use' => 'Email ini sudah terdaftar. Silakan masuk.',
+        'invalid-email' => 'Format email tidak valid.',
+        'weak-password' => 'Password terlalu lemah. Gunakan minimal 6 karakter.',
+        _ => 'Gagal membuat akun: ${e.message ?? e.code}',
+      };
+      return AppActionResult.failure(message);
+    } catch (_) {
+      return const AppActionResult.failure('Gagal membuat akun. Periksa koneksi internet Anda.');
+    }
   }
 
   Future<AppActionResult> logout() async {
@@ -121,21 +196,106 @@ class AppController extends ChangeNotifier {
       successMessage: 'Berhasil keluar.',
       failureMessage: 'Gagal keluar.',
       action: () async {
-        await Future.delayed(const Duration(milliseconds: 500));
+        await FirebaseAuth.instance.signOut();
         _authStatus = AuthStatus.unauthenticated;
+        _userProfile = const UserProfile.empty();
+        _baby = null;
+        _entries = const [];
+        _reminder = null;
+        _alerts = const [];
+        _notifications = const [];
+        _didLoad = false;
       },
     );
   }
 
-  Future<void> retryLoad() => load(force: true);
+  Future<AppActionResult> seedTestUsers() async {
+    try {
+      const testUsers = [
+        ('user@bblr.test', 'User1234!', 'Ibu Aini', '081234567890', 'Orang Tua'),
+        ('admin@bblr.test', 'Admin1234!', 'Admin BBLR', '089876543210', 'Admin'),
+      ];
+      final firestore = FirebaseFirestore.instance;
+      final results = <String>[];
+      for (final (email, password, name, phone, role) in testUsers) {
+        try {
+          final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+            email: email, password: password,
+          );
+          await cred.user!.updateDisplayName(name);
+          await firestore.collection('users').doc(cred.user!.uid).set({
+            'name': name, 'email': email, 'phone': phone, 'role': role,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+          await FirebaseAuth.instance.signOut();
+          results.add('✓ $email');
+        } on FirebaseAuthException catch (e) {
+          results.add(e.code == 'email-already-in-use'
+              ? '~ $email (sudah ada)'
+              : '✗ $email (${e.code})');
+        }
+      }
+      notifyListeners();
+      return AppActionResult.success('Selesai:\n${results.join('\n')}');
+    } catch (e) {
+      return AppActionResult.failure('Gagal seed: $e');
+    }
+  }
+
+  Future<AppActionResult> initializeReminder() async {
+    return _guardAction(
+      successMessage: 'Pengingat berhasil diaktifkan.',
+      failureMessage: 'Pengingat gagal diinisialisasi.',
+      action: () async {
+        const defaultReminder = ReminderSetting(
+          hour: 8,
+          minute: 0,
+          timezone: 'Asia/Jakarta',
+          enabled: true,
+        );
+        await _activeRepository.saveReminderSetting(defaultReminder);
+        await _notificationService.scheduleDailyReminder(defaultReminder);
+        await _reloadAllState();
+      },
+    );
+  }
+
+  Future<AppActionResult> setupBaby({
+    required BabyProfile profile,
+    required int initialWeightGram,
+  }) async {
+    return _guardAction(
+      successMessage: 'Data bayi berhasil disimpan.',
+      failureMessage: 'Data bayi gagal disimpan.',
+      action: () async {
+        await _activeRepository.saveBabyProfile(profile);
+        await _activeRepository.saveWeightEntry(WeightEntry(
+          id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
+          measuredAt: DateTime.now(),
+          weightGram: initialWeightGram,
+          note: 'Berat awal',
+        ));
+        await _reloadAllState();
+      },
+    );
+  }
+
+  Future<AppActionResult> saveBabyProfile(BabyProfile profile) async {
+    return _guardAction(
+      successMessage: 'Data bayi berhasil disimpan.',
+      failureMessage: 'Data bayi gagal disimpan.',
+      action: () async {
+        await _activeRepository.saveBabyProfile(profile);
+        await _reloadAllState();
+      },
+    );
+  }
 
   Future<AppActionResult> updateUserProfile(UserProfile profile) async {
     return _guardAction(
       successMessage: 'Profil berhasil diperbarui.',
       failureMessage: 'Profil gagal diperbarui.',
-      action: () async {
-        _userProfile = profile;
-      },
+      action: () async => _userProfile = profile,
     );
   }
 
@@ -148,14 +308,12 @@ class AppController extends ChangeNotifier {
       successMessage: 'Data timbang berhasil disimpan.',
       failureMessage: 'Data timbang gagal disimpan.',
       action: () async {
-        final entry = WeightEntry(
+        await _activeRepository.saveWeightEntry(WeightEntry(
           id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
           measuredAt: measuredAt,
           weightGram: weightGram,
           note: note.trim(),
-        );
-
-        await _repository.saveWeightEntry(entry);
+        ));
         await _pushInfoNotification(
           title: 'Data berat disimpan',
           message: 'Catatan timbang terbaru sudah masuk ke riwayat.',
@@ -169,11 +327,8 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> toggleReminder(bool enabled) async {
     final reminder = _reminder;
     if (reminder == null) {
-      return const AppActionResult.failure(
-        'Pengaturan pengingat belum tersedia.',
-      );
+      return const AppActionResult.failure('Pengaturan pengingat belum tersedia.');
     }
-
     return _guardAction(
       successMessage: enabled
           ? 'Pengingat harian berhasil diaktifkan.'
@@ -183,14 +338,12 @@ class AppController extends ChangeNotifier {
           : 'Pengingat harian gagal dimatikan.',
       action: () async {
         final next = reminder.copyWith(enabled: enabled);
-        await _repository.saveReminderSetting(next);
-
+        await _activeRepository.saveReminderSetting(next);
         if (enabled) {
           await _notificationService.scheduleDailyReminder(next);
         } else {
           await _notificationService.cancelDailyReminder();
         }
-
         await _pushInfoNotification(
           title: enabled ? 'Pengingat diaktifkan' : 'Pengingat dimatikan',
           message: enabled
@@ -206,22 +359,17 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> updateReminderTime(TimeOfDay time) async {
     final reminder = _reminder;
     if (reminder == null) {
-      return const AppActionResult.failure(
-        'Pengaturan pengingat belum tersedia.',
-      );
+      return const AppActionResult.failure('Pengaturan pengingat belum tersedia.');
     }
-
     return _guardAction(
       successMessage: 'Jadwal pengingat berhasil diperbarui.',
       failureMessage: 'Jadwal pengingat gagal diperbarui.',
       action: () async {
         final next = reminder.copyWith(hour: time.hour, minute: time.minute);
-        await _repository.saveReminderSetting(next);
-
+        await _activeRepository.saveReminderSetting(next);
         if (next.enabled) {
           await _notificationService.scheduleDailyReminder(next);
         }
-
         await _pushInfoNotification(
           title: 'Jadwal pengingat diperbarui',
           message: 'Jadwal timbang harian sudah diubah.',
@@ -237,7 +385,7 @@ class AppController extends ChangeNotifier {
       successMessage: 'Alert berhasil ditandai selesai.',
       failureMessage: 'Alert gagal diperbarui.',
       action: () async {
-        await _repository.markAlertResolved(alertId);
+        await _activeRepository.markAlertResolved(alertId);
         await _pushInfoNotification(
           title: 'Alert diperbarui',
           message: 'Status alert sudah ditandai selesai.',
@@ -253,25 +401,9 @@ class AppController extends ChangeNotifier {
       successMessage: 'Semua notifikasi berhasil ditandai dibaca.',
       failureMessage: 'Notifikasi gagal diperbarui.',
       action: () async {
-        await _repository.markAllNotificationsRead();
+        await _activeRepository.markAllNotificationsRead();
         await _reloadAllState();
       },
-    );
-  }
-
-  Future<void> _pushInfoNotification({
-    required String title,
-    required String message,
-    required NotificationChannel channel,
-  }) async {
-    await _repository.addNotification(
-      CareNotification(
-        id: 'notification-${DateTime.now().microsecondsSinceEpoch}',
-        title: title,
-        message: message,
-        createdAt: DateTime.now(),
-        channel: channel,
-      ),
     );
   }
 
@@ -280,12 +412,58 @@ class AppController extends ChangeNotifier {
     await _notificationService.requestPermissions();
   }
 
+  Future<void> _loadUserProfile(User user) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      if (doc.exists) {
+        final data = doc.data()!;
+        _userProfile = UserProfile(
+          name: data['name'] as String? ?? user.displayName ?? '',
+          email: data['email'] as String? ?? user.email ?? '',
+          phone: data['phone'] as String? ?? '',
+          role: data['role'] as String? ?? 'Orang Tua',
+        );
+      } else {
+        _userProfile = UserProfile(
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          phone: '',
+        );
+      }
+    } catch (_) {
+      _userProfile = UserProfile(
+        name: user.displayName ?? '',
+        email: user.email ?? '',
+        phone: '',
+      );
+    }
+  }
+
   Future<void> _reloadAllState() async {
-    _baby = await _repository.getBabyProfile();
-    _entries = await _repository.getWeightEntries();
-    _reminder = await _repository.getReminderSetting();
-    _alerts = await _repository.getAlerts();
-    _notifications = await _repository.getNotifications();
+    _baby = await _activeRepository.getBabyProfile();
+    _entries = await _activeRepository.getWeightEntries();
+    _reminder = await _activeRepository.getReminderSetting();
+    _alerts = await _activeRepository.getAlerts();
+    _notifications = await _activeRepository.getNotifications();
+  }
+
+  Future<void> _pushInfoNotification({
+    required String title,
+    required String message,
+    required NotificationChannel channel,
+  }) async {
+    await _activeRepository.addNotification(
+      CareNotification(
+        id: 'notification-${DateTime.now().microsecondsSinceEpoch}',
+        title: title,
+        message: message,
+        createdAt: DateTime.now(),
+        channel: channel,
+      ),
+    );
   }
 
   Future<AppActionResult> _guardAction({

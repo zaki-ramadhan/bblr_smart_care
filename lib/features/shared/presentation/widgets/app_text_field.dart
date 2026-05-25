@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     this.hintText,
     this.prefixIcon,
     this.keyboardType,
+    this.inputFormatters,
     this.errorText,
     this.type = AppTextFieldType.text,
   });
@@ -22,10 +23,10 @@ class AppTextField extends StatefulWidget {
   final String? hintText;
   final Widget? prefixIcon;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final String? errorText;
   final AppTextFieldType type;
 
-  /// Returns an error message if invalid, null if valid.
   String? validate() {
     final value = controller.text.trim();
     return switch (type) {
@@ -84,7 +85,7 @@ class _AppTextFieldState extends State<AppTextField> {
               : widget.keyboardType,
       inputFormatters: widget.type == AppTextFieldType.phone
           ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9+]'))]
-          : null,
+          : widget.inputFormatters,
       decoration: InputDecoration(
         labelText: widget.labelText,
         hintText: widget.type == AppTextFieldType.phone
