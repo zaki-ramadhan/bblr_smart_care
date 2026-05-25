@@ -120,7 +120,7 @@ class _EducationListPageState extends State<EducationListPage> {
     return RefreshIndicator(
       onRefresh: () => _load(force: true),
       child: ListView.builder(
-        padding: const EdgeInsets.only(top: 8, bottom: 32),
+        padding: const EdgeInsets.only(top: 20, bottom: 32),
         itemCount: EducationVideo.categories.length,
         itemBuilder: (_, i) => _PlaylistRow(
           category: EducationVideo.categories[i],
@@ -211,40 +211,33 @@ class _EmptyPlaylistCard extends StatelessWidget {
       aspectRatio: 19 / 6,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.primary50,
+          color: const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary100),
+          border: Border.all(color: const Color(0xFFE0E0E0)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: AppColors.primary100,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.video_library_outlined,
-                  size: 24, color: AppColors.primary500),
-            ),
-            const SizedBox(width: 16),
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: const [
+            Icon(Icons.video_library_outlined,
+                size: 24, color: Color(0xFF9E9E9E)),
+            SizedBox(width: 12),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'Belum ada video',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary700,
+                    color: Color(0xFF757575),
                   ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'Konten segera hadir',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 12, color: Color(0xFFBDBDBD)),
                 ),
               ],
             ),
