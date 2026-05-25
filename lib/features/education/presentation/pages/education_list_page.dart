@@ -164,17 +164,16 @@ class _PlaylistRow extends StatelessWidget {
                   child: Text(
                     category,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 18,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
                   ),
                 ),
                 Text(
                   '${videos.length} video',
                   style: const TextStyle(
-                    fontFamily: 'Inter',
                     fontSize: 13,
                     color: AppColors.primary600,
                     fontWeight: FontWeight.w600,
@@ -270,11 +269,11 @@ class _VideoCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: 'Inter',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
-                height: 1.3,
+                height: 1.35,
+                letterSpacing: -0.2,
               ),
             ),
             if (video.description.isNotEmpty) ...[
@@ -284,9 +283,9 @@ class _VideoCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
                   fontSize: 12,
                   color: AppColors.textMuted,
+                  height: 1.4,
                 ),
               ),
             ],
