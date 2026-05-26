@@ -30,7 +30,7 @@ class EducationVideo {
     'Pemantauan Kondisi Bayi',
   ];
 
-  static const List<String> allowedExtensions = ['mp4', 'mov', 'avi', 'mkv', 'webm'];
+  static const List<String> allowedExtensions = ['mp4', 'mov', 'm4v', 'webm'];
 
   static bool isValidVideoUrl(String url) {
     if (url.isEmpty) return false;

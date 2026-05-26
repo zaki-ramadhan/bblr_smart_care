@@ -5,9 +5,8 @@ import 'package:http/http.dart' as http;
 import '../data/models/education_video.dart';
 
 class CloudinaryService {
-  static const _cloudName = 'dcgexsimt';
+  static const _cloudName = 'dcgexslmt';
   static const _uploadPreset = 'bblr_videos';
-  static const _folder = 'bblr/videos';
   static const _uploadUrl =
       'https://api.cloudinary.com/v1_1/$_cloudName/video/upload';
 
@@ -15,13 +14,14 @@ class CloudinaryService {
     final filename = file.path.split(Platform.pathSeparator).last;
     if (!EducationVideo.isValidExtension(filename)) {
       throw const VideoUploadException(
-        'Format file tidak didukung. Gunakan format mp4, mov, avi, mkv, atau webm.',
+        'Format file tidak didukung. Gunakan format mp4, mov, m4v, atau webm.',
       );
     }
 
     final slug = _slugify(category);
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final publicId = '$_folder/${slug}_$timestamp';
+    // public_id tanpa folder — folder sudah diatur di preset
+    final publicId = '${slug}_$timestamp';
 
     final http.StreamedResponse streamedResponse;
     try {
