@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../application/app_scope.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -17,6 +18,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _phoneCtrl;
   late final String _email;
+  DateTime? _birthDate;
   String? _nameError;
   String? _phoneError;
   bool _saving = false;
@@ -28,6 +30,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameCtrl = TextEditingController(text: user.name);
     _phoneCtrl = TextEditingController(text: user.phone);
     _email = user.email;
+    _birthDate = user.birthDate;
   }
 
   @override
@@ -35,6 +38,17 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickBirthDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(1990),
+      firstDate: DateTime(1940),
+      lastDate: DateTime.now().subtract(const Duration(days: 365 * 17)),
+      helpText: 'Pilih Tanggal Lahir',
+    );
+    if (picked != null) setState(() => _birthDate = picked);
   }
 
   Future<void> _save() async {
@@ -54,6 +68,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         name: _nameCtrl.text.trim(),
         email: _email,
         phone: _phoneCtrl.text.trim(),
+        birthDate: _birthDate,
       ),
     );
     if (!mounted) return;
@@ -82,12 +97,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           children: [
             Center(
               child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                width: 40, height: 4,
+                decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -117,9 +128,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   Expanded(
                     child: Text(
                       _email,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                     ),
                   ),
                   const Icon(Icons.lock_outline, size: 16, color: AppColors.textMuted),
@@ -138,11 +147,51 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               errorText: _phoneError,
             ),
             const SizedBox(height: AppSpacing.md),
+            GestureDetector(
+              onTap: _pickBirthDate,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(right: 12),
+                      child: Icon(Icons.cake_outlined, color: AppColors.textMuted),
+                    ),
+                    Expanded(
+                      child: Text(
+                        _birthDate != null
+                            ? DateFormat('dd MMMM yyyy', 'id').format(_birthDate!)
+                            : 'Tanggal Lahir Orang Tua',
+                        style: TextStyle(
+                          color: _birthDate != null ? AppColors.textPrimary : AppColors.textMuted,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.textMuted),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Menyimpan...' : 'Simpan Perubahan'),
+                child: _saving
+                    ? const SizedBox(
+                        height: 20, width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : const Text('Simpan Perubahan'),
               ),
             ),
           ],

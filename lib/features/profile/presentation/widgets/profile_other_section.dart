@@ -28,6 +28,14 @@ class ProfileOtherSection extends StatelessWidget {
                   isAdmin ? '/admin/education' : '/education',
                 ),
               ),
+              if (!isAdmin) ...[
+                const Divider(height: 1),
+                _ActionTile(
+                  icon: Icons.support_agent_rounded,
+                  label: 'Konsultasi',
+                  onTap: () => Navigator.of(context).pushNamed('/consultation'),
+                ),
+              ],
               const Divider(height: 1),
               _ActionTile(
                 icon: Icons.logout_rounded,
@@ -80,7 +88,7 @@ class _ActionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
           children: [
             Icon(icon, color: color ?? AppColors.primary700, size: 20),

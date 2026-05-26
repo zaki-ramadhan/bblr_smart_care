@@ -94,7 +94,9 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Menyimpan...' : 'Ganti Password'),
+                child: _saving
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)))
+                    : const Text('Ganti Password'),
               ),
             ),
           ],

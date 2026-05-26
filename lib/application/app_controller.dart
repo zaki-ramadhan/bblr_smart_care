@@ -157,6 +157,7 @@ class AppController extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
+    DateTime? birthDate,
   }) async {
     try {
       final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
@@ -170,9 +171,10 @@ class AppController extends ChangeNotifier {
         'email': email.trim(),
         'phone': '',
         'role': 'Orang Tua',
+        'birthDate': birthDate != null ? Timestamp.fromDate(birthDate) : null,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      _userProfile = UserProfile(name: name.trim(), email: email.trim(), phone: '');
+      _userProfile = UserProfile(name: name.trim(), email: email.trim(), phone: '', birthDate: birthDate);
       _authStatus = AuthStatus.authenticated;
       _currentTab = AppTab.home;
       _loadErrorMessage = null;
@@ -308,7 +310,13 @@ class AppController extends ChangeNotifier {
           await FirebaseFirestore.instance
               .collection('users')
               .doc(user.uid)
-              .update({'name': profile.name, 'phone': profile.phone});
+              .update({
+            'name': profile.name,
+            'phone': profile.phone,
+            'birthDate': profile.birthDate != null
+                ? Timestamp.fromDate(profile.birthDate!)
+                : null,
+          });
         }
         _userProfile = profile;
       },
@@ -458,11 +466,13 @@ class AppController extends ChangeNotifier {
           .get();
       if (doc.exists) {
         final data = doc.data()!;
+        final ts = data['birthDate'];
         _userProfile = UserProfile(
           name: data['name'] as String? ?? user.displayName ?? '',
           email: data['email'] as String? ?? user.email ?? '',
           phone: data['phone'] as String? ?? '',
           role: data['role'] as String? ?? 'Orang Tua',
+          birthDate: ts is Timestamp ? ts.toDate() : null,
         );
       } else {
         _userProfile = UserProfile(

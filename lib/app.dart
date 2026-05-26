@@ -82,6 +82,7 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
                     builder: (_) => const AlertsPage()),
                 '/education' => AppRouter.buildEducationRoute(),
                 '/admin/education' => AppRouter.buildAdminEducationRoute(),
+                '/consultation' => AppRouter.buildConsultationRoute(),
                 _ => null,
               };
             },

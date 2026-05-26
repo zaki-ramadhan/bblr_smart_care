@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:page_transition/page_transition.dart';
 
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/consultation/presentation/pages/consultation_page.dart';
 import '../../features/education/presentation/pages/admin_education_page.dart';
 import '../../features/education/presentation/pages/education_list_page.dart';
 import '../../features/notifications/presentation/pages/notification_center_page.dart';
@@ -50,6 +51,15 @@ abstract final class AppRouter {
       duration: const Duration(milliseconds: 210),
       reverseDuration: const Duration(milliseconds: 180),
       child: const AdminEducationPage(),
+    );
+  }
+
+  static Route<void> buildConsultationRoute() {
+    return PageTransition<void>(
+      type: PageTransitionType.rightToLeft,
+      duration: const Duration(milliseconds: 210),
+      reverseDuration: const Duration(milliseconds: 180),
+      child: const ConsultationPage(),
     );
   }
 }

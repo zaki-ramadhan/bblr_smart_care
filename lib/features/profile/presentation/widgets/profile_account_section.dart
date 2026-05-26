@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_surface_card.dart';
@@ -38,6 +39,14 @@ class ProfileAccountSection extends StatelessWidget {
                 icon: Icons.phone_outlined,
                 label: 'No. HP',
                 value: user.phone.isNotEmpty ? user.phone : 'Belum diisi',
+              ),
+              const Divider(height: 24),
+              _InfoRow(
+                icon: Icons.cake_outlined,
+                label: 'Tanggal Lahir',
+                value: user.birthDate != null
+                    ? '${DateFormat('dd MMMM yyyy', 'id').format(user.birthDate!)} (${user.age} tahun)'
+                    : 'Belum diisi',
               ),
             ],
           ),
