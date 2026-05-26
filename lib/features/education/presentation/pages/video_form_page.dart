@@ -8,22 +8,25 @@ import '../../../../../data/models/education_video.dart';
 import '../../../../../data/repositories/education_repository.dart';
 import '../../../../../services/cloudinary_service.dart';
 import '../widgets/education_form_widgets.dart';
+import '../../../../../services/upload_notification_service.dart';
 import '../widgets/video_preview_widget.dart';
 import '../widgets/video_source_picker.dart';
 
 class VideoFormSheet extends StatefulWidget {
-  const VideoFormSheet({super.key, required this.repo, this.existing});
+  const VideoFormSheet({super.key, required this.repo, this.existing, this.onUploadComplete});
 
   final EducationRepository repo;
   final EducationVideo? existing;
+  final VoidCallback? onUploadComplete;
 
   /// Opens the sheet and returns true if saved successfully.
-  static Future<bool?> show(
+  static Future<void> show(
     BuildContext context, {
     required EducationRepository repo,
     EducationVideo? existing,
+    VoidCallback? onUploadComplete,
   }) {
-    return showModalBottomSheet<bool>(
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -31,7 +34,11 @@ class VideoFormSheet extends StatefulWidget {
         duration: Duration(milliseconds: 260),
         reverseDuration: Duration(milliseconds: 200),
       ),
-      builder: (_) => VideoFormSheet(repo: repo, existing: existing),
+      builder: (_) => VideoFormSheet(
+        repo: repo,
+        existing: existing,
+        onUploadComplete: onUploadComplete,
+      ),
     );
   }
 
@@ -58,7 +65,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
   String? _previewError;
   bool _previewLoading = false;
 
-  bool _saving = false;
   String? _urlValidationError;
 
   @override
@@ -152,48 +158,66 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       return;
     }
 
-    setState(() => _saving = true);
+    // Snapshot semua data sebelum sheet ditutup
+    final title = _titleCtrl.text.trim();
+    final desc = _descCtrl.text.trim();
+    final category = _category;
+    final uploadMode = _uploadMode;
+    final pickedFile = _pickedFile;
+    final urlText = _urlCtrl.text.trim();
+    final durationSeconds = _vpController?.value.duration.inSeconds ?? 0;
+    final existing = widget.existing;
+    final repo = widget.repo;
+
+    // Tutup sheet segera
+    if (mounted) Navigator.of(context).pop(false);
+
+    final notif = UploadNotificationService.instance;
+    notif.showLoading(uploadMode == 'file'
+        ? 'Mengupload video ke server...'
+        : 'Menyimpan video...');
+
     try {
       String videoUrl;
-      if (_uploadMode == 'file') {
-        _showSnack('Sedang mengupload video, mohon tunggu...');
-        videoUrl = await _cloudinary.uploadFile(_pickedFile!, category: _category);
+      if (uploadMode == 'file') {
+        videoUrl = await _cloudinary.uploadFile(pickedFile!, category: category);
       } else {
-        videoUrl = _cloudinary.validateAndNormalizeUrl(_urlCtrl.text);
+        videoUrl = _cloudinary.validateAndNormalizeUrl(urlText);
       }
 
       final now = DateTime.now();
       final video = EducationVideo(
-        id: widget.existing?.id ?? 'edu-${now.millisecondsSinceEpoch}',
-        title: _titleCtrl.text.trim(),
-        description: _descCtrl.text.trim(),
-        category: _category,
+        id: existing?.id ?? 'edu-${now.millisecondsSinceEpoch}',
+        title: title,
+        description: desc,
+        category: category,
         videoUrl: videoUrl,
-        thumbnailUrl: widget.existing?.thumbnailUrl ?? '',
-        durationSeconds: _vpController?.value.duration.inSeconds ?? 0,
-        createdAt: widget.existing?.createdAt ?? now,
+        thumbnailUrl: existing?.thumbnailUrl ?? '',
+        durationSeconds: durationSeconds,
+        createdAt: existing?.createdAt ?? now,
       );
 
-      if (widget.existing != null) {
-        await widget.repo.updateVideo(video);
+      if (existing != null) {
+        await repo.updateVideo(video);
       } else {
-        await widget.repo.addVideo(video);
+        await repo.addVideo(video);
       }
 
-      if (mounted) Navigator.of(context).pop(true);
+      notif.showSuccess(existing != null
+          ? 'Video berhasil diperbarui.'
+          : 'Video berhasil ditambahkan.');
+      widget.onUploadComplete?.call();
     } on VideoUploadException catch (e) {
-      if (mounted) _showSnack(e.message);
+      notif.showError(e.message);
     } catch (_) {
-      if (mounted) _showSnack('Gagal menyimpan video. Periksa koneksi internet Anda dan coba lagi.');
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      notif.showError('Gagal menyimpan video. Periksa koneksi internet Anda.');
     }
   }
 
-  void _showSnack(String msg, {bool success = false}) {
+  void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      backgroundColor: success ? AppColors.success : AppColors.danger,
+      backgroundColor: AppColors.danger,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ));
@@ -339,16 +363,8 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
 
             // ── CTA ───────────────────────────────────────────────────
             ElevatedButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20, width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Colors.white),
-                      ),
-                    )
-                  : Text(isEdit ? 'Simpan Perubahan' : 'Tambah Video'),
+              onPressed: _save,
+              child: Text(isEdit ? 'Simpan Perubahan' : 'Tambah Video'),
             ),
           ],
         ),

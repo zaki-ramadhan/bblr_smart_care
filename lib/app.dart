@@ -11,6 +11,7 @@ import 'features/shell/presentation/pages/root_tab_page.dart';
 import 'features/alerts/presentation/pages/alerts_page.dart';
 import 'features/splash/presentation/pages/splash_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'services/upload_notification_service.dart';
 
 class BblrSmartCareApp extends StatefulWidget {
   const BblrSmartCareApp({super.key, AppBootstrap? bootstrap})
@@ -24,6 +25,7 @@ class BblrSmartCareApp extends StatefulWidget {
 
 class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
   late final AppController _controller;
+  final _navigatorKey = GlobalKey<NavigatorState>();
   bool _minSplashElapsed = false;
 
   @override
@@ -67,6 +69,9 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
             title: 'BBLR Smart Care',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
+            navigatorKey: _navigatorKey,
+            scaffoldMessengerKey:
+                UploadNotificationService.instance.scaffoldMessengerKey,
             locale: const Locale('id', 'ID'),
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             supportedLocales: const [Locale('id', 'ID'), Locale('en')],

@@ -74,12 +74,12 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
   }
 
   Future<void> _openForm({EducationVideo? video}) async {
-    final result = await VideoFormSheet.show(
+    await VideoFormSheet.show(
       context,
       repo: _repo,
       existing: video,
+      onUploadComplete: () => _load(force: true),
     );
-    if (result == true) _load(force: true);
   }
 
   void _showSnack(String msg, {bool success = false}) {

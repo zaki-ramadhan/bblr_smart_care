@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -56,24 +58,13 @@ class VideoSourcePicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        if (uploadMode == 'url') ...[
+        if (uploadMode == 'url')
           _UrlField(
             controller: urlCtrl,
             validationError: urlValidationError,
+            previewLoading: previewLoading,
+            onPreview: onPreview,
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: previewLoading ? null : onPreview,
-            icon: previewLoading
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.play_arrow_rounded, size: 18),
-            label: Text(previewLoading ? 'Memuat...' : 'Preview Video'),
-          ),
-        ],
         if (uploadMode == 'file') ...[
           OutlinedButton.icon(
             onPressed: onPickFile,
@@ -98,26 +89,44 @@ class VideoSourcePicker extends StatelessWidget {
 }
 
 class _UrlField extends StatefulWidget {
-  const _UrlField({required this.controller, this.validationError});
+  const _UrlField({
+    required this.controller,
+    required this.onPreview,
+    this.validationError,
+    this.previewLoading = false,
+  });
+
   final TextEditingController controller;
   final String? validationError;
+  final bool previewLoading;
+  final VoidCallback onPreview;
 
   @override
   State<_UrlField> createState() => _UrlFieldState();
 }
 
 class _UrlFieldState extends State<_UrlField> {
+  Timer? _debounce;
+
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(_rebuild);
+    widget.controller.addListener(_onChanged);
   }
 
-  void _rebuild() => setState(() {});
+  void _onChanged() {
+    setState(() {}); // rebuild for clear button
+    _debounce?.cancel();
+    final url = widget.controller.text.trim();
+    if (EducationVideo.isValidVideoUrl(url)) {
+      _debounce = Timer(const Duration(milliseconds: 800), widget.onPreview);
+    }
+  }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_rebuild);
+    _debounce?.cancel();
+    widget.controller.removeListener(_onChanged);
     super.dispose();
   }
 
@@ -132,13 +141,22 @@ class _UrlFieldState extends State<_UrlField> {
             'Ekstensi yang didukung: ${EducationVideo.allowedExtensions.join(', ')}',
         errorText: widget.validationError,
       ).copyWith(
-        suffixIcon: widget.controller.text.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Icons.close_rounded,
-                    size: 18, color: AppColors.textMuted),
-                onPressed: widget.controller.clear,
+        suffixIcon: widget.previewLoading
+            ? const Padding(
+                padding: EdgeInsets.all(12),
+                child: SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
               )
-            : null,
+            : widget.controller.text.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded,
+                        size: 18, color: AppColors.textMuted),
+                    onPressed: widget.controller.clear,
+                  )
+                : null,
       ),
       validator: (v) {
         if (v == null || v.trim().isEmpty) return 'URL tidak boleh kosong.';
