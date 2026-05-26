@@ -13,10 +13,11 @@ import '../widgets/video_preview_widget.dart';
 import '../widgets/video_source_picker.dart';
 
 class VideoFormSheet extends StatefulWidget {
-  const VideoFormSheet({super.key, required this.repo, this.existing, this.onUploadComplete});
+  const VideoFormSheet({super.key, required this.repo, this.existing, this.initialCategory, this.onUploadComplete});
 
   final EducationRepository repo;
   final EducationVideo? existing;
+  final String? initialCategory;
   final VoidCallback? onUploadComplete;
 
   /// Opens the sheet and returns true if saved successfully.
@@ -24,6 +25,7 @@ class VideoFormSheet extends StatefulWidget {
     BuildContext context, {
     required EducationRepository repo,
     EducationVideo? existing,
+    String? initialCategory,
     VoidCallback? onUploadComplete,
   }) {
     return showModalBottomSheet<void>(
@@ -37,6 +39,7 @@ class VideoFormSheet extends StatefulWidget {
       builder: (_) => VideoFormSheet(
         repo: repo,
         existing: existing,
+        initialCategory: initialCategory,
         onUploadComplete: onUploadComplete,
       ),
     );
@@ -54,6 +57,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
   late final TextEditingController _descCtrl;
   late final TextEditingController _urlCtrl;
   late String _category;
+  List<String> _categories = EducationVideo.categories;
 
   String _uploadMode = 'url';
   File? _pickedFile;
@@ -74,8 +78,20 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
     _titleCtrl = TextEditingController(text: v?.title ?? '');
     _descCtrl = TextEditingController(text: v?.description ?? '');
     _urlCtrl = TextEditingController(text: v?.videoUrl ?? '');
-    _category = v?.category ?? EducationVideo.categories.first;
+    _category = v?.category ?? widget.initialCategory ?? EducationVideo.categories.first;
     if (v != null && v.videoUrl.isNotEmpty) _loadPreviewFromUrl(v.videoUrl);
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    final cats = await widget.repo.getCategories();
+    if (!mounted) return;
+    setState(() {
+      _categories = cats;
+      if (!_categories.contains(_category) && _categories.isNotEmpty) {
+        _category = _categories.first;
+      }
+    });
   }
 
   @override
@@ -214,14 +230,8 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
     }
   }
 
-  void _showSnack(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: AppColors.danger,
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    ));
-  }
+  void _showSnack(String msg) =>
+      UploadNotificationService.instance.showError(msg);
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +314,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
             const EducationSectionLabel('Kategori'),
             AppDropdownField<String>(
               value: _category,
-              items: EducationVideo.categories,
+              items: _categories,
               label: 'Pilih Kategori',
               onChanged: (v) => setState(() => _category = v),
             ),

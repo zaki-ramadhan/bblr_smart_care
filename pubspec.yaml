@@ -65,6 +65,7 @@ dependencies:
   file_picker: ^10.1.9
   http: ^1.4.0
   cached_network_image: ^3.4.1
+  dropdown_button2: ^3.1.0
 
 dev_dependencies:
   flutter_test:

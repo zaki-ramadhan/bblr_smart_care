@@ -217,7 +217,7 @@ class VideoCard extends StatelessWidget {
   }
 }
 
-/// Admin version: same card layout + edit/delete action buttons at bottom.
+/// Admin version: full-width 16:9 thumbnail + icon-only edit/delete.
 class AdminVideoCard extends StatelessWidget {
   const AdminVideoCard({
     super.key,
@@ -232,103 +232,102 @@ class AdminVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 180,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Thumbnail with action overlay
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Stack(
-              children: [
-                _Thumbnail(video: video, height: 110),
-                // Play icon
-                Positioned.fill(
-                  child: Center(
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Full-width 16:9 thumbnail
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  video.thumbnailUrl.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: video.thumbnailUrl,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => const _ThumbnailPlaceholder(),
+                          errorWidget: (_, __, ___) =>
+                              const _ThumbnailPlaceholder(),
+                        )
+                      : const _ThumbnailPlaceholder(),
+                  Center(
                     child: Container(
-                      width: 40,
-                      height: 40,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 24),
+                          color: Colors.white, size: 28),
                     ),
                   ),
-                ),
-                // Edit / Delete buttons top-right
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ActionBtn(
-                        icon: Icons.edit_rounded,
-                        color: AppColors.primary600,
-                        onTap: onEdit,
-                      ),
-                      const SizedBox(width: 4),
-                      _ActionBtn(
-                        icon: Icons.delete_rounded,
-                        color: AppColors.danger,
-                        onTap: onDelete,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            video.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  height: 1.35,
-                ),
-          ),
-          if (video.description.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              video.description,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppColors.textMuted),
+            // Info + icon-only actions
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          video.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                                height: 1.3,
+                              ),
+                        ),
+                        if (video.description.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            video.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: AppColors.textMuted),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit_rounded, size: 20),
+                    color: AppColors.primary600,
+                    tooltip: 'Edit',
+                    onPressed: onEdit,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_rounded, size: 20),
+                    color: AppColors.danger,
+                    tooltip: 'Hapus',
+                    onPressed: onDelete,
+                  ),
+                ],
+              ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ActionBtn extends StatelessWidget {
-  const _ActionBtn({required this.icon, required this.color, required this.onTap});
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, size: 15, color: color),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
@@ -13,7 +14,7 @@ class EducationSectionLabel extends StatelessWidget {
         text,
         style: const TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 13,
+          fontSize: 15,
           color: AppColors.textPrimary,
         ),
       ),
@@ -41,7 +42,7 @@ class EducationModeChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary100 : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
@@ -53,13 +54,13 @@ class EducationModeChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon,
-                size: 16,
+                size: 18,
                 color: selected ? AppColors.primary700 : AppColors.textMuted),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                 color: selected ? AppColors.primary700 : AppColors.textSecondary,
               ),
@@ -99,8 +100,8 @@ InputDecoration educationInputDeco(
   );
 }
 
-/// Custom dropdown yang konsisten dengan style app.
-class AppDropdownField<T> extends StatelessWidget {
+/// Custom dropdown menggunakan DropdownButton2 — tampil sebagai dropdown sejati.
+class AppDropdownField<T> extends StatefulWidget {
   const AppDropdownField({
     super.key,
     required this.value,
@@ -117,122 +118,92 @@ class AppDropdownField<T> extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        GestureDetector(
-          onTap: () => _showPicker(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: errorText != null ? AppColors.danger : AppColors.border,
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    value.toString(),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                  ),
-                ),
-                const Icon(Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.textMuted, size: 20),
-              ],
-            ),
-          ),
-        ),
-        if (errorText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4, left: 4),
-            child: Text(
-              errorText!,
-              style: const TextStyle(color: AppColors.danger, fontSize: 12),
-            ),
-          ),
-      ],
-    );
+  State<AppDropdownField<T>> createState() => _AppDropdownFieldState<T>();
+}
+
+class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
+  late final ValueNotifier<T> _notifier;
+
+  @override
+  void initState() {
+    super.initState();
+    _notifier = ValueNotifier(widget.value);
   }
 
-  void _showPicker(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Center(
-              child: Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            if (label != null) ...[
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Align(
+  @override
+  void didUpdateWidget(AppDropdownField<T> old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) _notifier.value = widget.value;
+  }
+
+  @override
+  void dispose() {
+    _notifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonHideUnderline(
+      child: DropdownButton2<T>(
+        isExpanded: true,
+        valueListenable: _notifier,
+        items: widget.items
+            .map((item) => DropdownItem<T>(
+                  value: item,
+                  child: Text(
+                    item.toString(),
+                    style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                  ),
+                ))
+            .toList(),
+        selectedItemBuilder: (context) => widget.items
+            .map((item) => Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(label!,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: AppColors.textPrimary)),
-                ),
+                  child: Text(
+                    item.toString(),
+                    style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                  ),
+                ))
+            .toList(),
+        onChanged: (v) {
+          if (v != null) {
+            _notifier.value = v;
+            widget.onChanged(v);
+          }
+        },
+        buttonStyleData: ButtonStyleData(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: widget.errorText != null ? AppColors.danger : AppColors.border,
+            ),
+          ),
+          height: 52,
+        ),
+        iconStyleData: const IconStyleData(
+          icon: Icon(Icons.keyboard_arrow_down_rounded),
+          iconSize: 20,
+          iconEnabledColor: AppColors.textMuted,
+        ),
+        dropdownStyleData: DropdownStyleData(
+          maxHeight: 280,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
-            const SizedBox(height: 8),
-            ...items.map((item) {
-              final selected = item == value;
-              return InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                  onChanged(item);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.toString(),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.normal,
-                            color: selected
-                                ? AppColors.primary600
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (selected)
-                        const Icon(Icons.check_rounded,
-                            color: AppColors.primary600, size: 18),
-                    ],
-                  ),
-                ),
-              );
-            }),
-            const SizedBox(height: 8),
-          ],
+          ),
+        ),
+        menuItemStyleData: const MenuItemStyleData(
+          padding: EdgeInsets.symmetric(horizontal: 16),
         ),
       ),
     );

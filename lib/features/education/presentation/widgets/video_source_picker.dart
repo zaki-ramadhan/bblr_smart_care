@@ -58,13 +58,22 @@ class VideoSourcePicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        if (uploadMode == 'url')
+        if (uploadMode == 'url') ...[
           _UrlField(
             controller: urlCtrl,
             validationError: urlValidationError,
             previewLoading: previewLoading,
             onPreview: onPreview,
           ),
+          const SizedBox(height: 6),
+          Text(
+            'Ekstensi yang didukung: ${EducationVideo.allowedExtensions.join(', ')}',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.textMuted),
+          ),
+        ],
         if (uploadMode == 'file') ...[
           OutlinedButton.icon(
             onPressed: onPickFile,
@@ -74,13 +83,16 @@ class VideoSourcePicker extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Format: ${EducationVideo.allowedExtensions.join(', ')}. Video akan diproses dan disimpan ke server.',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.textMuted),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              'Format: ${EducationVideo.allowedExtensions.join(', ')}. Video akan diproses dan disimpan ke server.',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.textMuted),
+            ),
           ),
         ],
       ],
@@ -137,8 +149,6 @@ class _UrlFieldState extends State<_UrlField> {
       keyboardType: TextInputType.url,
       decoration: educationInputDeco(
         'https://example.com/video.mp4',
-        helperText:
-            'Ekstensi yang didukung: ${EducationVideo.allowedExtensions.join(', ')}',
         errorText: widget.validationError,
       ).copyWith(
         suffixIcon: widget.previewLoading
