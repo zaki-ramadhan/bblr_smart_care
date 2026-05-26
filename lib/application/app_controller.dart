@@ -301,8 +301,40 @@ class AppController extends ChangeNotifier {
     return _guardAction(
       successMessage: 'Profil berhasil diperbarui.',
       failureMessage: 'Profil gagal diperbarui.',
-      action: () async => _userProfile = profile,
+      action: () async {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          await user.updateDisplayName(profile.name);
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .update({'name': profile.name, 'phone': profile.phone});
+        }
+        _userProfile = profile;
+      },
     );
+  }
+
+  Future<AppActionResult> updatePassword({
+    required String newPassword,
+  }) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        return const AppActionResult.failure('Sesi tidak valid. Silakan masuk ulang.');
+      }
+      await user.updatePassword(newPassword);
+      return const AppActionResult.success('Password berhasil diperbarui.');
+    } on FirebaseAuthException catch (e) {
+      final message = switch (e.code) {
+        'weak-password' => 'Password terlalu lemah. Gunakan minimal 6 karakter.',
+        'requires-recent-login' => 'Sesi kadaluarsa. Silakan masuk ulang.',
+        _ => 'Gagal memperbarui password: ${e.message ?? e.code}',
+      };
+      return AppActionResult.failure(message);
+    } catch (_) {
+      return const AppActionResult.failure('Gagal memperbarui password.');
+    }
   }
 
   Future<AppActionResult> addWeightEntry({

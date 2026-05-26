@@ -3,12 +3,22 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../data/models/user_profile.dart';
+import 'change_password_sheet.dart';
 import 'edit_profile_sheet.dart';
 
 class ProfileAccountSection extends StatelessWidget {
   const ProfileAccountSection({super.key, required this.user});
 
   final UserProfile user;
+
+  void _showSheet(BuildContext context, Widget sheet) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => sheet,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +46,33 @@ class ProfileAccountSection extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: () => showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (_) => const EditProfileSheet(),
-            ),
+            onPressed: () => _showSheet(context, const EditProfileSheet()),
             label: const Text('Edit Profil'),
+            style: FilledButton.styleFrom(
+              textStyle: const TextStyle(
+                fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w500,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Keamanan', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.sm),
+        AppSurfaceCard(
+          child: _InfoRow(
+            icon: Icons.lock_outline,
+            label: 'Password',
+            value: '••••••••',
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => _showSheet(context, const ChangePasswordSheet()),
+            icon: const Icon(Icons.lock_reset_rounded),
+            label: const Text('Ganti Password'),
             style: FilledButton.styleFrom(
               textStyle: const TextStyle(
                 fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w500,

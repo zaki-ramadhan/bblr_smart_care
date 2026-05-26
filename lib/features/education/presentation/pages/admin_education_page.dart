@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
-import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
-import 'video_form_page.dart';
+import 'video_form_page.dart' show VideoFormSheet;
+import '../widgets/admin_education_widgets.dart';
 
 class AdminEducationPage extends StatefulWidget {
   const AdminEducationPage({super.key});
@@ -21,6 +22,7 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
   List<EducationVideo> _videos = [];
   bool _loading = true;
   String? _error;
+  String _selectedCategory = 'Semua';
 
   @override
   void initState() {
@@ -44,14 +46,13 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Hapus Video'),
         content: Text('Hapus "${video.title}"? Tindakan ini tidak dapat dibatalkan.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
@@ -73,8 +74,10 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
   }
 
   Future<void> _openForm({EducationVideo? video}) async {
-    final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => VideoFormPage(repo: _repo, existing: video)),
+    final result = await VideoFormSheet.show(
+      context,
+      repo: _repo,
+      existing: video,
     );
     if (result == true) _load(force: true);
   }
@@ -88,17 +91,36 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
     ));
   }
 
+  List<String> get _categories {
+    final cats = _videos.map((v) => v.category).toSet().toList()..sort();
+    return ['Semua', ...cats];
+  }
+
+  List<EducationVideo> get _filtered => _selectedCategory == 'Semua'
+      ? _videos
+      : _videos.where((v) => v.category == _selectedCategory).toList();
+
   @override
   Widget build(BuildContext context) {
     return AppShellScaffold(
-      currentTab: AppTab.profile,
+      currentTab: AppTab.home,
       title: 'Edukasi',
       subtitle: 'Kelola video edukasi untuk pengguna.',
-      appBarAction: IconButton(
-        icon: const Icon(Icons.refresh_rounded),
-        tooltip: 'Muat ulang',
-        onPressed: () => _load(force: true),
-      ),
+      showAlertAction: false,
+      appBarAction: _loading
+          ? const Padding(
+              padding: EdgeInsets.only(right: 10),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          : IconButton(
+              icon: const Icon(Icons.refresh_rounded),
+              tooltip: 'Muat ulang',
+              onPressed: () => _load(force: true),
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openForm,
         backgroundColor: AppColors.primary500,
@@ -117,183 +139,114 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
 
     if (_error != null) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.wifi_off_rounded,
-                size: 48, color: AppColors.textMuted),
-            const SizedBox(height: 12),
-            Text(_error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Coba Lagi')),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary50,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.cloud_off_rounded,
+                    size: 32, color: AppColors.primary500),
+              ),
+              const SizedBox(height: 16),
+              Text(_error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, height: 1.5)),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Coba Lagi'),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     if (_videos.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.primary50,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.video_library_outlined,
-                  size: 36, color: AppColors.primary500),
-            ),
-            const SizedBox(height: 12),
-            const Text('Belum ada video',
-                style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: AppColors.textPrimary)),
-            const SizedBox(height: 4),
-            const Text('Tambahkan video edukasi pertama.',
-                style: TextStyle(
-                    color: AppColors.textSecondary, fontSize: 13)),
-          ],
-        ),
+      return AppEmptyState(
+        title: 'Belum ada video edukasi',
+        description: 'Tambahkan video edukasi pertama untuk ditampilkan kepada pengguna.',
+        actionLabel: 'Tambah Video',
+        onAction: _openForm,
       );
-    }
-
-    // Group by category
-    final grouped = <String, List<EducationVideo>>{};
-    for (final v in _videos) {
-      grouped.putIfAbsent(v.category, () => []).add(v);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final entry in grouped.entries) ...[
-          _CategorySection(
-            label: entry.key,
-            count: entry.value.length,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppSurfaceCard(
-            padding: EdgeInsets.zero,
+        // Summary
+        Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.primary50,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.video_library_rounded,
+                  size: 18, color: AppColors.primary600),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              '${_videos.length} video  ·  ${_categories.length - 1} kategori',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+
+        // Category filter chips
+        CategoryFilterChips(
+          categories: _categories,
+          videos: _videos,
+          selected: _selectedCategory,
+          onSelect: (cat) => setState(() => _selectedCategory = cat),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Video list
+        if (_filtered.isEmpty)
+          Center(
+            child: Text(
+              'Tidak ada video di kategori "$_selectedCategory".',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border),
+            ),
             child: Column(
               children: [
-                for (int i = 0; i < entry.value.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _VideoTile(
-                    video: entry.value[i],
-                    onEdit: () => _openForm(video: entry.value[i]),
-                    onDelete: () => _delete(entry.value[i]),
+                for (int i = 0; i < _filtered.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 66),
+                  VideoTile(
+                    video: _filtered[i],
+                    onEdit: () => _openForm(video: _filtered[i]),
+                    onDelete: () => _delete(_filtered[i]),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
       ],
-    );
-  }
-}
-
-class _CategorySection extends StatelessWidget {
-  const _CategorySection({required this.label, required this.count});
-  final String label;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(label, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: AppColors.primary100,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            '$count',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary700,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VideoTile extends StatelessWidget {
-  const _VideoTile({
-    required this.video,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final EducationVideo video;
-  final VoidCallback onEdit, onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary50,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.play_circle_outline_rounded,
-                size: 20, color: AppColors.primary600),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  video.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  video.category,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            color: AppColors.textSecondary,
-            onPressed: onEdit,
-            tooltip: 'Edit',
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            color: AppColors.danger,
-            onPressed: onDelete,
-            tooltip: 'Hapus',
-          ),
-        ],
-      ),
     );
   }
 }

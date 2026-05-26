@@ -15,13 +15,18 @@ class AdminShellPage extends StatefulWidget {
 
 class _AdminShellPageState extends State<AdminShellPage> {
   int _index = 0;
+  late final List<Widget> _pages;
 
-  static const _pages = [
-    AdminDashboardPage(),
-    AdminEducationPage(),
-    AdminUsersPage(),
-    ProfilePage(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      AdminDashboardPage(onNavigateToUsers: () => setState(() => _index = 2)),
+      const AdminEducationPage(),
+      const AdminUsersPage(),
+      const ProfilePage(),
+    ];
+  }
 
   static const _destinations = [
     NavigationDestination(
@@ -50,10 +55,7 @@ class _AdminShellPageState extends State<AdminShellPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: KeyedSubtree(
-        key: ValueKey(_index),
-        child: _pages[_index],
-      ),
+      body: _pages[_index],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),

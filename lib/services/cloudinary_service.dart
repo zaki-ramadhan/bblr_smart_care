@@ -11,13 +11,11 @@ class CloudinaryService {
   static const _uploadUrl =
       'https://api.cloudinary.com/v1_1/$_cloudName/video/upload';
 
-  /// Upload file ke Cloudinary.
-  /// [category] dipakai sebagai prefix nama file agar terorganisir per kategori.
   Future<String> uploadFile(File file, {String category = 'umum'}) async {
     final filename = file.path.split(Platform.pathSeparator).last;
     if (!EducationVideo.isValidExtension(filename)) {
-      throw CloudinaryException(
-        'Format file tidak didukung. Gunakan: ${EducationVideo.allowedExtensions.join(', ')}',
+      throw const VideoUploadException(
+        'Format file tidak didukung. Gunakan format mp4, mov, avi, mkv, atau webm.',
       );
     }
 
@@ -25,26 +23,47 @@ class CloudinaryService {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final publicId = '$_folder/${slug}_$timestamp';
 
-    final request = http.MultipartRequest('POST', Uri.parse(_uploadUrl))
-      ..fields['upload_preset'] = _uploadPreset
-      ..fields['public_id'] = publicId
-      ..files.add(await http.MultipartFile.fromPath('file', file.path));
+    final http.StreamedResponse streamedResponse;
+    try {
+      final request = http.MultipartRequest('POST', Uri.parse(_uploadUrl))
+        ..fields['upload_preset'] = _uploadPreset
+        ..fields['public_id'] = publicId
+        ..files.add(await http.MultipartFile.fromPath('file', file.path));
 
-    final streamedResponse = await request.send().timeout(
-      const Duration(minutes: 5),
-      onTimeout: () =>
-          throw CloudinaryException('Upload timeout. Periksa koneksi internet Anda.'),
-    );
+      streamedResponse = await request.send().timeout(
+        const Duration(minutes: 5),
+        onTimeout: () => throw const VideoUploadException(
+          'Waktu upload habis. Periksa koneksi internet Anda dan coba lagi.',
+        ),
+      );
+    } on VideoUploadException {
+      rethrow;
+    } catch (_) {
+      throw const VideoUploadException(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+      );
+    }
+
     final response = await http.Response.fromStream(streamedResponse);
 
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw const VideoUploadException(
+        'Upload tidak diizinkan. Pastikan konfigurasi upload sudah benar di pengaturan.',
+      );
+    }
+
     if (response.statusCode != 200) {
-      throw CloudinaryException('Upload gagal (${response.statusCode}). Coba lagi.');
+      throw const VideoUploadException(
+        'Upload gagal. Periksa koneksi internet Anda dan coba lagi.',
+      );
     }
 
     final data = jsonDecode(response.body) as Map<String, dynamic>;
     final url = data['secure_url'] as String?;
     if (url == null || url.isEmpty) {
-      throw CloudinaryException('Upload berhasil tapi URL tidak diterima.');
+      throw const VideoUploadException(
+        'Upload selesai tapi video tidak dapat disimpan. Coba lagi.',
+      );
     }
     return url;
   }
@@ -52,15 +71,13 @@ class CloudinaryService {
   String validateAndNormalizeUrl(String url) {
     final trimmed = url.trim();
     if (!EducationVideo.isValidVideoUrl(trimmed)) {
-      throw CloudinaryException(
-        'URL tidak valid. Pastikan URL diakhiri dengan ekstensi video (${EducationVideo.allowedExtensions.join(', ')}) atau merupakan URL Cloudinary yang valid.',
+      throw const VideoUploadException(
+        'URL tidak valid. Pastikan URL mengarah langsung ke file video (mp4, mov, avi, mkv, atau webm).',
       );
     }
     return trimmed;
   }
 
-  /// Konversi nama kategori ke slug aman untuk nama file.
-  /// Contoh: "Kangaroo Mother Care (KMC)" → "kangaroo_mother_care_kmc"
   static String _slugify(String text) {
     return text
         .toLowerCase()
@@ -70,8 +87,8 @@ class CloudinaryService {
   }
 }
 
-class CloudinaryException implements Exception {
-  const CloudinaryException(this.message);
+class VideoUploadException implements Exception {
+  const VideoUploadException(this.message);
   final String message;
 
   @override

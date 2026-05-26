@@ -121,12 +121,14 @@ class AppPasswordField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.labelText,
+    this.hintText,
     this.errorText,
     this.minLength = 8,
   });
 
   final TextEditingController controller;
   final String labelText;
+  final String? hintText;
   final String? errorText;
   final int minLength;
 
@@ -171,6 +173,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       obscureText: _obscure,
       decoration: InputDecoration(
         labelText: widget.labelText,
+        hintText: widget.hintText,
         errorText: widget.errorText,
         prefixIcon: const Padding(
           padding: EdgeInsets.only(left: 16, right: 12),

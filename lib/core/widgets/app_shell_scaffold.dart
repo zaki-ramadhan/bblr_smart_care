@@ -14,6 +14,7 @@ class AppShellScaffold extends StatelessWidget {
     required this.body,
     this.floatingActionButton,
     this.appBarAction,
+    this.showAlertAction = true,
   });
 
   final AppTab currentTab;
@@ -22,6 +23,7 @@ class AppShellScaffold extends StatelessWidget {
   final Widget body;
   final Widget? floatingActionButton;
   final Widget? appBarAction;
+  final bool showAlertAction;
 
   @override
   Widget build(BuildContext context) {
@@ -29,18 +31,16 @@ class AppShellScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         actions: [
-          IconButton(
-            icon: const Icon(AppIcons.alertOutline),
-            onPressed: () {
-              Navigator.of(context).pushNamed('/alerts');
-            },
-          ),
-          if (appBarAction != null) ...[
+          if (showAlertAction)
+            IconButton(
+              icon: const Icon(AppIcons.alertOutline),
+              onPressed: () => Navigator.of(context).pushNamed('/alerts'),
+            ),
+          if (appBarAction != null)
             Padding(
               padding: const EdgeInsets.only(right: 10),
               child: appBarAction!,
             ),
-          ],
         ],
       ),
       floatingActionButton: floatingActionButton,

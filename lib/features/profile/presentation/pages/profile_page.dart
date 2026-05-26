@@ -21,6 +21,7 @@ class ProfilePage extends StatelessWidget {
       currentTab: AppTab.profile,
       title: 'Akun',
       subtitle: 'Kelola informasi akun dan data bayi Anda.',
+      showAlertAction: !isAdmin,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
