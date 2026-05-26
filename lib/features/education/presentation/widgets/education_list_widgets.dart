@@ -84,6 +84,73 @@ class PlaylistRow extends StatelessWidget {
   }
 }
 
+/// Same as PlaylistRow but cards have edit/delete actions.
+class AdminPlaylistRow extends StatelessWidget {
+  const AdminPlaylistRow({
+    super.key,
+    required this.category,
+    required this.videos,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final String category;
+  final List<EducationVideo> videos;
+  final ValueChanged<EducationVideo> onEdit;
+  final ValueChanged<EducationVideo> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(category,
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
+                Text(
+                  '${videos.length} video',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 210,
+            child: videos.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 18),
+                    child: EmptyPlaylistCard(),
+                  )
+                : ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    itemCount: videos.length,
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: AdminVideoCard(
+                        video: videos[i],
+                        onEdit: () => onEdit(videos[i]),
+                        onDelete: () => onDelete(videos[i]),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class EmptyPlaylistCard extends StatelessWidget {
   const EmptyPlaylistCard({super.key});
 
@@ -145,73 +212,209 @@ class VideoCard extends StatelessWidget {
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => EducationDetailPage(video: video)),
       ),
-      child: SizedBox(
-        width: 180,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(
-                children: [
-                  Container(
-                    width: 180,
-                    height: 120,
-                    color: AppColors.primary100,
-                    child: video.thumbnailUrl.isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: video.thumbnailUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (_, __) =>
-                                const _ThumbnailPlaceholder(),
-                            errorWidget: (_, __, ___) =>
-                                const _ThumbnailPlaceholder(),
-                          )
-                        : const _ThumbnailPlaceholder(),
-                  ),
-                  Positioned.fill(
-                    child: Center(
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.play_arrow_rounded,
-                            color: Colors.white, size: 26),
+      child: _VideoCardContent(video: video),
+    );
+  }
+}
+
+/// Admin version: same card layout + edit/delete action buttons at bottom.
+class AdminVideoCard extends StatelessWidget {
+  const AdminVideoCard({
+    super.key,
+    required this.video,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final EducationVideo video;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 180,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Thumbnail with action overlay
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              children: [
+                _Thumbnail(video: video, height: 110),
+                // Play icon
+                Positioned.fill(
+                  child: Center(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
                       ),
+                      child: const Icon(Icons.play_arrow_rounded,
+                          color: Colors.white, size: 24),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              video.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
+                ),
+                // Edit / Delete buttons top-right
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ActionBtn(
+                        icon: Icons.edit_rounded,
+                        color: AppColors.primary600,
+                        onTap: onEdit,
+                      ),
+                      const SizedBox(width: 4),
+                      _ActionBtn(
+                        icon: Icons.delete_rounded,
+                        color: AppColors.danger,
+                        onTap: onDelete,
+                      ),
+                    ],
                   ),
+                ),
+              ],
             ),
-            if (video.description.isNotEmpty) ...[
-              const SizedBox(height: 3),
-              Text(
-                video.description,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: AppColors.textMuted),
-              ),
-            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            video.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                ),
+          ),
+          if (video.description.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              video.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.textMuted),
+            ),
           ],
-        ),
+        ],
       ),
+    );
+  }
+}
+
+class _ActionBtn extends StatelessWidget {
+  const _ActionBtn({required this.icon, required this.color, required this.onTap});
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 15, color: color),
+      ),
+    );
+  }
+}
+
+class _VideoCardContent extends StatelessWidget {
+  const _VideoCardContent({required this.video});
+  final EducationVideo video;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 180,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              children: [
+                _Thumbnail(video: video, height: 120),
+                Positioned.fill(
+                  child: Center(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.play_arrow_rounded,
+                          color: Colors.white, size: 26),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            video.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                ),
+          ),
+          if (video.description.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              video.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.textMuted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.video, required this.height});
+  final EducationVideo video;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 180,
+      height: height,
+      color: AppColors.primary100,
+      child: video.thumbnailUrl.isNotEmpty
+          ? CachedNetworkImage(
+              imageUrl: video.thumbnailUrl,
+              fit: BoxFit.cover,
+              placeholder: (_, __) => const _ThumbnailPlaceholder(),
+              errorWidget: (_, __, ___) => const _ThumbnailPlaceholder(),
+            )
+          : const _ThumbnailPlaceholder(),
     );
   }
 }

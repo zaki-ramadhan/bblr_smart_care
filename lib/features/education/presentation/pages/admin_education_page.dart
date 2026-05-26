@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_empty_state.dart';
@@ -8,7 +7,7 @@ import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
 import 'video_form_page.dart' show VideoFormSheet;
-import '../widgets/admin_education_widgets.dart';
+import '../widgets/education_list_widgets.dart';
 
 class AdminEducationPage extends StatefulWidget {
   const AdminEducationPage({super.key});
@@ -22,7 +21,6 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
   List<EducationVideo> _videos = [];
   bool _loading = true;
   String? _error;
-  String _selectedCategory = 'Semua';
 
   @override
   void initState() {
@@ -51,8 +49,9 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
         content: Text('Hapus "${video.title}"? Tindakan ini tidak dapat dibatalkan.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
@@ -91,14 +90,8 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
     ));
   }
 
-  List<String> get _categories {
-    final cats = _videos.map((v) => v.category).toSet().toList()..sort();
-    return ['Semua', ...cats];
-  }
-
-  List<EducationVideo> get _filtered => _selectedCategory == 'Semua'
-      ? _videos
-      : _videos.where((v) => v.category == _selectedCategory).toList();
+  List<EducationVideo> _videosForCategory(String cat) =>
+      _videos.where((v) => v.category == cat).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -128,11 +121,11 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: const Icon(Icons.add_rounded),
       ),
-      body: _buildBody(context),
+      body: _buildBody(),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody() {
     if (_loading) {
       return const Center(heightFactor: 6, child: CircularProgressIndicator());
     }
@@ -180,71 +173,13 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Summary
-        Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.primary50,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.video_library_rounded,
-                  size: 18, color: AppColors.primary600),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              '${_videos.length} video  ·  ${_categories.length - 1} kategori',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-
-        // Category filter chips
-        CategoryFilterChips(
-          categories: _categories,
-          videos: _videos,
-          selected: _selectedCategory,
-          onSelect: (cat) => setState(() => _selectedCategory = cat),
-        ),
-        const SizedBox(height: AppSpacing.md),
-
-        // Video list
-        if (_filtered.isEmpty)
-          Center(
-            child: Text(
-              'Tidak ada video di kategori "$_selectedCategory".',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-            ),
-          )
-        else
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: [
-                for (int i = 0; i < _filtered.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, indent: 66),
-                  VideoTile(
-                    video: _filtered[i],
-                    onEdit: () => _openForm(video: _filtered[i]),
-                    onDelete: () => _delete(_filtered[i]),
-                  ),
-                ],
-              ],
-            ),
+        for (final cat in EducationVideo.categories)
+          AdminPlaylistRow(
+            category: cat,
+            videos: _videosForCategory(cat),
+            onEdit: _openForm,
+            onDelete: _delete,
           ),
       ],
     );
