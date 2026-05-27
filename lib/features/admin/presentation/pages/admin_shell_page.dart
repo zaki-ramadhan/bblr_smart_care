@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../features/admin/presentation/pages/admin_consultation_page.dart';
 import '../../../../features/education/presentation/pages/admin_education_page.dart';
 import '../../../../features/profile/presentation/pages/profile_page.dart';
 import 'admin_dashboard_page.dart';
@@ -21,8 +22,9 @@ class _AdminShellPageState extends State<AdminShellPage> {
   void initState() {
     super.initState();
     _pages = [
-      AdminDashboardPage(onNavigateToUsers: () => setState(() => _index = 2)),
+      AdminDashboardPage(onNavigateToUsers: () => setState(() => _index = 3)),
       const AdminEducationPage(),
+      const AdminConsultationPage(),
       const AdminUsersPage(),
       const ProfilePage(),
     ];
@@ -38,6 +40,11 @@ class _AdminShellPageState extends State<AdminShellPage> {
       icon: Icon(Icons.video_library_outlined),
       selectedIcon: Icon(Icons.video_library_rounded),
       label: 'Edukasi',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.chat_outlined),
+      selectedIcon: Icon(Icons.chat_rounded),
+      label: 'Konsultasi',
     ),
     NavigationDestination(
       icon: Icon(Icons.people_outline_rounded),

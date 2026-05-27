@@ -25,7 +25,6 @@ class BblrSmartCareApp extends StatefulWidget {
 
 class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
   late final AppController _controller;
-  final _navigatorKey = GlobalKey<NavigatorState>();
   bool _minSplashElapsed = false;
 
   @override
@@ -69,7 +68,7 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
             title: 'BBLR Smart Care',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
-            navigatorKey: _navigatorKey,
+            navigatorKey: UploadNotificationService.instance.navigatorKey,
             scaffoldMessengerKey:
                 UploadNotificationService.instance.scaffoldMessengerKey,
             locale: const Locale('id', 'ID'),

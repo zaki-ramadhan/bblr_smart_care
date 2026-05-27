@@ -84,7 +84,6 @@ class PlaylistRow extends StatelessWidget {
   }
 }
 
-/// Same as PlaylistRow but cards have edit/delete actions.
 class AdminPlaylistRow extends StatelessWidget {
   const AdminPlaylistRow({
     super.key,
@@ -217,7 +216,6 @@ class VideoCard extends StatelessWidget {
   }
 }
 
-/// Admin version: full-width 16:9 thumbnail + icon-only edit/delete.
 class AdminVideoCard extends StatelessWidget {
   const AdminVideoCard({
     super.key,
@@ -244,7 +242,6 @@ class AdminVideoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Full-width 16:9 thumbnail
             AspectRatio(
               aspectRatio: 16 / 9,
               child: Stack(
@@ -274,7 +271,6 @@ class AdminVideoCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Info + icon-only actions
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
               child: Row(

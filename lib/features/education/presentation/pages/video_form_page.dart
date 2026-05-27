@@ -20,7 +20,6 @@ class VideoFormSheet extends StatefulWidget {
   final String? initialCategory;
   final VoidCallback? onUploadComplete;
 
-  /// Opens the sheet and returns true if saved successfully.
   static Future<void> show(
     BuildContext context, {
     required EducationRepository repo,
@@ -174,7 +173,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       return;
     }
 
-    // Snapshot semua data sebelum sheet ditutup
     final title = _titleCtrl.text.trim();
     final desc = _descCtrl.text.trim();
     final category = _category;
@@ -185,7 +183,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
     final existing = widget.existing;
     final repo = widget.repo;
 
-    // Tutup sheet segera
     if (mounted) Navigator.of(context).pop(false);
 
     final notif = UploadNotificationService.instance;
@@ -249,7 +246,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            // ── Handle ────────────────────────────────────────────────
             const SizedBox(height: 12),
             Center(
               child: Container(
@@ -262,7 +258,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
             ),
             const SizedBox(height: 16),
 
-            // ── Header ────────────────────────────────────────────────
             Row(
               children: [
                 Container(
@@ -300,7 +295,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            // ── Judul ─────────────────────────────────────────────────
             const EducationSectionLabel('Judul Video'),
             _ClearableFormField(
               controller: _titleCtrl,
@@ -310,7 +304,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ── Kategori + Deskripsi side by side (label atas) ────────
             const EducationSectionLabel('Kategori'),
             AppDropdownField<String>(
               value: _category,
@@ -328,7 +321,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // ── Sumber video ──────────────────────────────────────────
             const EducationSectionLabel('Sumber Video'),
             const SizedBox(height: 6),
             VideoSourcePicker(
@@ -358,7 +350,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
               },
             ),
 
-            // ── Preview ───────────────────────────────────────────────
             if (_previewLoading || _previewError != null || _previewReady) ...[
               const SizedBox(height: AppSpacing.md),
               VideoPreviewWidget(
@@ -371,7 +362,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
 
             const SizedBox(height: AppSpacing.lg),
 
-            // ── CTA ───────────────────────────────────────────────────
             ElevatedButton(
               onPressed: _save,
               child: Text(isEdit ? 'Simpan Perubahan' : 'Tambah Video'),
@@ -384,7 +374,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
 }
 
 
-/// TextFormField dengan clear button (X) di sisi kanan.
 class _ClearableFormField extends StatefulWidget {
   const _ClearableFormField({
     required this.controller,

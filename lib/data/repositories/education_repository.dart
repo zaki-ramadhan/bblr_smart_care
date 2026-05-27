@@ -10,7 +10,6 @@ class EducationRepository {
 
   final FirebaseFirestore _firestore;
 
-  // ── Video cache ──────────────────────────────────────────────────────────
   List<EducationVideo>? _cache;
   DateTime? _cacheTime;
   static const _cacheTtl = Duration(minutes: 10);
@@ -26,18 +25,14 @@ class EducationRepository {
       _cacheTime != null &&
       DateTime.now().difference(_cacheTime!) < _cacheTtl;
 
-  // ── Categories ───────────────────────────────────────────────────────────
   List<String>? _catCache;
 
-  /// Returns categories from Firestore. If Firestore is empty, immediately
-  /// returns the hardcoded fallback and seeds Firestore in the background.
   Future<List<String>> getCategories({bool forceRefresh = false}) async {
     if (!forceRefresh && _catCache != null) return _catCache!;
     try {
       final snap = await _catCol.orderBy('order').get();
       if (snap.docs.isEmpty) {
         _catCache = List.of(EducationVideo.categories);
-        // Seed and then invalidate cache so next forceRefresh picks up real data
         unawaited(_seedCategories().then((_) => _catCache = null));
       } else {
         _catCache = snap.docs.map((d) => d.id).toList();
@@ -70,7 +65,6 @@ class EducationRepository {
     await batch.commit();
   }
 
-  // ── Videos ───────────────────────────────────────────────────────────────
   Future<List<EducationVideo>> getVideos({bool forceRefresh = false}) async {
     if (!forceRefresh && _isCacheValid) return _cache!;
 

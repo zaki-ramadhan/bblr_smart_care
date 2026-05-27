@@ -4,7 +4,6 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 
-/// Displays a video preview: loading, error, or the Chewie player.
 class VideoPreviewWidget extends StatelessWidget {
   const VideoPreviewWidget({
     super.key,

@@ -17,7 +17,6 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
-  // Static cache survives tab switches
   static int? _cachedParents;
   static int? _cachedVideos;
 

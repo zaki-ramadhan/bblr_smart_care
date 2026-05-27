@@ -141,7 +141,6 @@ class _RegisterPageState extends State<RegisterPage> {
                         errorText: _passwordError,
                       ),
                       const SizedBox(height: 16),
-                      // Tanggal lahir picker
                       GestureDetector(
                         onTap: _pickBirthDate,
                         child: Container(

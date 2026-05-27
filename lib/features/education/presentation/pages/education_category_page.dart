@@ -67,7 +67,6 @@ class _SlimVideoCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Thumbnail
               ClipRRect(
                 borderRadius: const BorderRadius.horizontal(
                     left: Radius.circular(14)),
@@ -101,7 +100,6 @@ class _SlimVideoCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Info
               Expanded(
                 child: Padding(
                   padding:

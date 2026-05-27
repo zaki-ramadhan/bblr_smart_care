@@ -22,7 +22,6 @@ class UserProfile {
 
   bool get hasData => name.isNotEmpty && email.isNotEmpty;
 
-  /// Usia dalam tahun, dihitung dari birthDate ke hari ini.
   int? get age {
     if (birthDate == null) return null;
     final today = DateTime.now();

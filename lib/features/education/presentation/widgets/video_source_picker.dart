@@ -6,7 +6,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../data/models/education_video.dart';
 import 'education_form_widgets.dart';
 
-/// Toggle chips + URL field or file picker button for selecting video source.
 class VideoSourcePicker extends StatelessWidget {
   const VideoSourcePicker({
     super.key,

@@ -164,7 +164,6 @@ class _AdminVideoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Full-width thumbnail
             AspectRatio(
               aspectRatio: 16 / 9,
               child: Stack(
@@ -194,7 +193,6 @@ class _AdminVideoCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Info + actions
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
               child: Row(

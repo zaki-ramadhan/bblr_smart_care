@@ -17,7 +17,6 @@ class AdminUsersPage extends StatefulWidget {
 }
 
 class _AdminUsersPageState extends State<AdminUsersPage> {
-  // Static cache survives tab switches
   static List<_UserRow>? _cachedUsers;
 
   List<_UserRow> _users = [];
@@ -49,7 +48,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   }
 
   void _onSearchChanged() {
-    // Show spinner immediately
     if (!_searching) setState(() => _searching = true);
 
     _debounce?.cancel();
@@ -128,7 +126,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Search with inline loading indicator
                 TextField(
                   controller: _search,
                   decoration: InputDecoration(

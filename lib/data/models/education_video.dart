@@ -35,9 +35,7 @@ class EducationVideo {
   static bool isValidVideoUrl(String url) {
     if (url.isEmpty) return false;
     final lower = url.toLowerCase();
-    // Accept direct extension URLs
     if (allowedExtensions.any((ext) => lower.endsWith('.$ext'))) return true;
-    // Accept Cloudinary URLs (uploaded files don't always have an extension suffix)
     if (lower.contains('res.cloudinary.com') && lower.contains('/video/upload/')) return true;
     return false;
   }

@@ -66,7 +66,7 @@ class ProfileBabySection extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(
+          child: ElevatedButton.icon(
             onPressed: () => showModalBottomSheet(
               context: context,
               isScrollControlled: true,
@@ -75,14 +75,6 @@ class ProfileBabySection extends StatelessWidget {
             ),
             icon: Icon(hasBaby ? Icons.edit_outlined : Icons.add),
             label: Text(hasBaby ? 'Edit Data Bayi' : 'Tambah Data Bayi'),
-            style: FilledButton.styleFrom(
-              textStyle: const TextStyle(
-                fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w500,
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: AppColors.primary100,
-              foregroundColor: AppColors.primary700,
-            ),
           ),
         ),
       ],

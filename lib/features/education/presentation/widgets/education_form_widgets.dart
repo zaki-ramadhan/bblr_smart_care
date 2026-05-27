@@ -100,7 +100,6 @@ InputDecoration educationInputDeco(
   );
 }
 
-/// Custom dropdown menggunakan DropdownButton2 — tampil sebagai dropdown sejati.
 class AppDropdownField<T> extends StatefulWidget {
   const AppDropdownField({
     super.key,
