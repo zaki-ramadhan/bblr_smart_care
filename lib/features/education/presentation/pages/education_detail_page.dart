@@ -104,7 +104,7 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                         child: Text(
                           video.category,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: AppColors.primary700,
                             fontWeight: FontWeight.w700,
                           ),
@@ -131,7 +131,7 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                     const Text(
                       'Tentang Video',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textSecondary,
                         letterSpacing: 0.5,
@@ -141,7 +141,7 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                     Text(
                       video.description,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         color: AppColors.textSecondary,
                         height: 1.6,
                       ),
@@ -191,7 +191,7 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                     const SizedBox(height: 10),
                     Text(_playerError!,
                         style: const TextStyle(
-                            color: Colors.white60, fontSize: 14),
+                            color: Colors.white60, fontSize: 15),
                         textAlign: TextAlign.center),
                     const SizedBox(height: 14),
                     TextButton.icon(
