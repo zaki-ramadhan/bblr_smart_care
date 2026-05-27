@@ -6,6 +6,8 @@ import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
+import '../../../../services/cloudinary_cache_manager.dart';
+import '../../../../services/cloudinary_service.dart';
 import '../../../../services/upload_notification_service.dart';
 import 'video_form_page.dart' show VideoFormSheet;
 
@@ -171,7 +173,11 @@ class _AdminVideoCard extends StatelessWidget {
                 children: [
                   video.thumbnailUrl.isNotEmpty
                       ? CachedNetworkImage(
-                          imageUrl: video.thumbnailUrl,
+                          imageUrl: CloudinaryService.optimizeImageUrl(
+                            video.thumbnailUrl,
+                            width: 720,
+                          ),
+                          cacheManager: CloudinaryCacheManager.instance,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => const _ThumbPlaceholder(),
                           errorWidget: (_, __, ___) =>

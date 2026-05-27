@@ -4,6 +4,7 @@ import 'package:chewie/chewie.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/education_video.dart';
+import '../../../../services/cloudinary_cache_manager.dart';
 
 class EducationDetailPage extends StatefulWidget {
   const EducationDetailPage({super.key, required this.video});
@@ -33,8 +34,14 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
       return;
     }
     try {
-      final vp = VideoPlayerController.networkUrl(Uri.parse(url));
+      final cachedFile = await CloudinaryCacheManager.getCachedFile(url);
+      final vp = cachedFile != null
+          ? VideoPlayerController.file(cachedFile)
+          : VideoPlayerController.networkUrl(Uri.parse(url));
       await vp.initialize();
+      if (cachedFile == null) {
+        CloudinaryCacheManager.downloadAndCache(url).ignore();
+      }
       final chewie = ChewieController(
         videoPlayerController: vp,
         autoPlay: false,
@@ -46,9 +53,11 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
         errorBuilder: (_, msg) => Center(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(msg,
-                style: const TextStyle(color: Colors.white),
-                textAlign: TextAlign.center),
+            child: Text(
+              msg,
+              style: const TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       );
@@ -61,8 +70,10 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _playerError =
-            'Video gagal dimuat. Periksa koneksi internet atau format URL.');
+        setState(
+          () => _playerError =
+              'Video gagal dimuat. Periksa koneksi internet atau format URL.',
+        );
       }
     }
   }
@@ -96,7 +107,9 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 5),
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary100,
                           borderRadius: BorderRadius.circular(20),
@@ -168,8 +181,11 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
               color: Colors.black.withValues(alpha: 0.45),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.arrow_back_rounded,
-                color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
         ),
       ),
@@ -186,23 +202,35 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline_rounded,
-                        color: Colors.white38, size: 48),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: Colors.white38,
+                      size: 48,
+                    ),
                     const SizedBox(height: 10),
-                    Text(_playerError!,
-                        style: const TextStyle(
-                            color: Colors.white60, fontSize: 15),
-                        textAlign: TextAlign.center),
+                    Text(
+                      _playerError!,
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 15,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 14),
                     TextButton.icon(
                       onPressed: () {
                         setState(() => _playerError = null);
                         _initPlayer();
                       },
-                      icon: const Icon(Icons.refresh_rounded,
-                          color: Colors.white, size: 18),
-                      label: const Text('Coba Lagi',
-                          style: TextStyle(color: Colors.white)),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Coba Lagi',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     ),
                   ],
                 ),
@@ -219,9 +247,7 @@ class _EducationDetailPageState extends State<EducationDetailPage> {
         height: 260,
         child: Stack(
           children: [
-            const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
+            const Center(child: CircularProgressIndicator(color: Colors.white)),
             Positioned(top: 0, left: 0, child: backBtn),
           ],
         ),

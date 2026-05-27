@@ -62,11 +62,10 @@ class UploadNotificationService {
         style: const TextStyle(color: AppColors.textOnDark),
       ),
       icon: showProgressIndicator
-          ? const SizedBox(
-              width: 22,
-              height: 22,
+          ? SizedBox.square(
+              dimension: 22,
               child: CircularProgressIndicator(
-                strokeWidth: 2,
+                strokeWidth: 2.5,
                 valueColor: AlwaysStoppedAnimation<Color>(AppColors.textOnDark),
               ),
             )

@@ -3,15 +3,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../data/models/education_video.dart';
+import '../../../../../services/cloudinary_cache_manager.dart';
+import '../../../../../services/cloudinary_service.dart';
 import '../pages/education_category_page.dart';
 import '../pages/education_detail_page.dart';
 
 class PlaylistRow extends StatelessWidget {
-  const PlaylistRow({
-    super.key,
-    required this.category,
-    required this.videos,
-  });
+  const PlaylistRow({super.key, required this.category, required this.videos});
 
   final String category;
   final List<EducationVideo> videos;
@@ -28,36 +26,47 @@ class PlaylistRow extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(category,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    category,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 if (videos.isNotEmpty)
                   GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => EducationCategoryPage(
-                          category: category, videos: videos),
-                    )),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => EducationCategoryPage(
+                          category: category,
+                          videos: videos,
+                        ),
+                      ),
+                    ),
                     child: Row(
                       children: [
-                        Text('Lihat semua',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                    color: AppColors.primary600,
-                                    fontWeight: FontWeight.w600)),
+                        Text(
+                          'Lihat semua',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppColors.primary600,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
                         const SizedBox(width: 2),
-                        const Icon(Icons.chevron_right_rounded,
-                            size: 16, color: AppColors.primary600),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: AppColors.primary600,
+                        ),
                       ],
                     ),
                   )
                 else
-                  Text('0 video',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: AppColors.textMuted)),
+                  Text(
+                    '0 video',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                  ),
               ],
             ),
           ),
@@ -110,15 +119,16 @@ class AdminPlaylistRow extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(category,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    category,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 Text(
                   '${videos.length} video',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: AppColors.textMuted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -172,25 +182,31 @@ class EmptyPlaylistCard extends StatelessWidget {
                 color: AppColors.primary50,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.video_library_outlined,
-                  size: 20, color: AppColors.primary500),
+              child: const Icon(
+                Icons.video_library_outlined,
+                size: 20,
+                color: AppColors.primary500,
+              ),
             ),
             const SizedBox(width: 12),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Belum ada video',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                        )),
+                Text(
+                  'Belum ada video',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text('Konten segera hadir',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: AppColors.textMuted)),
+                Text(
+                  'Konten segera hadir',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                ),
               ],
             ),
           ],
@@ -249,7 +265,11 @@ class AdminVideoCard extends StatelessWidget {
                 children: [
                   video.thumbnailUrl.isNotEmpty
                       ? CachedNetworkImage(
-                          imageUrl: video.thumbnailUrl,
+                          imageUrl: CloudinaryService.optimizeImageUrl(
+                            video.thumbnailUrl,
+                            width: 720,
+                          ),
+                          cacheManager: CloudinaryCacheManager.instance,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => const _ThumbnailPlaceholder(),
                           errorWidget: (_, __, ___) =>
@@ -264,8 +284,11 @@ class AdminVideoCard extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ],
@@ -283,9 +306,7 @@ class AdminVideoCard extends StatelessWidget {
                           video.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
@@ -298,9 +319,7 @@ class AdminVideoCard extends StatelessWidget {
                             video.description,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: AppColors.textMuted),
                           ),
                         ],
@@ -354,8 +373,11 @@ class _VideoCardContent extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 26),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
                     ),
                   ),
                 ),
@@ -368,10 +390,10 @@ class _VideoCardContent extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  height: 1.35,
-                ),
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              height: 1.35,
+            ),
           ),
           if (video.description.isNotEmpty) ...[
             const SizedBox(height: 3),
@@ -379,10 +401,9 @@ class _VideoCardContent extends StatelessWidget {
               video.description,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppColors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
             ),
           ],
         ],
@@ -404,7 +425,11 @@ class _Thumbnail extends StatelessWidget {
       color: AppColors.primary100,
       child: video.thumbnailUrl.isNotEmpty
           ? CachedNetworkImage(
-              imageUrl: video.thumbnailUrl,
+              imageUrl: CloudinaryService.optimizeImageUrl(
+                video.thumbnailUrl,
+                width: 360,
+              ),
+              cacheManager: CloudinaryCacheManager.instance,
               fit: BoxFit.cover,
               placeholder: (_, __) => const _ThumbnailPlaceholder(),
               errorWidget: (_, __, ___) => const _ThumbnailPlaceholder(),
@@ -420,8 +445,11 @@ class _ThumbnailPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: Icon(Icons.video_library_rounded,
-          size: 44, color: AppColors.primary500),
+      child: Icon(
+        Icons.video_library_rounded,
+        size: 44,
+        color: AppColors.primary500,
+      ),
     );
   }
 }

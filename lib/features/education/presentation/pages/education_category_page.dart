@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/education_video.dart';
+import '../../../../services/cloudinary_cache_manager.dart';
+import '../../../../services/cloudinary_service.dart';
 import 'education_detail_page.dart';
 
 class EducationCategoryPage extends StatelessWidget {
@@ -77,10 +80,18 @@ class _SlimVideoCard extends StatelessWidget {
                       height: 72,
                       color: AppColors.primary100,
                       child: video.thumbnailUrl.isNotEmpty
-                          ? Image.network(video.thumbnailUrl,
+                          ? CachedNetworkImage(
+                              imageUrl: CloudinaryService.optimizeImageUrl(
+                                video.thumbnailUrl,
+                                width: 280,
+                              ),
+                              cacheManager: CloudinaryCacheManager.instance,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  const _ThumbPlaceholder())
+                              placeholder: (_, __) =>
+                                  const _ThumbPlaceholder(),
+                              errorWidget: (_, __, ___) =>
+                                  const _ThumbPlaceholder(),
+                            )
                           : const _ThumbPlaceholder(),
                     ),
                     Positioned.fill(

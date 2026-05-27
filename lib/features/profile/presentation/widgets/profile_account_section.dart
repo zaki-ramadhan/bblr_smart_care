@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_surface_card.dart';
@@ -31,9 +30,17 @@ class ProfileAccountSection extends StatelessWidget {
         AppSurfaceCard(
           child: Column(
             children: [
-              _InfoRow(icon: Icons.person_outline, label: 'Nama Lengkap', value: user.name),
+              _InfoRow(
+                icon: Icons.person_outline,
+                label: 'Nama Lengkap',
+                value: user.name,
+              ),
               const Divider(height: 24),
-              _InfoRow(icon: Icons.email_outlined, label: 'Email', value: user.email),
+              _InfoRow(
+                icon: Icons.email_outlined,
+                label: 'Email',
+                value: user.email,
+              ),
               const Divider(height: 24),
               _InfoRow(
                 icon: Icons.phone_outlined,
@@ -43,9 +50,37 @@ class ProfileAccountSection extends StatelessWidget {
               const Divider(height: 24),
               _InfoRow(
                 icon: Icons.cake_outlined,
-                label: 'Tanggal Lahir',
-                value: user.birthDate != null
-                    ? '${DateFormat('dd MMMM yyyy', 'id').format(user.birthDate!)} (${user.age} tahun)'
+                label: 'Usia',
+                value: user.age != null ? '${user.age} tahun' : 'Belum diisi',
+              ),
+              const Divider(height: 24),
+              _InfoRow(
+                icon: Icons.family_restroom_outlined,
+                label: 'Paritas',
+                value: user.parity.isNotEmpty ? user.parity : 'Belum diisi',
+              ),
+              const Divider(height: 24),
+              _InfoRow(
+                icon: Icons.timeline_outlined,
+                label: 'Jarak kehamilan',
+                value: user.pregnancyInterval.isNotEmpty
+                    ? user.pregnancyInterval
+                    : 'Belum diisi',
+              ),
+              const Divider(height: 24),
+              _InfoRow(
+                icon: Icons.baby_changing_station_outlined,
+                label: 'Riwayat prematur',
+                value: user.prematureHistory.isNotEmpty
+                    ? user.prematureHistory
+                    : 'Belum diisi',
+              ),
+              const Divider(height: 24),
+              _InfoRow(
+                icon: Icons.diversity_3_outlined,
+                label: 'Riwayat kehamilan ganda',
+                value: user.multiplePregnancyHistory.isNotEmpty
+                    ? user.multiplePregnancyHistory
                     : 'Belum diisi',
               ),
             ],
@@ -59,7 +94,9 @@ class ProfileAccountSection extends StatelessWidget {
             label: const Text('Edit Profil'),
             style: FilledButton.styleFrom(
               textStyle: const TextStyle(
-                fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w500,
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
@@ -84,7 +121,9 @@ class ProfileAccountSection extends StatelessWidget {
             label: const Text('Ganti Password'),
             style: FilledButton.styleFrom(
               textStyle: const TextStyle(
-                fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w500,
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
@@ -96,7 +135,11 @@ class ProfileAccountSection extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;
@@ -122,16 +165,16 @@ class _InfoRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
               ),
             ],
           ),

@@ -15,6 +15,27 @@ class CloudinaryService {
   static const _imagePreset = 'bblr_consultation_proof_images';
   static const _imageUploadUrl =
       'https://api.cloudinary.com/v1_1/$_cloudName/image/upload';
+  static String optimizeImageUrl(String url, {int width = 640}) {
+    final trimmed = url.trim();
+    const marker = '/upload/';
+    final markerIndex = trimmed.indexOf(marker);
+    if (markerIndex == -1) return trimmed;
+    if (!trimmed.contains('res.cloudinary.com/')) return trimmed;
+
+    final prefix = trimmed.substring(0, markerIndex + marker.length);
+    final suffix = trimmed.substring(markerIndex + marker.length);
+
+    final hasTransformation = suffix.startsWith('f_') ||
+        suffix.startsWith('q_') ||
+        suffix.startsWith('c_') ||
+        suffix.startsWith('w_') ||
+        suffix.startsWith('h_');
+    if (hasTransformation) return trimmed;
+
+    final safeWidth = width < 120 ? 120 : width;
+    const transformation = 'f_auto,q_auto:eco,c_limit';
+    return '$prefix$transformation,w_$safeWidth/$suffix';
+  }
 
 
   Future<String> uploadFile(File file, {String category = 'umum'}) async {

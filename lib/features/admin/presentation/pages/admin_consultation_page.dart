@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../data/models/consultation_report.dart';
 import '../../../../data/repositories/consultation_repository.dart';
+import '../../../../services/cloudinary_cache_manager.dart';
 import '../../../../services/upload_notification_service.dart';
 
 class AdminConsultationPage extends StatefulWidget {
@@ -36,7 +37,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   void initState() {
     super.initState();
     _load();
-    _searchCtrl.addListener(() => setState(() => _searchQuery = _searchCtrl.text.trim().toLowerCase()));
+    _searchCtrl.addListener(
+      () =>
+          setState(() => _searchQuery = _searchCtrl.text.trim().toLowerCase()),
+    );
   }
 
   @override
@@ -58,11 +62,16 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   List<ConsultationReport> get _filtered {
     return _all.where((r) {
       if (_filterUser != null && r.userId != _filterUser) return false;
-      if (_filterDateFrom != null && r.consultDate.isBefore(_filterDateFrom!)) return false;
-      if (_filterDateTo != null && r.consultDate.isAfter(_filterDateTo!.add(const Duration(days: 1)))) return false;
+      if (_filterDateFrom != null && r.consultDate.isBefore(_filterDateFrom!))
+        return false;
+      if (_filterDateTo != null &&
+          r.consultDate.isAfter(_filterDateTo!.add(const Duration(days: 1))))
+        return false;
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery;
-        if (!r.userName.toLowerCase().contains(q) && !r.babyName.toLowerCase().contains(q)) return false;
+        if (!r.userName.toLowerCase().contains(q) &&
+            !r.babyName.toLowerCase().contains(q))
+          return false;
       }
       return true;
     }).toList();
@@ -74,7 +83,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   }
 
   String _userLabel(String userId) {
-    final r = _all.firstWhere((r) => r.userId == userId, orElse: () => _all.first);
+    final r = _all.firstWhere(
+      (r) => r.userId == userId,
+      orElse: () => _all.first,
+    );
     return r.userName;
   }
 
@@ -110,7 +122,9 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   Future<void> _exportExcel() async {
     final data = _filtered;
     if (data.isEmpty) {
-      UploadNotificationService.instance.showError('Tidak ada data untuk diekspor.');
+      UploadNotificationService.instance.showError(
+        'Tidak ada data untuk diekspor.',
+      );
       return;
     }
 
@@ -122,14 +136,28 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
 
       // Header
       final headers = [
-        'No', 'Nama Orang Tua', 'Nama Bayi', 'Tanggal Konsultasi',
-        'Topik', 'Catatan', 'Jumlah Foto', 'URL Foto 1', 'URL Foto 2', 'URL Foto 3',
+        'No',
+        'Nama Orang Tua',
+        'Nama Bayi',
+        'Tanggal Konsultasi',
+        'Topik',
+        'Catatan',
+        'Jumlah Foto',
+        'URL Foto 1',
+        'URL Foto 2',
+        'URL Foto 3',
         'Dibuat Pada',
       ];
       for (var i = 0; i < headers.length; i++) {
-        final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+        final cell = sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0),
+        );
         cell.value = TextCellValue(headers[i]);
-        cell.cellStyle = CellStyle(bold: true, backgroundColorHex: ExcelColor.fromHexString('#2AA699'), fontColorHex: ExcelColor.fromHexString('#FFFFFF'));
+        cell.cellStyle = CellStyle(
+          bold: true,
+          backgroundColorHex: ExcelColor.fromHexString('#2AA699'),
+          fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
+        );
       }
 
       // Rows
@@ -152,7 +180,12 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
           TextCellValue(fmtFull.format(r.createdAt)),
         ];
         for (var j = 0; j < values.length; j++) {
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: row)).value = values[j];
+          sheet
+                  .cell(
+                    CellIndex.indexByColumnRow(columnIndex: j, rowIndex: row),
+                  )
+                  .value =
+              values[j];
         }
       }
 
@@ -164,28 +197,40 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       final bytes = excel.encode();
       if (bytes == null) throw Exception('Encode gagal');
 
-      final dir = await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
+      final dir =
+          await getExternalStorageDirectory() ??
+          await getApplicationDocumentsDirectory();
       final timestamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
       final file = File('${dir.path}/laporan_konsultasi_$timestamp.xlsx');
       await file.writeAsBytes(bytes);
 
-      UploadNotificationService.instance.showSuccess('File disimpan: laporan_konsultasi_$timestamp.xlsx');
+      UploadNotificationService.instance.showSuccess(
+        'File disimpan: laporan_konsultasi_$timestamp.xlsx',
+      );
       await OpenFile.open(file.path);
     } catch (e) {
-      UploadNotificationService.instance.showError('Gagal membuat file Excel. Coba lagi.');
+      UploadNotificationService.instance.showError(
+        'Gagal membuat file Excel. Coba lagi.',
+      );
     }
   }
 
   void _openDetail(ConsultationReport report) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => _ConsultationDetailPage(report: report),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => _ConsultationDetailPage(report: report),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final filtered = _filtered;
-    final hasFilter = _filterUser != null || _filterDateFrom != null || _filterDateTo != null || _searchQuery.isNotEmpty;
+    final hasFilter =
+        _filterUser != null ||
+        _filterDateFrom != null ||
+        _filterDateTo != null ||
+        _searchQuery.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -195,8 +240,15 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.file_download_outlined), tooltip: 'Export Excel', onPressed: _exportExcel),
-          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: () => _load(force: true)),
+          IconButton(
+            icon: const Icon(Icons.file_download_outlined),
+            tooltip: 'Export Excel',
+            onPressed: _exportExcel,
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () => _load(force: true),
+          ),
         ],
       ),
       body: Column(
@@ -216,7 +268,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
                         onPressed: () => _searchCtrl.clear(),
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 isDense: true,
               ),
             ),
@@ -237,8 +292,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text('${filtered.length} laporan ditemukan',
-                style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+            child: Text(
+              '${filtered.length} laporan ditemukan',
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            ),
           ),
           if (_loading)
             const Expanded(child: Center(child: CircularProgressIndicator()))
@@ -247,13 +304,16 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                AppEmptyState(
-                  title: 'Belum ada laporan',
-                  description: hasFilter ? 'Tidak ada laporan yang sesuai filter.' : 'Belum ada laporan konsultasi.',
-                  actionLabel: hasFilter ? 'Hapus Filter' : null,
-                  onAction: hasFilter ? _clearFilters : null,
-                ),
-              ]),
+                  AppEmptyState(
+                    title: 'Belum ada laporan',
+                    description: hasFilter
+                        ? 'Tidak ada laporan yang sesuai filter.'
+                        : 'Belum ada laporan konsultasi.',
+                    actionLabel: hasFilter ? 'Hapus Filter' : null,
+                    onAction: hasFilter ? _clearFilters : null,
+                  ),
+                ],
+              ),
             )
           else
             Expanded(
@@ -312,19 +372,25 @@ class _FilterBar extends StatelessWidget {
       child: Row(
         children: [
           _FilterChip(
-            label: selectedUser != null ? userLabel(selectedUser!) : 'Semua Pengguna',
+            label: selectedUser != null
+                ? userLabel(selectedUser!)
+                : 'Semua Pengguna',
             active: selectedUser != null,
             icon: Icons.person_outline_rounded,
             onTap: () => showModalBottomSheet<void>(
               context: context,
               backgroundColor: AppColors.surface,
               shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
               builder: (sheetCtx) => _UserPickerSheet(
                 options: userOptions,
                 selected: selectedUser,
                 userLabel: userLabel,
-                onSelected: (v) { Navigator.pop(sheetCtx); onUserChanged(v); },
+                onSelected: (v) {
+                  Navigator.pop(sheetCtx);
+                  onUserChanged(v);
+                },
               ),
             ),
           ),
@@ -351,7 +417,12 @@ class _FilterBar extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.active, required this.icon, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.active,
+    required this.icon,
+    required this.onTap,
+  });
   final String label;
   final bool active;
   final IconData icon;
@@ -366,12 +437,18 @@ class _FilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? AppColors.primary100 : AppColors.surface,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: active ? AppColors.primary500 : AppColors.border),
+          border: Border.all(
+            color: active ? AppColors.primary500 : AppColors.border,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: active ? AppColors.primary600 : AppColors.textMuted),
+            Icon(
+              icon,
+              size: 16,
+              color: active ? AppColors.primary600 : AppColors.textMuted,
+            ),
             const SizedBox(width: 7),
             Text(
               label,
@@ -389,7 +466,12 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _UserPickerSheet extends StatelessWidget {
-  const _UserPickerSheet({required this.options, required this.selected, required this.userLabel, required this.onSelected});
+  const _UserPickerSheet({
+    required this.options,
+    required this.selected,
+    required this.userLabel,
+    required this.onSelected,
+  });
   final List<String> options;
   final String? selected;
   final String Function(String) userLabel;
@@ -402,20 +484,37 @@ class _UserPickerSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 12),
-          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)))),
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           ListTile(
-            leading: const Icon(Icons.people_outline_rounded, color: AppColors.primary600),
+            leading: const Icon(
+              Icons.people_outline_rounded,
+              color: AppColors.primary600,
+            ),
             title: const Text('Semua Pengguna'),
             selected: selected == null,
             onTap: () => onSelected(null),
           ),
-          ...options.map((uid) => ListTile(
-            leading: const Icon(Icons.person_outline_rounded, color: AppColors.primary600),
-            title: Text(userLabel(uid)),
-            selected: selected == uid,
-            onTap: () => onSelected(uid),
-          )),
+          ...options.map(
+            (uid) => ListTile(
+              leading: const Icon(
+                Icons.person_outline_rounded,
+                color: AppColors.primary600,
+              ),
+              title: Text(userLabel(uid)),
+              selected: selected == uid,
+              onTap: () => onSelected(uid),
+            ),
+          ),
           const SizedBox(height: 8),
         ],
       ),
@@ -440,45 +539,92 @@ class _AdminReportCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 36, height: 36,
-                    decoration: BoxDecoration(color: AppColors.primary50, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.person_outline_rounded, size: 18, color: AppColors.primary600),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary50,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.person_outline_rounded,
+                      size: 18,
+                      color: AppColors.primary600,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(report.userName, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                        Text('Bayi: ${report.babyName}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        Text(
+                          report.userName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Bayi: ${report.babyName}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Text(
                     DateFormat('dd MMM yyyy', 'id').format(report.consultDate),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              Text(report.topic, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textPrimary)),
+              Text(
+                report.topic,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textPrimary),
+              ),
               if (report.photoUrls.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.photo_outlined, size: 14, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.photo_outlined,
+                      size: 14,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 4),
-                    Text('${report.photoUrls.length} foto', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text(
+                      '${report.photoUrls.length} foto',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                     const Spacer(),
-                    const Text('Lihat detail →', style: TextStyle(fontSize: 12, color: AppColors.primary600, fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Lihat detail →',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.primary600,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -509,51 +655,94 @@ class _ConsultationDetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _DetailCard(children: [
-            _DetailRow('Nama Orang Tua', report.userName),
-            const Divider(height: 20),
-            _DetailRow('Nama Bayi', report.babyName),
-            const Divider(height: 20),
-            _DetailRow('Tanggal Konsultasi', DateFormat('dd MMMM yyyy', 'id').format(report.consultDate)),
-            const Divider(height: 20),
-            _DetailRow('Dibuat', DateFormat('dd MMM yyyy, HH:mm', 'id').format(report.createdAt)),
-          ]),
+          _DetailCard(
+            children: [
+              _DetailRow('Nama Orang Tua', report.userName),
+              const Divider(height: 20),
+              _DetailRow('Nama Bayi', report.babyName),
+              const Divider(height: 20),
+              _DetailRow(
+                'Tanggal Konsultasi',
+                DateFormat('dd MMMM yyyy', 'id').format(report.consultDate),
+              ),
+              const Divider(height: 20),
+              _DetailRow(
+                'Dibuat',
+                DateFormat('dd MMM yyyy, HH:mm', 'id').format(report.createdAt),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
-          _DetailCard(children: [
-            const Text('Topik / Keluhan', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-            const SizedBox(height: 6),
-            Text(report.topic, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          ]),
+          _DetailCard(
+            children: [
+              const Text(
+                'Topik / Keluhan',
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                report.topic,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
           if (report.notes.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _DetailCard(children: [
-              const Text('Catatan Hasil', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-              const SizedBox(height: 6),
-              Text(report.notes, style: const TextStyle(color: AppColors.textPrimary)),
-            ]),
+            _DetailCard(
+              children: [
+                const Text(
+                  'Catatan Hasil',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  report.notes,
+                  style: const TextStyle(color: AppColors.textPrimary),
+                ),
+              ],
+            ),
           ],
           if (report.photoUrls.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Text('Foto Bukti (${report.photoUrls.length})', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Foto Bukti (${report.photoUrls.length})',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 10),
-            ...report.photoUrls.map((url) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: GestureDetector(
-                onTap: () => _openPhoto(context, url),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: CachedNetworkImage(
-                    imageUrl: url,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(height: 200, color: AppColors.primary50,
-                        child: const Center(child: CircularProgressIndicator())),
-                    errorWidget: (_, __, ___) => Container(height: 200, color: AppColors.border,
-                        child: const Icon(Icons.broken_image_outlined, color: AppColors.textMuted, size: 40)),
+            ...report.photoUrls.map(
+              (url) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: GestureDetector(
+                  onTap: () => _openPhoto(context, url),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: CachedNetworkImage(
+                      imageUrl: url,
+                      cacheManager: CloudinaryCacheManager.instance,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(
+                        height: 200,
+                        color: AppColors.primary50,
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                      errorWidget: (_, __, ___) => Container(
+                        height: 200,
+                        color: AppColors.border,
+                        child: const Icon(
+                          Icons.broken_image_outlined,
+                          color: AppColors.textMuted,
+                          size: 40,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            )),
+            ),
           ],
         ],
       ),
@@ -561,13 +750,25 @@ class _ConsultationDetailPage extends StatelessWidget {
   }
 
   void _openPhoto(BuildContext context, String url) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
-        body: Center(child: InteractiveViewer(child: CachedNetworkImage(imageUrl: url))),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+          ),
+          body: Center(
+            child: InteractiveViewer(
+              child: CachedNetworkImage(
+                imageUrl: url,
+                cacheManager: CloudinaryCacheManager.instance,
+              ),
+            ),
+          ),
+        ),
       ),
-    ));
+    );
   }
 }
 
@@ -584,7 +785,10 @@ class _DetailCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
   }
 }
@@ -598,8 +802,23 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(flex: 2, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted))),
-        Expanded(flex: 3, child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
+        ),
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
       ],
     );
   }

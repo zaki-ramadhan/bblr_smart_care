@@ -1,4 +1,5 @@
 import '../../data/models/reminder_setting.dart';
+import '../../data/models/care_notification.dart';
 
 abstract class AppNotificationService {
   const AppNotificationService();
@@ -10,4 +11,10 @@ abstract class AppNotificationService {
   Future<void> scheduleDailyReminder(ReminderSetting setting);
 
   Future<void> cancelDailyReminder();
+
+  Future<void> showInstantNotification({
+    required String title,
+    required String body,
+    required NotificationChannel channel,
+  });
 }

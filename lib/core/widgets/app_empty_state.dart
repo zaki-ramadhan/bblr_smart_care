@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
-import '../theme/app_colors.dart';
 import 'app_surface_card.dart';
 
 class AppEmptyState extends StatelessWidget {

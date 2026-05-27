@@ -94,14 +94,22 @@ class AppController extends ChangeNotifier {
     try {
       _initializeNotifications().ignore();
 
+      if (_repositoryFactory == null) {
+        _authStatus = AuthStatus.authenticated;
+        await _reloadAllState();
+        await _syncReminderSchedule();
+        _didLoad = true;
+        return;
+      }
+
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         _authStatus = AuthStatus.authenticated;
-        if (_repositoryFactory != null) {
-          _activeRepository = _repositoryFactory!(user.uid);
-        }
+        final repositoryFactory = _repositoryFactory;
+        _activeRepository = repositoryFactory(user.uid);
         await _loadUserProfile(user);
         await _reloadAllState();
+        await _syncReminderSchedule();
       } else {
         _authStatus = AuthStatus.unauthenticated;
       }
@@ -129,18 +137,22 @@ class AppController extends ChangeNotifier {
       _authStatus = AuthStatus.authenticated;
       _currentTab = AppTab.home;
       _loadErrorMessage = null;
-      if (_repositoryFactory != null) {
-        _activeRepository = _repositoryFactory!(user.uid);
+      final repositoryFactory = _repositoryFactory;
+      if (repositoryFactory != null) {
+        _activeRepository = repositoryFactory(user.uid);
       }
       await _reloadAllState();
+      await _syncReminderSchedule();
       _didLoad = true;
       notifyListeners();
       return const AppActionResult.success('Berhasil masuk.');
     } on FirebaseAuthException catch (e) {
-      debugPrint('FirebaseAuthException login: code=${e.code} msg=${e.message}');
+      debugPrint(
+        'FirebaseAuthException login: code=${e.code} msg=${e.message}',
+      );
       final message = switch (e.code) {
-        'user-not-found' || 'invalid-credential' =>
-          'Akun dengan email ini tidak ditemukan.',
+        'user-not-found' ||
+        'invalid-credential' => 'Akun dengan email ini tidak ditemukan.',
         'wrong-password' => 'Password salah. Silakan coba lagi.',
         'invalid-email' => 'Format email tidak valid.',
         'user-disabled' => 'Akun ini telah dinonaktifkan.',
@@ -149,7 +161,9 @@ class AppController extends ChangeNotifier {
       };
       return AppActionResult.failure(message);
     } catch (_) {
-      return const AppActionResult.failure('Gagal masuk. Periksa koneksi internet Anda.');
+      return const AppActionResult.failure(
+        'Gagal masuk. Periksa koneksi internet Anda.',
+      );
     }
   }
 
@@ -157,13 +171,18 @@ class AppController extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-    DateTime? birthDate,
+    required int ageYears,
+    String parity = 'Belum diisi',
+    String pregnancyInterval = 'Belum diisi',
+    String prematureHistory = 'Belum diisi',
+    String multiplePregnancyHistory = 'Belum diisi',
   }) async {
     try {
-      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: email.trim(),
+            password: password,
+          );
       final user = credential.user!;
       await user.updateDisplayName(name.trim());
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
@@ -171,16 +190,32 @@ class AppController extends ChangeNotifier {
         'email': email.trim(),
         'phone': '',
         'role': 'Orang Tua',
-        'birthDate': birthDate != null ? Timestamp.fromDate(birthDate) : null,
+        'ageYears': ageYears,
+        'ageRecordedAt': Timestamp.now(),
+        'parity': parity,
+        'pregnancyInterval': pregnancyInterval,
+        'prematureHistory': prematureHistory,
+        'multiplePregnancyHistory': multiplePregnancyHistory,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      _userProfile = UserProfile(name: name.trim(), email: email.trim(), phone: '', birthDate: birthDate);
+      _userProfile = UserProfile(
+        name: name.trim(),
+        email: email.trim(),
+        phone: '',
+        ageYears: ageYears,
+        ageRecordedAt: DateTime.now(),
+        parity: parity,
+        pregnancyInterval: pregnancyInterval,
+        prematureHistory: prematureHistory,
+        multiplePregnancyHistory: multiplePregnancyHistory,
+      );
       _authStatus = AuthStatus.authenticated;
       _currentTab = AppTab.home;
       _loadErrorMessage = null;
       _needsBabySetup = true;
-      if (_repositoryFactory != null) {
-        _activeRepository = _repositoryFactory!(user.uid);
+      final repositoryFactory = _repositoryFactory;
+      if (repositoryFactory != null) {
+        _activeRepository = repositoryFactory(user.uid);
       }
       await _reloadAllState();
       _didLoad = true;
@@ -190,12 +225,15 @@ class AppController extends ChangeNotifier {
       final message = switch (e.code) {
         'email-already-in-use' => 'Email ini sudah terdaftar. Silakan masuk.',
         'invalid-email' => 'Format email tidak valid.',
-        'weak-password' => 'Password terlalu lemah. Gunakan minimal 6 karakter.',
+        'weak-password' =>
+          'Password terlalu lemah. Gunakan minimal 6 karakter.',
         _ => 'Gagal membuat akun: ${e.message ?? e.code}',
       };
       return AppActionResult.failure(message);
     } catch (_) {
-      return const AppActionResult.failure('Gagal membuat akun. Periksa koneksi internet Anda.');
+      return const AppActionResult.failure(
+        'Gagal membuat akun. Periksa koneksi internet Anda.',
+      );
     }
   }
 
@@ -220,27 +258,43 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> seedTestUsers() async {
     try {
       const testUsers = [
-        ('user@bblr.test', 'User1234!', 'Ibu Aini', '081234567890', 'Orang Tua'),
-        ('admin@bblr.test', 'Admin1234!', 'Admin BBLR', '089876543210', 'Admin'),
+        (
+          'user@bblr.test',
+          'User1234!',
+          'Ibu Aini',
+          '081234567890',
+          'Orang Tua',
+        ),
+        (
+          'admin@bblr.test',
+          'Admin1234!',
+          'Admin BBLR',
+          '089876543210',
+          'Admin',
+        ),
       ];
       final firestore = FirebaseFirestore.instance;
       final results = <String>[];
       for (final (email, password, name, phone, role) in testUsers) {
         try {
-          final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-            email: email, password: password,
-          );
+          final cred = await FirebaseAuth.instance
+              .createUserWithEmailAndPassword(email: email, password: password);
           await cred.user!.updateDisplayName(name);
           await firestore.collection('users').doc(cred.user!.uid).set({
-            'name': name, 'email': email, 'phone': phone, 'role': role,
+            'name': name,
+            'email': email,
+            'phone': phone,
+            'role': role,
             'createdAt': FieldValue.serverTimestamp(),
           });
           await FirebaseAuth.instance.signOut();
           results.add('✓ $email');
         } on FirebaseAuthException catch (e) {
-          results.add(e.code == 'email-already-in-use'
-              ? '~ $email (sudah ada)'
-              : '✗ $email (${e.code})');
+          results.add(
+            e.code == 'email-already-in-use'
+                ? '~ $email (sudah ada)'
+                : '✗ $email (${e.code})',
+          );
         }
       }
       notifyListeners();
@@ -277,12 +331,14 @@ class AppController extends ChangeNotifier {
       failureMessage: 'Data bayi gagal disimpan.',
       action: () async {
         await _activeRepository.saveBabyProfile(profile);
-        await _activeRepository.saveWeightEntry(WeightEntry(
-          id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
-          measuredAt: DateTime.now(),
-          weightGram: initialWeightGram,
-          note: 'Berat awal',
-        ));
+        await _activeRepository.saveWeightEntry(
+          WeightEntry(
+            id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
+            measuredAt: DateTime.now(),
+            weightGram: initialWeightGram,
+            note: 'Berat awal',
+          ),
+        );
         await _reloadAllState();
       },
     );
@@ -311,31 +367,40 @@ class AppController extends ChangeNotifier {
               .collection('users')
               .doc(user.uid)
               .update({
-            'name': profile.name,
-            'phone': profile.phone,
-            'birthDate': profile.birthDate != null
-                ? Timestamp.fromDate(profile.birthDate!)
-                : null,
-          });
+                'name': profile.name,
+                'phone': profile.phone,
+                'ageYears': profile.ageYears,
+                'ageRecordedAt': profile.ageRecordedAt != null
+                    ? Timestamp.fromDate(profile.ageRecordedAt!)
+                    : null,
+                'parity': profile.parity,
+                'pregnancyInterval': profile.pregnancyInterval,
+                'prematureHistory': profile.prematureHistory,
+                'multiplePregnancyHistory': profile.multiplePregnancyHistory,
+                'birthDate': profile.birthDate != null
+                    ? Timestamp.fromDate(profile.birthDate!)
+                    : null,
+              });
         }
         _userProfile = profile;
       },
     );
   }
 
-  Future<AppActionResult> updatePassword({
-    required String newPassword,
-  }) async {
+  Future<AppActionResult> updatePassword({required String newPassword}) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        return const AppActionResult.failure('Sesi tidak valid. Silakan masuk ulang.');
+        return const AppActionResult.failure(
+          'Sesi tidak valid. Silakan masuk ulang.',
+        );
       }
       await user.updatePassword(newPassword);
       return const AppActionResult.success('Password berhasil diperbarui.');
     } on FirebaseAuthException catch (e) {
       final message = switch (e.code) {
-        'weak-password' => 'Password terlalu lemah. Gunakan minimal 6 karakter.',
+        'weak-password' =>
+          'Password terlalu lemah. Gunakan minimal 6 karakter.',
         'requires-recent-login' => 'Sesi kadaluarsa. Silakan masuk ulang.',
         _ => 'Gagal memperbarui password: ${e.message ?? e.code}',
       };
@@ -354,12 +419,14 @@ class AppController extends ChangeNotifier {
       successMessage: 'Data timbang berhasil disimpan.',
       failureMessage: 'Data timbang gagal disimpan.',
       action: () async {
-        await _activeRepository.saveWeightEntry(WeightEntry(
-          id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
-          measuredAt: measuredAt,
-          weightGram: weightGram,
-          note: note.trim(),
-        ));
+        await _activeRepository.saveWeightEntry(
+          WeightEntry(
+            id: 'weight-${DateTime.now().microsecondsSinceEpoch}',
+            measuredAt: measuredAt,
+            weightGram: weightGram,
+            note: note.trim(),
+          ),
+        );
         await _pushInfoNotification(
           title: 'Data berat disimpan',
           message: 'Catatan timbang terbaru sudah masuk ke riwayat.',
@@ -373,7 +440,9 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> toggleReminder(bool enabled) async {
     final reminder = _reminder;
     if (reminder == null) {
-      return const AppActionResult.failure('Pengaturan pengingat belum tersedia.');
+      return const AppActionResult.failure(
+        'Pengaturan pengingat belum tersedia.',
+      );
     }
     return _guardAction(
       successMessage: enabled
@@ -405,7 +474,9 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> updateReminderTime(TimeOfDay time) async {
     final reminder = _reminder;
     if (reminder == null) {
-      return const AppActionResult.failure('Pengaturan pengingat belum tersedia.');
+      return const AppActionResult.failure(
+        'Pengaturan pengingat belum tersedia.',
+      );
     }
     return _guardAction(
       successMessage: 'Jadwal pengingat berhasil diperbarui.',
@@ -458,6 +529,20 @@ class AppController extends ChangeNotifier {
     await _notificationService.requestPermissions();
   }
 
+  Future<void> _syncReminderSchedule() async {
+    final setting = _reminder;
+    if (setting == null) {
+      return;
+    }
+
+    await _initializeNotifications();
+    if (setting.enabled) {
+      await _notificationService.scheduleDailyReminder(setting);
+    } else {
+      await _notificationService.cancelDailyReminder();
+    }
+  }
+
   Future<void> _loadUserProfile(User user) async {
     try {
       final doc = await FirebaseFirestore.instance
@@ -466,13 +551,25 @@ class AppController extends ChangeNotifier {
           .get();
       if (doc.exists) {
         final data = doc.data()!;
-        final ts = data['birthDate'];
+        final birthTs = data['birthDate'];
+        final ageRecordedTs = data['ageRecordedAt'];
         _userProfile = UserProfile(
           name: data['name'] as String? ?? user.displayName ?? '',
           email: data['email'] as String? ?? user.email ?? '',
           phone: data['phone'] as String? ?? '',
           role: data['role'] as String? ?? 'Orang Tua',
-          birthDate: ts is Timestamp ? ts.toDate() : null,
+          ageYears: (data['ageYears'] as num?)?.toInt(),
+          ageRecordedAt: ageRecordedTs is Timestamp
+              ? ageRecordedTs.toDate()
+              : null,
+          parity: data['parity'] as String? ?? 'Belum diisi',
+          pregnancyInterval:
+              data['pregnancyInterval'] as String? ?? 'Belum diisi',
+          prematureHistory:
+              data['prematureHistory'] as String? ?? 'Belum diisi',
+          multiplePregnancyHistory:
+              data['multiplePregnancyHistory'] as String? ?? 'Belum diisi',
+          birthDate: birthTs is Timestamp ? birthTs.toDate() : null,
         );
       } else {
         _userProfile = UserProfile(

@@ -1,5 +1,6 @@
 import 'package:bblr_smart_care/app.dart';
 import 'package:bblr_smart_care/bootstrap/app_bootstrap.dart';
+import 'package:bblr_smart_care/data/models/care_notification.dart';
 import 'package:bblr_smart_care/data/models/reminder_setting.dart';
 import 'package:bblr_smart_care/data/repositories/dummy_care_repository.dart';
 import 'package:bblr_smart_care/services/notification/app_notification_service.dart';
@@ -7,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {
-  testWidgets('navigates from splash to login', (tester) async {
+  testWidgets('navigates from splash to main shell in local mode', (
+    tester,
+  ) async {
     GoogleFonts.config.allowRuntimeFetching = false;
 
     await tester.pumpWidget(
@@ -23,8 +26,8 @@ void main() {
 
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.text('Selamat Datang'), findsOneWidget);
-    expect(find.text('Masuk'), findsAtLeastNWidgets(1));
+    expect(find.text('Beranda'), findsAtLeastNWidgets(1));
+    expect(find.text('Input BB'), findsOneWidget);
   });
 }
 
@@ -42,4 +45,11 @@ class _FakeNotificationService implements AppNotificationService {
 
   @override
   Future<void> scheduleDailyReminder(ReminderSetting setting) async {}
+
+  @override
+  Future<void> showInstantNotification({
+    required String title,
+    required String body,
+    required NotificationChannel channel,
+  }) async {}
 }

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/baby_profile.dart';
 import '../../../../data/models/consultation_report.dart';
 import '../../../../data/models/user_profile.dart';
+import '../../../../services/cloudinary_cache_manager.dart';
 import '../../../../data/repositories/consultation_repository.dart';
 import 'consultation_form_page.dart';
 
@@ -156,15 +157,19 @@ class _ConsultationPageState extends State<ConsultationPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded,
-                  size: 56, color: AppColors.textMuted),
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 56,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(height: 16),
               const Text(
                 'Gagal memuat data',
                 style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: AppColors.textPrimary),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -173,7 +178,9 @@ class _ConsultationPageState extends State<ConsultationPage> {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textMuted),
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
@@ -207,8 +214,10 @@ class _ConsultationPageState extends State<ConsultationPage> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primary100,
                   borderRadius: BorderRadius.circular(100),
@@ -216,9 +225,10 @@ class _ConsultationPageState extends State<ConsultationPage> {
                 child: Text(
                   '${_reports.length} laporan',
                   style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary700,
-                      fontWeight: FontWeight.w600),
+                    fontSize: 12,
+                    color: AppColors.primary700,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -299,10 +309,7 @@ class _EmptyView extends StatelessWidget {
           Text(
             description,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textMuted,
-            ),
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 20),
@@ -345,33 +352,46 @@ class _WhatsAppCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.chat_rounded,
-                    color: Colors.white, size: 24),
+                child: const Icon(
+                  Icons.chat_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 14),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Konsultasi via WhatsApp',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700)),
+                    Text(
+                      'Konsultasi via WhatsApp',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     SizedBox(height: 2),
-                    Text(_kDokter,
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500)),
+                    Text(
+                      _kDokter,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     SizedBox(height: 1),
-                    Text(_kPhoneDisplay,
-                        style:
-                            TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(
+                      _kPhoneDisplay,
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  color: Colors.white70, size: 16),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white70,
+                size: 16,
+              ),
             ],
           ),
         ),
@@ -400,33 +420,48 @@ class _ReportCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 14, color: AppColors.textMuted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(width: 6),
               Text(
                 DateFormat('dd MMMM yyyy', 'id').format(report.consultDate),
                 style: const TextStyle(
-                    fontSize: 13, color: AppColors.textMuted),
+                  fontSize: 13,
+                  color: AppColors.textMuted,
+                ),
               ),
               const Spacer(),
               if (report.photoUrls.isNotEmpty)
                 Row(
                   children: [
-                    const Icon(Icons.photo_outlined,
-                        size: 14, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.photo_outlined,
+                      size: 14,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 4),
-                    Text('${report.photoUrls.length}',
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.textMuted)),
+                    Text(
+                      '${report.photoUrls.length}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(report.topic,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary)),
+          Text(
+            report.topic,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
           if (report.notes.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
@@ -434,7 +469,9 @@ class _ReportCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary),
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
           if (report.photoUrls.isNotEmpty) ...[
@@ -449,19 +486,23 @@ class _ReportCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: CachedNetworkImage(
                     imageUrl: report.photoUrls[i],
+                    cacheManager: CloudinaryCacheManager.instance,
                     width: 64,
                     height: 64,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(
-                        width: 64,
-                        height: 64,
-                        color: AppColors.primary50),
+                      width: 64,
+                      height: 64,
+                      color: AppColors.primary50,
+                    ),
                     errorWidget: (_, __, ___) => Container(
                       width: 64,
                       height: 64,
                       color: AppColors.border,
-                      child: const Icon(Icons.broken_image_outlined,
-                          color: AppColors.textMuted),
+                      child: const Icon(
+                        Icons.broken_image_outlined,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   ),
                 ),

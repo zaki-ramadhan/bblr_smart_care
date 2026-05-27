@@ -164,4 +164,11 @@ class _FakeNotificationService implements AppNotificationService {
 
   @override
   Future<void> scheduleDailyReminder(ReminderSetting setting) async {}
+
+  @override
+  Future<void> showInstantNotification({
+    required String title,
+    required String body,
+    required NotificationChannel channel,
+  }) async {}
 }

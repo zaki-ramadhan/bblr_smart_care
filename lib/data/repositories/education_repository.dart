@@ -6,7 +6,7 @@ import '../models/education_video.dart';
 
 class EducationRepository {
   EducationRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
 
@@ -44,7 +44,10 @@ class EducationRepository {
   }
 
   Future<void> addCategory(String name) async {
-    final snap = await _catCol.orderBy('order', descending: true).limit(1).get();
+    final snap = await _catCol
+        .orderBy('order', descending: true)
+        .limit(1)
+        .get();
     final nextOrder = snap.docs.isEmpty
         ? EducationVideo.categories.length
         : ((snap.docs.first.data()['order'] as int? ?? 0) + 1);
@@ -67,11 +70,15 @@ class EducationRepository {
 
   Future<List<EducationVideo>> getVideos({bool forceRefresh = false}) async {
     if (!forceRefresh && _isCacheValid) return _cache!;
-
-    final snapshot = await _col.orderBy('createdAt', descending: true).get();
-    _cache = snapshot.docs.map(_fromDoc).toList();
-    _cacheTime = DateTime.now();
-    return _cache!;
+    try {
+      final snapshot = await _col.orderBy('createdAt', descending: true).get();
+      _cache = snapshot.docs.map(_fromDoc).toList();
+      _cacheTime = DateTime.now();
+      return _cache!;
+    } catch (_) {
+      if (_cache != null) return _cache!;
+      rethrow;
+    }
   }
 
   Future<List<EducationVideo>> getVideosByCategory(String category) async {
@@ -103,15 +110,15 @@ class EducationRepository {
   }
 
   Map<String, dynamic> _toMap(EducationVideo v) => {
-        'title': v.title,
-        'description': v.description,
-        'category': v.category,
-        'videoUrl': v.videoUrl,
-        'thumbnailUrl': v.thumbnailUrl,
-        'durationSeconds': v.durationSeconds,
-        'createdAt': Timestamp.fromDate(v.createdAt),
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+    'title': v.title,
+    'description': v.description,
+    'category': v.category,
+    'videoUrl': v.videoUrl,
+    'thumbnailUrl': v.thumbnailUrl,
+    'durationSeconds': v.durationSeconds,
+    'createdAt': Timestamp.fromDate(v.createdAt),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 
   EducationVideo _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};

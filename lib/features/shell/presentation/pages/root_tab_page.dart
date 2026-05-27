@@ -17,6 +17,13 @@ class RootTabPage extends StatefulWidget {
 }
 
 class _RootTabPageState extends State<RootTabPage> {
+  static const _pages = <Widget>[
+    HomePage(),
+    WeightInputPage(),
+    GrowthChartPage(),
+    ReminderPage(),
+    ProfilePage(),
+  ];
   @override
   void initState() {
     super.initState();
@@ -41,7 +48,10 @@ class _RootTabPageState extends State<RootTabPage> {
     final currentTab = controller.currentTab;
 
     return Scaffold(
-      body: _buildPage(currentTab),
+      body: IndexedStack(
+        index: currentTab.index,
+        children: _pages,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentTab.index,
         onDestinationSelected: (index) =>
@@ -56,19 +66,6 @@ class _RootTabPageState extends State<RootTabPage> {
             )
             .toList(),
       ),
-    );
-  }
-
-  Widget _buildPage(AppTab tab) {
-    return KeyedSubtree(
-      key: ValueKey(tab),
-      child: switch (tab) {
-        AppTab.home => const HomePage(),
-        AppTab.weight => const WeightInputPage(),
-        AppTab.growth => const GrowthChartPage(),
-        AppTab.reminder => const ReminderPage(),
-        AppTab.profile => const ProfilePage(),
-      },
     );
   }
 }
