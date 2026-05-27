@@ -4,7 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../data/models/education_video.dart';
 import '../../../../data/repositories/education_repository.dart';
-import '../widgets/education_list_widgets.dart';
+import 'education_category_page.dart';
 
 class EducationListPage extends StatefulWidget {
   const EducationListPage({super.key});
@@ -15,9 +15,13 @@ class EducationListPage extends StatefulWidget {
 
 class _EducationListPageState extends State<EducationListPage> {
   final _repo = EducationRepository();
-  List<EducationVideo> _videos = [];
+  List<String> _categories = [];
+  Map<String, int> _counts = {};
   bool _loading = true;
   String? _error;
+
+  // Keep all videos in memory so we can pass them to EducationCategoryPage
+  List<EducationVideo> _videos = [];
 
   @override
   void initState() {
@@ -31,8 +35,15 @@ class _EducationListPageState extends State<EducationListPage> {
       _error = null;
     });
     try {
+      final cats = await _repo.getCategories(forceRefresh: force);
       final videos = await _repo.getVideos(forceRefresh: force);
-      if (mounted) setState(() => _videos = videos);
+      if (mounted) {
+        setState(() {
+          _categories = cats;
+          _videos = videos;
+          _counts = {for (final c in cats) c: videos.where((v) => v.category == c).length};
+        });
+      }
     } catch (e) {
       debugPrint('EducationListPage._load error: $e');
       final msg = e.toString().toLowerCase();
@@ -47,8 +58,12 @@ class _EducationListPageState extends State<EducationListPage> {
     }
   }
 
-  List<EducationVideo> _videosForCategory(String cat) =>
-      _videos.where((v) => v.category == cat).toList();
+  void _openCategory(String category) {
+    final videos = _videos.where((v) => v.category == category).toList();
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => EducationCategoryPage(category: category, videos: videos),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,29 +125,97 @@ class _EducationListPageState extends State<EducationListPage> {
       );
     }
 
+    if (_categories.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          AppEmptyState(
+            title: 'Belum ada konten edukasi',
+            description:
+                'Konten video edukasi belum tersedia saat ini. Silakan cek kembali nanti.',
+            actionLabel: 'Muat Ulang',
+            onAction: () => _load(force: true),
+          ),
+        ],
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: () => _load(force: true),
-      child: _videos.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(18),
-              children: [
-                AppEmptyState(
-                  title: 'Belum ada konten edukasi',
-                  description:
-                      'Konten video edukasi belum tersedia saat ini. Silakan cek kembali nanti.',
-                  actionLabel: 'Muat Ulang',
-                  onAction: () => _load(force: true),
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        itemCount: _categories.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (_, i) => _CategoryTile(
+          category: _categories[i],
+          videoCount: _counts[_categories[i]] ?? 0,
+          onTap: () => _openCategory(_categories[i]),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.category,
+    required this.videoCount,
+    required this.onTap,
+  });
+
+  final String category;
+  final int videoCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primary50,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.only(top: 20, bottom: 32),
-              itemCount: EducationVideo.categories.length,
-              itemBuilder: (_, i) => PlaylistRow(
-                category: EducationVideo.categories[i],
-                videos: _videosForCategory(EducationVideo.categories[i]),
+                child: const Icon(Icons.video_library_rounded,
+                    size: 22, color: AppColors.primary600),
               ),
-            ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(category,
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text('$videoCount video',
+                        style: const TextStyle(
+                            fontSize: 14, color: AppColors.textMuted)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded,
+                  size: 20, color: AppColors.textMuted),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
