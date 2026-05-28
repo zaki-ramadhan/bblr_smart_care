@@ -28,7 +28,7 @@ abstract final class AppColors {
 
   static const success = Color(0xFF1D9867);
   static const warning = Color(0xFFE0A739);
-  static const danger = Color(0xFFE25E67);
+  static const danger = Color(0xFFDC3545);
   static const info = Color(0xFF5D8CF3);
 
   static const chartPrimary = Color(0xFF2AA699);

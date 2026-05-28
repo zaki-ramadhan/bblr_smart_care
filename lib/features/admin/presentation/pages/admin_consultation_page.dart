@@ -26,6 +26,7 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   final _searchCtrl = TextEditingController();
   List<ConsultationReport> _all = [];
   bool _loading = true;
+  bool _isNavigating = false;
 
   // Filters
   String? _filterUser;
@@ -163,20 +164,22 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       // Rows
       final fmt = DateFormat('dd/MM/yyyy', 'id');
       final fmtFull = DateFormat('dd/MM/yyyy HH:mm', 'id');
+      String str(String? s) => (s == null || s.trim().isEmpty) ? '-' : s;
+
       for (var i = 0; i < data.length; i++) {
         final r = data[i];
         final row = i + 1;
         final values = [
           IntCellValue(row),
-          TextCellValue(r.userName),
-          TextCellValue(r.babyName),
+          TextCellValue(str(r.userName)),
+          TextCellValue(str(r.babyName)),
           TextCellValue(fmt.format(r.consultDate)),
-          TextCellValue(r.topic),
-          TextCellValue(r.notes),
+          TextCellValue(str(r.topic)),
+          TextCellValue(str(r.notes)),
           IntCellValue(r.photoUrls.length),
-          TextCellValue(r.photoUrls.isNotEmpty ? r.photoUrls[0] : ''),
-          TextCellValue(r.photoUrls.length > 1 ? r.photoUrls[1] : ''),
-          TextCellValue(r.photoUrls.length > 2 ? r.photoUrls[2] : ''),
+          TextCellValue(r.photoUrls.isNotEmpty ? r.photoUrls[0] : '-'),
+          TextCellValue(r.photoUrls.length > 1 ? r.photoUrls[1] : '-'),
+          TextCellValue(r.photoUrls.length > 2 ? r.photoUrls[2] : '-'),
           TextCellValue(fmtFull.format(r.createdAt)),
         ];
         for (var j = 0; j < values.length; j++) {
@@ -216,11 +219,17 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
   }
 
   void _openDetail(ConsultationReport report) {
-    Navigator.of(context).push(
+    if (_isNavigating) return;
+    _isNavigating = true;
+    Navigator.of(context)
+        .push(
       MaterialPageRoute(
         builder: (_) => _ConsultationDetailPage(report: report),
       ),
-    );
+    )
+        .then((_) {
+      if (mounted) setState(() => _isNavigating = false);
+    });
   }
 
   @override
