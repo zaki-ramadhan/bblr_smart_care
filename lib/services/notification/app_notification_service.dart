@@ -6,6 +6,8 @@ abstract class AppNotificationService {
 
   Future<void> initialize();
 
+  Future<void> initializeRemoteMessaging();
+
   Future<void> requestPermissions();
 
   Future<void> scheduleDailyReminder(ReminderSetting setting);

@@ -332,6 +332,15 @@ class AppController extends ChangeNotifier {
           timezone: 'Asia/Jakarta',
           enabled: true,
         );
+
+        final now = DateTime.now();
+        final chosen = DateTime(now.year, now.month, now.day, defaultReminder.hour, defaultReminder.minute);
+        
+        // Pengecekan standar untuk inisialisasi default (08:00)
+        if (chosen.isAfter(now) && chosen.difference(now).inSeconds < 120) {
+          throw 'Waktu pendaftaran terlalu dekat dengan jam 08:00. Mohon tunggu 2 menit atau coba lagi sesaat lagi agar pengingat dapat terjadwal.';
+        }
+
         await _activeRepository.saveReminderSetting(defaultReminder);
         await _notificationService.scheduleDailyReminder(defaultReminder);
         await _reloadAllState();
@@ -501,6 +510,20 @@ class AppController extends ChangeNotifier {
       successMessage: 'Jadwal pengingat berhasil diperbarui.',
       failureMessage: 'Jadwal pengingat gagal diperbarui.',
       action: () async {
+        final now = DateTime.now();
+        final chosen = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+        
+        // 1. Cek jika menit yang dipilih sama persis dengan menit sekarang
+        if (now.hour == time.hour && now.minute == time.minute) {
+          throw 'Peringatan: Tidak bisa mengatur pengingat di menit yang sama dengan waktu sekarang. Silakan pilih minimal 2 menit ke depan.';
+        }
+
+        // 2. Cegah penjadwalan jika terlalu dekat (kurang dari 2 menit ke depan)
+        // Hal ini untuk menghindari error "Exact Alarm" pada sistem Android atau notifikasi tidak muncul.
+        if (chosen.isAfter(now) && chosen.difference(now).inSeconds < 120) {
+          throw 'Waktu terlalu dekat. Harap beri jarak minimal 2 menit dari waktu sekarang agar pengingat dapat didaftarkan oleh sistem.';
+        }
+
         final next = reminder.copyWith(hour: time.hour, minute: time.minute);
         await _activeRepository.saveReminderSetting(next);
         if (next.enabled) {
@@ -545,6 +568,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> _initializeNotifications() async {
     await _notificationService.initialize();
+    await _notificationService.initializeRemoteMessaging();
     await _notificationService.requestPermissions();
   }
 
@@ -653,7 +677,9 @@ class AppController extends ChangeNotifier {
     } catch (error, stackTrace) {
       debugPrint('AppController action failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      return AppActionResult.failure(failureMessage);
+      
+      final message = error is String ? error : failureMessage;
+      return AppActionResult.failure(message);
     }
   }
 }

@@ -100,14 +100,18 @@ class LocalNotificationService implements AppNotificationService {
 
     try {
       tz_data.initializeTimeZones();
-      final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-      final timezoneName = timezoneInfo.identifier;
-      if (tz.timeZoneDatabase.locations.containsKey(timezoneName)) {
-        tz.setLocalLocation(tz.getLocation(timezoneName));
+      try {
+        final timezoneInfo = await FlutterTimezone.getLocalTimezone();
+        final timezoneName = timezoneInfo.identifier;
+        if (tz.timeZoneDatabase.locations.containsKey(timezoneName)) {
+          tz.setLocalLocation(tz.getLocation(timezoneName));
+        }
+      } catch (e) {
+        debugPrint('LocalNotificationService: Could not get local timezone, falling back to UTC/local: $e');
       }
 
       const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: true,
           requestBadgePermission: true,
@@ -117,7 +121,6 @@ class LocalNotificationService implements AppNotificationService {
 
       await _plugin.initialize(settings: settings);
       await _createAndroidChannels();
-      await _bindFirebaseMessaging();
       _initialized = true;
     } on MissingPluginException {
       _initialized = false;
@@ -125,6 +128,11 @@ class LocalNotificationService implements AppNotificationService {
       _logError('initialize', error, stackTrace);
       _initialized = false;
     }
+  }
+
+  @override
+  Future<void> initializeRemoteMessaging() async {
+    await _bindFirebaseMessaging();
   }
 
   @override
@@ -185,7 +193,10 @@ class LocalNotificationService implements AppNotificationService {
       setting.minute,
     );
 
-    if (scheduled.isBefore(now)) {
+    // Jika waktu yang dipilih kurang dari 2 menit dari sekarang, 
+    // undur ke hari berikutnya untuk mencegah error penjadwalan sistem 
+    // atau notifikasi yang langsung muncul mengagetkan user.
+    if (scheduled.isBefore(now.add(const Duration(minutes: 2)))) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
 
