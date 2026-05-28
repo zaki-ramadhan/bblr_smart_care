@@ -2,7 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:video_player/video_player.dart';
-import 'package:chewie/chewie.dart';import '../../../../../core/constants/app_spacing.dart';
+import 'package:chewie/chewie.dart';
+import 'package:get_thumbnail_video/get_thumbnail_video.dart';
+import 'package:get_thumbnail_video/video_thumbnail.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../data/models/education_video.dart';
 import '../../../../../data/repositories/education_repository.dart';
@@ -61,6 +65,8 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
   String _uploadMode = 'url';
   File? _pickedFile;
   String? _pickedFileName;
+  File? _capturedThumbnail;
+  bool _isCapturing = false;
 
   VideoPlayerController? _vpController;
   ChewieController? _chewieController;
@@ -125,9 +131,9 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       _showSnack('Format tidak didukung. Gunakan: ${EducationVideo.allowedExtensions.join(', ')}');
       return;
     }
-    setState(() {
       _pickedFile = File(picked.path!);
       _pickedFileName = picked.name;
+      _capturedThumbnail = null;
     });
     _disposePlayer();
     _loadPreviewFromFile(_pickedFile!);
@@ -142,6 +148,36 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       if (mounted) setState(() { _vpController = vp; _chewieController = chewie; _previewReady = true; _previewLoading = false; });
     } catch (_) {
       if (mounted) setState(() { _previewError = 'Preview tidak tersedia untuk file ini.'; _previewLoading = false; });
+    }
+  }
+
+  Future<void> _captureThumbnail() async {
+    if (_vpController == null || !_vpController!.value.isInitialized) return;
+    
+    setState(() => _isCapturing = true);
+    try {
+      final fileName = await VideoThumbnail.thumbnailFile(
+        video: _uploadMode == 'file' ? _pickedFile!.path : _urlCtrl.text,
+        thumbnailPath: (await getTemporaryDirectory()).path,
+        imageFormat: ImageFormat.JPEG,
+        maxHeight: 480,
+        quality: 75,
+        timeMs: _vpController!.value.position.inMilliseconds,
+      );
+
+      if (fileName != null && mounted) {
+        final String path = fileName is String ? fileName : (fileName as dynamic).path;
+        setState(() {
+          _capturedThumbnail = File(path);
+          _isCapturing = false;
+        });
+        _showSnack('Thumbnail berhasil diambil dari posisi video saat ini.', isError: false);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isCapturing = false);
+        _showSnack('Gagal mengambil thumbnail.');
+      }
     }
   }
 
@@ -192,10 +228,23 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
 
     try {
       String videoUrl;
+      String thumbnailUrl = existing?.thumbnailUrl ?? '';
+
       if (uploadMode == 'file') {
         videoUrl = await _cloudinary.uploadFile(pickedFile!, category: category);
       } else {
         videoUrl = _cloudinary.validateAndNormalizeUrl(urlText);
+      }
+
+      // Upload captured thumbnail if exists
+      if (_capturedThumbnail != null) {
+        notif.showLoading('Mengupload thumbnail...');
+        thumbnailUrl = await _cloudinary.uploadImage(_capturedThumbnail!);
+      } else if (thumbnailUrl.isEmpty && videoUrl.contains('res.cloudinary.com')) {
+        // Auto generate Cloudinary thumbnail if not set
+        thumbnailUrl = videoUrl
+            .replaceAll('/video/upload/', '/video/upload/c_fill,h_480,w_720,f_jpg/auto/')
+            .replaceAll(RegExp(r'\.(mp4|mov|m4v|webm)$', caseSensitive: false), '.jpg');
       }
 
       final now = DateTime.now();
@@ -205,7 +254,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
         description: desc,
         category: category,
         videoUrl: videoUrl,
-        thumbnailUrl: existing?.thumbnailUrl ?? '',
+        thumbnailUrl: thumbnailUrl,
         durationSeconds: durationSeconds,
         createdAt: existing?.createdAt ?? now,
       );
@@ -227,8 +276,15 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
     }
   }
 
-  void _showSnack(String msg) =>
+  void _showSnack(String msg, {bool isError = true}) {
+    if (isError) {
       UploadNotificationService.instance.showError(msg);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -334,13 +390,18 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
                   _uploadMode = 'url';
                   _pickedFile = null;
                   _pickedFileName = null;
+                  _capturedThumbnail = null;
                   _urlValidationError = null;
                 });
                 _disposePlayer();
                 if (_urlCtrl.text.isNotEmpty) _loadPreviewFromUrl(_urlCtrl.text);
               },
               onModeFile: () {
-                setState(() { _uploadMode = 'file'; _urlValidationError = null; });
+                setState(() { 
+                  _uploadMode = 'file'; 
+                  _urlValidationError = null; 
+                  _capturedThumbnail = null;
+                });
                 _disposePlayer();
               },
               onPickFile: _pickFile,
@@ -358,6 +419,57 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
                 chewieController: _chewieController,
                 vpController: _vpController,
               ),
+              if (_previewReady) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _isCapturing ? null : _captureThumbnail,
+                        icon: _isCapturing 
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.camera_alt_rounded, size: 18),
+                        label: Text(_isCapturing ? 'Mengambil...' : 'Ambil Thumbnail dari Video'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary600,
+                          side: const BorderSide(color: AppColors.primary200),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_capturedThumbnail != null) ...[
+                  const SizedBox(height: 12),
+                  const Text('Preview Thumbnail Terpilih:', 
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      children: [
+                        Image.file(
+                          _capturedThumbnail!,
+                          height: 120,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          right: 8, top: 8,
+                          child: GestureDetector(
+                            onTap: () => setState(() => _capturedThumbnail = null),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                              child: const Icon(Icons.close, size: 16, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ],
 
             const SizedBox(height: AppSpacing.lg),
