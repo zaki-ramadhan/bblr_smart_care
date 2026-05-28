@@ -74,6 +74,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                 email: d['email'] as String? ?? '-',
                 phone: d['phone'] as String? ?? '',
                 role: d['role'] as String? ?? 'Orang Tua',
+                createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
               );
             })
             .where((u) => u.role != 'Admin')
@@ -192,6 +193,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                           UserTile(
                             name: _filtered[i].name,
                             email: _filtered[i].email,
+                            registeredAt: _filtered[i].createdAt,
                           ),
                         ],
                       ],
@@ -210,6 +212,8 @@ class _UserRow {
     required this.email,
     required this.phone,
     required this.role,
+    required this.createdAt,
   });
   final String uid, name, email, phone, role;
+  final DateTime createdAt;
 }

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 
 class UserTile extends StatelessWidget {
-  const UserTile({super.key, required this.name, required this.email});
-
+  const UserTile({super.key, required this.name, required this.email, required this.registeredAt});
   final String name;
   final String email;
+  final DateTime registeredAt;
 
   static Color _avatarColor(String name) {
     const colors = [
@@ -59,6 +60,19 @@ class UserTile extends StatelessWidget {
                         )),
               ],
             ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                DateFormat('dd/MM/yy', 'id').format(registeredAt),
+                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+              Text(
+                DateFormat('HH:mm', 'id').format(registeredAt),
+                style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
         ],
       ),

@@ -16,20 +16,20 @@ class LocalNotificationService implements AppNotificationService {
   static const _notificationId = 2001;
   static const _dailyReminderChannel = AndroidNotificationChannel(
     'daily_reminder_channel',
-    'Daily Reminders',
-    description: 'Pengingat timbang bayi BBLR terjadwal',
+    'Pengingat Harian',
+    description: 'Notifikasi rutin untuk pemantauan berat badan bayi',
     importance: Importance.high,
   );
   static const _pushUpdatesChannel = AndroidNotificationChannel(
     'push_updates_channel',
-    'Push Updates',
-    description: 'Notifikasi update dari backend Firebase',
+    'Pembaruan Informasi',
+    description: 'Notifikasi pembaruan data dan informasi penting',
     importance: Importance.high,
   );
   static const _inAppUpdatesChannel = AndroidNotificationChannel(
     'in_app_updates_channel',
-    'In App Updates',
-    description: 'Notifikasi aktivitas yang muncul saat aplikasi aktif',
+    'Aktivitas Aplikasi',
+    description: 'Notifikasi interaksi saat aplikasi sedang digunakan',
     importance: Importance.high,
   );
 
@@ -192,14 +192,14 @@ class LocalNotificationService implements AppNotificationService {
     try {
       await _plugin.zonedSchedule(
         id: _notificationId,
-        title: 'Waktu timbang bayi',
-        body: 'Jangan lupa catat berat badan bayi minggu ini.',
+        title: 'Waktu Pemantauan Si Kecil ⚖️',
+        body: 'Halo Bunda, sudahkah si kecil ditimbang hari ini? Yuk, catat hasilnya sekarang untuk memantau tumbuh kembangnya.',
         scheduledDate: scheduled,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'daily_reminder_channel',
-            'Daily Reminders',
-            channelDescription: 'Pengingat timbang bayi BBLR terjadwal',
+            'Pengingat Harian',
+            channelDescription: 'Notifikasi rutin untuk pemantauan berat badan bayi',
             importance: Importance.high,
             priority: Priority.high,
           ),
@@ -311,7 +311,7 @@ class LocalNotificationService implements AppNotificationService {
     return _RemotePayload(
       title: title.trim(),
       body: (body == null || body.trim().isEmpty)
-          ? 'Ada update terbaru untuk Anda.'
+          ? 'Halo Bunda, ada informasi penting untuk Anda di BBLR Smart Care. Yuk, cek sekarang!'
           : body.trim(),
     );
   }

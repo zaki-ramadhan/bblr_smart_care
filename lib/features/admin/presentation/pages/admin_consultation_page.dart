@@ -522,6 +522,43 @@ class _UserPickerSheet extends StatelessWidget {
   }
 }
 
+
+// ── Avatar Helpers ──────────────────────────────────────────────────────────
+
+Color _getAvatarColor(String name) {
+  const colors = [
+    AppColors.primary500,
+    AppColors.info,
+    AppColors.success,
+    AppColors.warning,
+    AppColors.tertiary500,
+  ];
+  if (name.isEmpty) return AppColors.primary500;
+  return colors[name.codeUnitAt(0) % colors.length];
+}
+
+Widget _buildAvatar(String name, {double size = 36}) {
+  final color = _getAvatarColor(name);
+  return Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Center(
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : '?',
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w700,
+          fontSize: size * 0.45,
+        ),
+      ),
+    ),
+  );
+}
+
 // ── Report Card (admin list) ─────────────────────────────────────────────────
 
 class _AdminReportCard extends StatelessWidget {
@@ -548,19 +585,7 @@ class _AdminReportCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary50,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.person_outline_rounded,
-                      size: 18,
-                      color: AppColors.primary600,
-                    ),
-                  ),
+                  _buildAvatar(report.userName),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -705,13 +730,37 @@ class _ConsultationDetailPage extends StatelessWidget {
               ],
             ),
           ],
-          if (report.photoUrls.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              'Foto Bukti (${report.photoUrls.length})',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 10),
+          const SizedBox(height: 14),
+          Text(
+            'Bukti Konsultasi / Screenshot',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 10),
+          if (report.photoUrls.isEmpty)
+            _DetailCard(
+              children: [
+                Center(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Image.asset(
+                        'assets/img/empty-state-ui.png',
+                        height: 100,
+                        fit: BoxFit.contain,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Tidak ada bukti foto yang dilampirkan',
+                        style:
+                            TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else
             ...report.photoUrls.map(
               (url) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -743,7 +792,6 @@ class _ConsultationDetailPage extends StatelessWidget {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
