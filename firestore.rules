@@ -24,6 +24,13 @@ service cloud.firestore {
       allow create: if isSignedIn() && request.auth.uid == userId;
       allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow delete: if false;
+
+      match /device_tokens/{tokenId} {
+        allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow create: if isSignedIn() && request.auth.uid == userId;
+        allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow delete: if isSignedIn() && request.auth.uid == userId;
+      }
     }
 
     match /babies/{babyId} {

@@ -17,4 +17,8 @@ abstract class AppNotificationService {
     required String body,
     required NotificationChannel channel,
   });
+
+  Future<void> bindCurrentUser({required String userId, String? babyId});
+
+  Future<void> unbindCurrentUser();
 }

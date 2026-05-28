@@ -16,8 +16,23 @@
   "role": "parent",
   "activeBabyId": "baby-001",
   "babyIds": ["baby-001"],
+  "lastAndroidDeviceToken": "fcm-token",
   "createdAt": "serverTimestamp",
   "updatedAt": "serverTimestamp"
+}
+```
+
+### `users/{userId}/device_tokens/{tokenId}`
+
+```json
+{
+  "token": "fcm-token",
+  "platform": "android",
+  "active": true,
+  "babyId": "baby-001",
+  "timezone": "Asia/Jakarta",
+  "lastSyncedAt": "serverTimestamp",
+  "signedOutAt": null
 }
 ```
 
@@ -94,12 +109,21 @@
 - Rules: `firestore.rules`
 - Indexes: `firestore.indexes.json`
 - Seed payload: `firestore_seed.json`
+- Functions: `functions/index.js`
+
+## Android push notes
+
+- Token FCM Android disimpan per-user di subcollection `device_tokens`.
+- Scheduled reminder lokal Android tetap bertumpu pada `flutter_local_notifications`, bukan FCM.
+- Untuk push saat app background/terminated, backend harus mengirim payload FCM yang benar:
+  - pakai `notification` payload untuk system notification bawaan Android
+  - pakai `data` payload jika ingin dirender manual oleh app
 
 ## Deploy
 
 ```bash
 firebase use bblr-smart-care
-firebase deploy --only firestore:rules,firestore:indexes
+firebase deploy --only firestore:rules,firestore:indexes,functions
 ```
 
 ## Seeding

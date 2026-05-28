@@ -6,19 +6,40 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import '../../data/models/care_notification.dart';
-
 import '../../data/models/reminder_setting.dart';
+import 'android_device_token_service.dart';
 import 'app_notification_service.dart';
 
 class LocalNotificationService implements AppNotificationService {
   const LocalNotificationService();
 
   static const _notificationId = 2001;
+  static const _dailyReminderChannel = AndroidNotificationChannel(
+    'daily_reminder_channel',
+    'Daily Reminders',
+    description: 'Pengingat timbang bayi BBLR terjadwal',
+    importance: Importance.high,
+  );
+  static const _pushUpdatesChannel = AndroidNotificationChannel(
+    'push_updates_channel',
+    'Push Updates',
+    description: 'Notifikasi update dari backend Firebase',
+    importance: Importance.high,
+  );
+  static const _inAppUpdatesChannel = AndroidNotificationChannel(
+    'in_app_updates_channel',
+    'In App Updates',
+    description: 'Notifikasi aktivitas yang muncul saat aplikasi aktif',
+    importance: Importance.high,
+  );
 
   FlutterLocalNotificationsPlugin get _plugin =>
       _instance ??= FlutterLocalNotificationsPlugin();
+  AndroidDeviceTokenService get _deviceTokenService =>
+      _tokenService ??= const AndroidDeviceTokenService();
 
   static FlutterLocalNotificationsPlugin? _instance;
+  static AndroidDeviceTokenService? _tokenService;
   static bool _initialized = false;
   static bool _firebaseMessagingBound = false;
 
@@ -46,21 +67,9 @@ class LocalNotificationService implements AppNotificationService {
     }
     try {
       final channelConfig = switch (channel) {
-        NotificationChannel.localReminder => (
-          id: 'daily_reminder_channel',
-          name: 'Daily Reminders',
-          description: 'Pengingat timbang mingguan bayi BBLR',
-        ),
-        NotificationChannel.push => (
-          id: 'push_updates_channel',
-          name: 'Push Updates',
-          description: 'Notifikasi update dari server',
-        ),
-        NotificationChannel.inApp => (
-          id: 'in_app_updates_channel',
-          name: 'In App Updates',
-          description: 'Notifikasi informasi aktivitas aplikasi',
-        ),
+        NotificationChannel.localReminder => (channel: _dailyReminderChannel),
+        NotificationChannel.push => (channel: _pushUpdatesChannel),
+        NotificationChannel.inApp => (channel: _inAppUpdatesChannel),
       };
 
       await _plugin.show(
@@ -69,9 +78,9 @@ class LocalNotificationService implements AppNotificationService {
         body: body,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            channelConfig.id,
-            channelConfig.name,
-            channelDescription: channelConfig.description,
+            channelConfig.channel.id,
+            channelConfig.channel.name,
+            channelDescription: channelConfig.channel.description,
             importance: Importance.high,
             priority: Priority.high,
           ),
@@ -107,6 +116,7 @@ class LocalNotificationService implements AppNotificationService {
       );
 
       await _plugin.initialize(settings: settings);
+      await _createAndroidChannels();
       _bindFirebaseMessaging();
       _initialized = true;
     } on MissingPluginException {
@@ -189,7 +199,7 @@ class LocalNotificationService implements AppNotificationService {
           android: AndroidNotificationDetails(
             'daily_reminder_channel',
             'Daily Reminders',
-            channelDescription: 'Pengingat timbang mingguan bayi BBLR',
+            channelDescription: 'Pengingat timbang bayi BBLR terjadwal',
             importance: Importance.high,
             priority: Priority.high,
           ),
@@ -203,9 +213,45 @@ class LocalNotificationService implements AppNotificationService {
     }
   }
 
+  @override
+  Future<void> bindCurrentUser({required String userId, String? babyId}) async {
+    try {
+      await _deviceTokenService.bindCurrentUser(userId: userId, babyId: babyId);
+    } catch (error, stackTrace) {
+      _logError('bindCurrentUser', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> unbindCurrentUser() async {
+    try {
+      await _deviceTokenService.unbindCurrentUser();
+    } catch (error, stackTrace) {
+      _logError('unbindCurrentUser', error, stackTrace);
+    }
+  }
+
   void _logError(String method, Object error, StackTrace stackTrace) {
     debugPrint('LocalNotificationService.$method failed: $error');
     debugPrintStack(stackTrace: stackTrace);
+  }
+
+  Future<void> _createAndroidChannels() async {
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_dailyReminderChannel);
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_pushUpdatesChannel);
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_inAppUpdatesChannel);
   }
 
   void _bindFirebaseMessaging() {
@@ -213,19 +259,67 @@ class LocalNotificationService implements AppNotificationService {
     _firebaseMessagingBound = true;
 
     FirebaseMessaging.onMessage.listen((message) async {
+      final payload = _extractRemotePayload(message);
+      if (payload == null) {
+        return;
+      }
+
       await showInstantNotification(
-        title: message.notification?.title ?? 'Notifikasi Baru',
-        body: message.notification?.body ?? 'Ada update terbaru untuk Anda.',
+        title: payload.title,
+        body: payload.body,
         channel: NotificationChannel.push,
       );
     });
 
-    FirebaseMessaging.onMessageOpenedApp.listen((message) async {
-      await showInstantNotification(
-        title: message.notification?.title ?? 'Notifikasi Dibuka',
-        body: message.notification?.body ?? 'Aplikasi dibuka dari notifikasi.',
-        channel: NotificationChannel.push,
-      );
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      final payload = _extractRemotePayload(message);
+      if (payload == null) {
+        return;
+      }
+      debugPrint('Push opened app: ${payload.title} - ${payload.body}');
     });
   }
+
+  Future<void> showBackgroundPushNotification(RemoteMessage message) async {
+    final shouldDisplayLocal = message.notification == null;
+    final payload = _extractRemotePayload(message);
+    if (!shouldDisplayLocal || payload == null) {
+      return;
+    }
+
+    await showInstantNotification(
+      title: payload.title,
+      body: payload.body,
+      channel: NotificationChannel.push,
+    );
+  }
+
+  _RemotePayload? _extractRemotePayload(RemoteMessage message) {
+    final title =
+        message.notification?.title ??
+        (message.data['title'] as String?) ??
+        (message.data['notificationTitle'] as String?);
+    final body =
+        message.notification?.body ??
+        (message.data['body'] as String?) ??
+        (message.data['notificationBody'] as String?);
+
+    if (title == null || title.trim().isEmpty) {
+      return null;
+    }
+
+    return _RemotePayload(
+      title: title.trim(),
+      body: (body == null || body.trim().isEmpty)
+          ? 'Ada update terbaru untuk Anda.'
+          : body.trim(),
+    );
+  }
+}
+
+class _RemotePayload {
+  const _RemotePayload({required this.title, required this.body});
+
+  final String title;
+  final String body;
 }

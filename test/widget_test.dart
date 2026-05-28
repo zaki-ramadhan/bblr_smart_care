@@ -35,6 +35,12 @@ class _FakeNotificationService implements AppNotificationService {
   const _FakeNotificationService();
 
   @override
+  Future<void> bindCurrentUser({
+    required String userId,
+    String? babyId,
+  }) async {}
+
+  @override
   Future<void> cancelDailyReminder() async {}
 
   @override
@@ -52,4 +58,7 @@ class _FakeNotificationService implements AppNotificationService {
     required String body,
     required NotificationChannel channel,
   }) async {}
+
+  @override
+  Future<void> unbindCurrentUser() async {}
 }

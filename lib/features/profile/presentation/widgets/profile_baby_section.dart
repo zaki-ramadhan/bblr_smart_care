@@ -33,7 +33,10 @@ class ProfileBabySection extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(baby!.name, style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            baby!.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           Text(
                             '${baby!.ageDays} hari • ${baby!.categoryLabel}',
                             style: Theme.of(context).textTheme.bodySmall,
@@ -75,6 +78,14 @@ class ProfileBabySection extends StatelessWidget {
             ),
             icon: Icon(hasBaby ? Icons.edit_outlined : Icons.add),
             label: Text(hasBaby ? 'Edit Data Bayi' : 'Tambah Data Bayi'),
+            style: ElevatedButton.styleFrom(
+              textStyle: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
           ),
         ),
       ],

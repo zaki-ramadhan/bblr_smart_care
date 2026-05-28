@@ -77,3 +77,4 @@ app.*.map.json
 
 # Node.js scripts
 scripts/node_modules/
+functions/node_modules/

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../application/app_scope.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_feedback.dart';
@@ -31,16 +29,17 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _handleLogin() async {
     setState(() {
       _emailError = AppTextField.validateEmail(_emailController.text.trim());
-      _passwordError = AppPasswordField.validatePassword(_passwordController.text);
+      _passwordError = AppPasswordField.validatePassword(
+        _passwordController.text,
+      );
     });
     if (_emailError != null || _passwordError != null) return;
 
     setState(() => _isLoading = true);
 
-    final result = await AppScope.read(context).login(
-      _emailController.text,
-      _passwordController.text,
-    );
+    final result = await AppScope.read(
+      context,
+    ).login(_emailController.text, _passwordController.text);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -75,7 +74,11 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     children: [
                       const Spacer(flex: 2),
-                      Image.asset('assets/img/app-logo.png', width: 92, height: 92),
+                      Image.asset(
+                        'assets/img/app-logo.png',
+                        width: 92,
+                        height: 92,
+                      ),
                       const SizedBox(height: 24),
                       Text(
                         'Selamat Datang',
@@ -115,7 +118,9 @@ class _LoginPageState extends State<LoginPage> {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
                                 ),
                               )
                             : const Text('Masuk'),
@@ -130,9 +135,9 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           const SizedBox(width: 4),
                           GestureDetector(
-                            onTap: () => Navigator.of(context).push(
-                              AppRouter.buildRegisterRoute(),
-                            ),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(AppRouter.buildRegisterRoute()),
                             child: const Text(
                               'Daftar sekarang',
                               style: TextStyle(color: AppColors.primary500),

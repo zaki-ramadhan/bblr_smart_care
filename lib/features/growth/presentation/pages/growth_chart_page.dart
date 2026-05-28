@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../application/app_scope.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -10,7 +11,7 @@ import '../../../../core/widgets/app_loading_state.dart';
 import '../../../../core/widgets/app_metric_card.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../core/widgets/app_surface_card.dart';
-import '../../../../data/models/weight_entry.dart';
+import '../models/growth_chart_series.dart';
 
 class GrowthChartPage extends StatefulWidget {
   const GrowthChartPage({super.key});
@@ -25,7 +26,10 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
   @override
   Widget build(BuildContext context) {
     final controller = AppScope.watch(context);
-    final entries = _filteredEntries(controller.entries);
+    final series = buildGrowthChartSeries(
+      controller.entries,
+      selectedWeeks: _selectedWeeks,
+    );
 
     return AppShellScaffold(
       currentTab: AppTab.growth,
@@ -34,17 +38,19 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
           'Pantau tren kenaikan mingguan dengan visual yang fokus dan mudah dibaca.',
       body: controller.isLoading && !controller.hasLoaded
           ? const AppLoadingState()
-          : controller.hasLoadError && entries.isEmpty
+          : controller.hasLoadError && controller.entries.isEmpty
           ? AppEmptyState(
               title: 'Data gagal dimuat',
-              description: 'Terjadi masalah saat memuat data. Periksa koneksi internet Anda lalu coba lagi.',
+              description:
+                  'Terjadi masalah saat memuat data. Periksa koneksi internet Anda lalu coba lagi.',
               actionLabel: 'Muat Ulang',
               onAction: controller.retryLoad,
             )
-          : entries.isEmpty
+          : series.isEmpty
           ? AppEmptyState(
               title: 'Belum ada data timbang',
-              description: 'Grafik akan terbentuk setelah Anda mencatat berat badan bayi minimal satu kali.',
+              description:
+                  'Grafik akan terbentuk setelah Anda mencatat berat badan bayi minimal satu kali.',
               actionLabel: 'Catat Timbang Sekarang',
               onAction: () => controller.setTab(AppTab.weight),
             )
@@ -78,92 +84,16 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '(gram)',
+                        _buildChartSubtitle(series),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       SizedBox(
                         height: 220,
-                        child: Builder(builder: (context) {
-                          final weights = entries.map((e) => e.weightGram.toDouble()).toList();
-                          final minW = weights.reduce((a, b) => a < b ? a : b);
-                          final maxW = weights.reduce((a, b) => a > b ? a : b);
-                          final range = (maxW - minW).clamp(50.0, double.infinity);
-                          final pad = range * 0.2;
-                          return LineChart(
-                            LineChartData(
-                              minX: 0,
-                              maxX: (entries.length - 1).toDouble(),
-                              minY: minW - pad,
-                              maxY: maxW + pad,
-                            borderData: FlBorderData(show: false),
-                            gridData: FlGridData(
-                              drawVerticalLine: false,
-                              getDrawingHorizontalLine: (_) =>
-                                  const FlLine(color: AppColors.border),
-                            ),
-                            titlesData: FlTitlesData(
-                              rightTitles: const AxisTitles(),
-                              topTitles: const AxisTitles(),
-                              leftTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                                  showTitles: true,
-                                  reservedSize: 52,
-                                  getTitlesWidget: (value, meta) => Text(
-                                    value.toInt().toString(),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                ),
-                              ),
-                              bottomTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                                  showTitles: true,
-                                  reservedSize: 32,
-                                  interval: 1,
-                                  getTitlesWidget: (value, meta) {
-                                    final index = value.toInt();
-                                    if (index < 0 || index >= entries.length) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    return Padding(
-                                      padding: const EdgeInsets.only(top: 6),
-                                      child: Text(
-                                        'Mg ${index + 1}',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodySmall,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                            lineBarsData: [
-                              LineChartBarData(
-                                isCurved: true,
-                                color: AppColors.chartPrimary,
-                                barWidth: 4,
-                                dotData: const FlDotData(show: true),
-                                spots: [
-                                  for (var i = 0; i < entries.length; i++)
-                                    FlSpot(
-                                      i.toDouble(),
-                                      entries[i].weightGram.toDouble(),
-                                    ),
-                                ],
-                                belowBarData: BarAreaData(
-                                  show: true,
-                                  color: AppColors.primary100.withValues(
-                                    alpha: 0.45,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                        }),
+                        child: _GrowthLineChart(
+                          series: series,
+                          labelBuilder: _bottomLabelForWeek,
+                        ),
                       ),
                     ],
                   ),
@@ -174,42 +104,150 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                     Expanded(
                       child: AppMetricCard(
                         label: 'BB awal',
-                        value: '${entries.first.weightGram} gram',
-                        caption: 'Minggu 1',
+                        value: '${series.firstPoint!.weightGram} gram',
+                        caption: _formatDate(series.firstPoint!.measuredAt),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: AppMetricCard(
                         label: 'BB terakhir',
-                        value: '${entries.last.weightGram} gram',
-                        caption: 'Minggu ${entries.length}',
+                        value: '${series.lastPoint!.weightGram} gram',
+                        caption: _formatDate(series.lastPoint!.measuredAt),
                       ),
                     ),
                   ],
                 ),
-                if (entries.length >= 2) ...[
+                if (series.hasEnoughDataForTrend) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Builder(builder: (context) {
-                    final totalGain = entries.last.weightGram - entries.first.weightGram;
-                    final weekCount = entries.length - 1;
-                    final avg = totalGain / weekCount;
-                    return AppMetricCard(
-                      label: 'Rata-rata kenaikan',
-                      value: '${avg.toStringAsFixed(0)} gram/minggu',
-                      caption: 'Total $totalGain gram dalam $weekCount minggu',
-                    );
-                  }),
+                  AppMetricCard(
+                    label: 'Rata-rata kenaikan',
+                    value:
+                        '${series.averageWeeklyGainGram.toStringAsFixed(0)} gram/minggu',
+                    caption:
+                        'Total ${series.totalGainGram} gram dalam ${series.elapsedWeeks} minggu',
+                  ),
                 ],
               ],
             ),
     );
   }
 
-  List<WeightEntry> _filteredEntries(List<WeightEntry> source) {
-    if (source.isEmpty) return source;
-    if (source.length <= _selectedWeeks) return source;
-    return source.sublist(source.length - _selectedWeeks);
+  String _buildChartSubtitle(GrowthChartSeries series) {
+    if (series.firstPoint == null || series.lastPoint == null) {
+      return '(gram)';
+    }
+    return '${_formatDate(series.firstPoint!.measuredAt)} - ${_formatDate(series.lastPoint!.measuredAt)}';
+  }
+
+  String _bottomLabelForWeek(int weekIndex, int selectedWeeks) {
+    final labelStep = selectedWeeks <= 4
+        ? 1
+        : selectedWeeks <= 8
+        ? 2
+        : 3;
+    final isVisible =
+        weekIndex == 0 ||
+        weekIndex == selectedWeeks - 1 ||
+        weekIndex % labelStep == 0;
+    return isVisible ? 'Mg ${weekIndex + 1}' : '';
+  }
+
+  String _formatDate(DateTime value) {
+    return DateFormat('dd MMM', 'id_ID').format(value);
+  }
+}
+
+class _GrowthLineChart extends StatelessWidget {
+  const _GrowthLineChart({required this.series, required this.labelBuilder});
+
+  final GrowthChartSeries series;
+  final String Function(int weekIndex, int selectedWeeks) labelBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final weights = series.points
+        .map((point) => point.weightGram.toDouble())
+        .toList(growable: false);
+    final minWeight = weights.reduce((a, b) => a < b ? a : b);
+    final maxWeight = weights.reduce((a, b) => a > b ? a : b);
+    final range = (maxWeight - minWeight).clamp(50.0, double.infinity);
+    final padding = range * 0.2;
+
+    return LineChart(
+      LineChartData(
+        minX: 0,
+        maxX: (series.selectedWeeks - 1).toDouble(),
+        minY: minWeight - padding,
+        maxY: maxWeight + padding,
+        borderData: FlBorderData(show: false),
+        gridData: FlGridData(
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (_) =>
+              const FlLine(color: AppColors.border),
+        ),
+        titlesData: FlTitlesData(
+          rightTitles: const AxisTitles(),
+          topTitles: const AxisTitles(),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 52,
+              getTitlesWidget: (value, meta) => Text(
+                value.toInt().toString(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 32,
+              interval: 1,
+              getTitlesWidget: (value, meta) {
+                final weekIndex = value.toInt();
+                if (weekIndex < 0 || weekIndex >= series.selectedWeeks) {
+                  return const SizedBox.shrink();
+                }
+
+                final label = labelBuilder(weekIndex, series.selectedWeeks);
+                if (label.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        lineBarsData: [
+          LineChartBarData(
+            isCurved: true,
+            color: AppColors.chartPrimary,
+            barWidth: 4,
+            dotData: const FlDotData(show: true),
+            spots: series.points
+                .map(
+                  (point) => FlSpot(
+                    point.slotIndex.toDouble(),
+                    point.weightGram.toDouble(),
+                  ),
+                )
+                .toList(growable: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: AppColors.primary100.withValues(alpha: 0.45),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -240,7 +278,9 @@ class _RangeChip extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: selected ? AppColors.textOnDark : AppColors.textSecondary,
+                color: selected
+                    ? AppColors.textOnDark
+                    : AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),

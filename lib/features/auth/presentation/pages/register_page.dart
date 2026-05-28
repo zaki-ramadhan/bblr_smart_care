@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../application/app_scope.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_feedback.dart';
-import '../../../../data/models/user_profile.dart';
+import '../../../shared/presentation/widgets/app_info_number_field.dart';
 import '../../../shared/presentation/widgets/app_text_field.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -17,16 +17,19 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _ageController = TextEditingController();
-  String _parity = UserProfile.parityOptions.first;
-  String _pregnancyInterval = UserProfile.pregnancyIntervalOptions.first;
-  String _prematureHistory = UserProfile.prematureHistoryOptions.first;
-  String _multiplePregnancyHistory =
-      UserProfile.multiplePregnancyHistoryOptions.first;
+  final _parityController = TextEditingController();
+  final _pregnancyIntervalController = TextEditingController();
+  final _prematureHistoryController = TextEditingController();
+  final _multiplePregnancyHistoryController = TextEditingController();
   bool _isLoading = false;
   String? _nameError;
   String? _emailError;
   String? _passwordError;
   String? _ageError;
+  String? _parityError;
+  String? _pregnancyIntervalError;
+  String? _prematureHistoryError;
+  String? _multiplePregnancyHistoryError;
 
   @override
   void dispose() {
@@ -34,6 +37,10 @@ class _RegisterPageState extends State<RegisterPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _ageController.dispose();
+    _parityController.dispose();
+    _pregnancyIntervalController.dispose();
+    _prematureHistoryController.dispose();
+    _multiplePregnancyHistoryController.dispose();
     super.dispose();
   }
 
@@ -50,11 +57,36 @@ class _RegisterPageState extends State<RegisterPage> {
       _ageError = (age == null || age < 10 || age > 80)
           ? 'Usia harus diisi (10-80 tahun)'
           : null;
+      _parityError = AppInfoNumberField.validateOptionalWholeNumber(
+        _parityController.text,
+        fieldLabel: 'Paritas',
+        max: 20,
+      );
+      _pregnancyIntervalError = AppInfoNumberField.validateOptionalWholeNumber(
+        _pregnancyIntervalController.text,
+        fieldLabel: 'Jarak kehamilan',
+        max: 240,
+      );
+      _prematureHistoryError = AppInfoNumberField.validateOptionalWholeNumber(
+        _prematureHistoryController.text,
+        fieldLabel: 'Riwayat prematur',
+        max: 20,
+      );
+      _multiplePregnancyHistoryError =
+          AppInfoNumberField.validateOptionalWholeNumber(
+            _multiplePregnancyHistoryController.text,
+            fieldLabel: 'Riwayat kehamilan ganda',
+            max: 20,
+          );
     });
     if (_nameError != null ||
         _emailError != null ||
         _passwordError != null ||
-        _ageError != null) {
+        _ageError != null ||
+        _parityError != null ||
+        _pregnancyIntervalError != null ||
+        _prematureHistoryError != null ||
+        _multiplePregnancyHistoryError != null) {
       return;
     }
 
@@ -65,10 +97,10 @@ class _RegisterPageState extends State<RegisterPage> {
       email: _emailController.text.trim(),
       password: _passwordController.text,
       ageYears: int.parse(_ageController.text.trim()),
-      parity: _parity,
-      pregnancyInterval: _pregnancyInterval,
-      prematureHistory: _prematureHistory,
-      multiplePregnancyHistory: _multiplePregnancyHistory,
+      parity: _parityController.text.trim(),
+      pregnancyInterval: _pregnancyIntervalController.text.trim(),
+      prematureHistory: _prematureHistoryController.text.trim(),
+      multiplePregnancyHistory: _multiplePregnancyHistoryController.text.trim(),
     );
 
     if (!mounted) return;
@@ -168,43 +200,56 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      _InfoDropdown(
-                        label: 'Paritas',
-                        description:
-                            'Paritas = jumlah persalinan yang pernah dialami ibu.',
-                        value: _parity,
-                        options: UserProfile.parityOptions,
-                        onChanged: (value) => setState(() => _parity = value),
+                      AppInfoNumberField(
+                        controller: _parityController,
+                        labelText: 'Paritas',
+                        hintText: 'Contoh: 1',
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 16, right: 12),
+                          child: Icon(Icons.family_restroom_outlined),
+                        ),
+                        errorText: _parityError,
+                        helperText:
+                            'Opsional. Isi jumlah persalinan yang pernah dialami ibu bila datanya tersedia.',
                       ),
-                      const SizedBox(height: 10),
-                      _InfoDropdown(
-                        label: 'Jarak kehamilan',
-                        description:
-                            'Rentang waktu dari kehamilan/persalinan sebelumnya.',
-                        value: _pregnancyInterval,
-                        options: UserProfile.pregnancyIntervalOptions,
-                        onChanged: (value) =>
-                            setState(() => _pregnancyInterval = value),
+                      const SizedBox(height: 16),
+                      AppInfoNumberField(
+                        controller: _pregnancyIntervalController,
+                        labelText: 'Jarak kehamilan (bulan)',
+                        hintText: 'Contoh: 24',
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 16, right: 12),
+                          child: Icon(Icons.timeline_outlined),
+                        ),
+                        errorText: _pregnancyIntervalError,
+                        helperText:
+                            'Opsional. Isi jarak dari kehamilan atau persalinan sebelumnya dalam bulan bila diketahui.',
                       ),
-                      const SizedBox(height: 10),
-                      _InfoDropdown(
-                        label: 'Riwayat prematur',
-                        description:
-                            'Pernah/tidak pernah melahirkan bayi prematur.',
-                        value: _prematureHistory,
-                        options: UserProfile.prematureHistoryOptions,
-                        onChanged: (value) =>
-                            setState(() => _prematureHistory = value),
+                      const SizedBox(height: 16),
+                      AppInfoNumberField(
+                        controller: _prematureHistoryController,
+                        labelText: 'Riwayat prematur (kali)',
+                        hintText: 'Contoh: 0',
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 16, right: 12),
+                          child: Icon(Icons.baby_changing_station_outlined),
+                        ),
+                        errorText: _prematureHistoryError,
+                        helperText:
+                            'Opsional. Isi berapa kali pernah mengalami persalinan prematur. Nilai 0 berarti belum pernah.',
                       ),
-                      const SizedBox(height: 10),
-                      _InfoDropdown(
-                        label: 'Riwayat kehamilan ganda',
-                        description:
-                            'Pernah/tidak pernah hamil kembar (dua atau lebih janin).',
-                        value: _multiplePregnancyHistory,
-                        options: UserProfile.multiplePregnancyHistoryOptions,
-                        onChanged: (value) =>
-                            setState(() => _multiplePregnancyHistory = value),
+                      const SizedBox(height: 16),
+                      AppInfoNumberField(
+                        controller: _multiplePregnancyHistoryController,
+                        labelText: 'Riwayat kehamilan ganda (kali)',
+                        hintText: 'Contoh: 0',
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 16, right: 12),
+                          child: Icon(Icons.diversity_3_outlined),
+                        ),
+                        errorText: _multiplePregnancyHistoryError,
+                        helperText:
+                            'Opsional. Isi berapa kali pernah hamil kembar atau lebih dari satu janin. Nilai 0 berarti belum pernah.',
                       ),
                       const SizedBox(height: 32),
                       ElevatedButton(
@@ -249,80 +294,6 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _InfoDropdown extends StatelessWidget {
-  const _InfoDropdown({
-    required this.label,
-    required this.description,
-    required this.value,
-    required this.options,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String description;
-  final String value;
-  final List<String> options;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Tooltip(
-              message: description,
-              child: const Icon(
-                Icons.info_outline_rounded,
-                size: 16,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          value: value,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-          ),
-          items: options
-              .map(
-                (item) =>
-                    DropdownMenuItem<String>(value: item, child: Text(item)),
-              )
-              .toList(),
-          onChanged: (next) {
-            if (next != null) onChanged(next);
-          },
-        ),
-      ],
     );
   }
 }

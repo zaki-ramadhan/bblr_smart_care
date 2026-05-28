@@ -110,8 +110,14 @@ class AppController extends ChangeNotifier {
         await _loadUserProfile(user);
         await _reloadAllState();
         await _syncReminderSchedule();
+        await _notificationService.bindCurrentUser(
+          userId: user.uid,
+          babyId: _baby?.id,
+        );
       } else {
         _authStatus = AuthStatus.unauthenticated;
+        await _notificationService.unbindCurrentUser();
+        await _notificationService.cancelDailyReminder();
       }
       _didLoad = true;
     } catch (error, stackTrace) {
@@ -143,6 +149,10 @@ class AppController extends ChangeNotifier {
       }
       await _reloadAllState();
       await _syncReminderSchedule();
+      await _notificationService.bindCurrentUser(
+        userId: user.uid,
+        babyId: _baby?.id,
+      );
       _didLoad = true;
       notifyListeners();
       return const AppActionResult.success('Berhasil masuk.');
@@ -218,6 +228,11 @@ class AppController extends ChangeNotifier {
         _activeRepository = repositoryFactory(user.uid);
       }
       await _reloadAllState();
+      await _syncReminderSchedule();
+      await _notificationService.bindCurrentUser(
+        userId: user.uid,
+        babyId: _baby?.id,
+      );
       _didLoad = true;
       notifyListeners();
       return const AppActionResult.success('Akun berhasil dibuat.');
@@ -242,6 +257,8 @@ class AppController extends ChangeNotifier {
       successMessage: 'Berhasil keluar.',
       failureMessage: 'Gagal keluar.',
       action: () async {
+        await _notificationService.unbindCurrentUser();
+        await _notificationService.cancelDailyReminder();
         await FirebaseAuth.instance.signOut();
         _authStatus = AuthStatus.unauthenticated;
         _userProfile = const UserProfile.empty();
@@ -340,6 +357,7 @@ class AppController extends ChangeNotifier {
           ),
         );
         await _reloadAllState();
+        await _bindNotificationUserIfNeeded();
       },
     );
   }
@@ -351,6 +369,7 @@ class AppController extends ChangeNotifier {
       action: () async {
         await _activeRepository.saveBabyProfile(profile);
         await _reloadAllState();
+        await _bindNotificationUserIfNeeded();
       },
     );
   }
@@ -541,6 +560,17 @@ class AppController extends ChangeNotifier {
     } else {
       await _notificationService.cancelDailyReminder();
     }
+  }
+
+  Future<void> _bindNotificationUserIfNeeded() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || _repositoryFactory == null) {
+      return;
+    }
+    await _notificationService.bindCurrentUser(
+      userId: user.uid,
+      babyId: _baby?.id,
+    );
   }
 
   Future<void> _loadUserProfile(User user) async {

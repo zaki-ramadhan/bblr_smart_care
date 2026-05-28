@@ -115,6 +115,7 @@
 - Jika aturan alert harus dihitung dari data baru, hitung di backend/Firebase function atau saat data ditulis, lalu kirim push/inbox dari sana.
 - Setelah device reboot, jadwal perlu dipastikan ter-registrasi ulang sesuai dukungan platform dan konfigurasi plugin.
 - Sebelum rilis Android 13+, siapkan permission flow notifikasi dan cek kebijakan exact alarm bila benar-benar perlu jadwal presisi.
+- Simpan token FCM Android per device agar push ke aplikasi yang di-close atau terminate bisa ditargetkan dengan benar.
 
 ## First commit hygiene
 

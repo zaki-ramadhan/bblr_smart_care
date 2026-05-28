@@ -22,6 +22,8 @@ class ProfileAccountSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showParentFields = user.role != 'Admin';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,36 +55,38 @@ class ProfileAccountSection extends StatelessWidget {
                 label: 'Usia',
                 value: user.age != null ? '${user.age} tahun' : 'Belum diisi',
               ),
-              const Divider(height: 24),
-              _InfoRow(
-                icon: Icons.family_restroom_outlined,
-                label: 'Paritas',
-                value: user.parity.isNotEmpty ? user.parity : 'Belum diisi',
-              ),
-              const Divider(height: 24),
-              _InfoRow(
-                icon: Icons.timeline_outlined,
-                label: 'Jarak kehamilan',
-                value: user.pregnancyInterval.isNotEmpty
-                    ? user.pregnancyInterval
-                    : 'Belum diisi',
-              ),
-              const Divider(height: 24),
-              _InfoRow(
-                icon: Icons.baby_changing_station_outlined,
-                label: 'Riwayat prematur',
-                value: user.prematureHistory.isNotEmpty
-                    ? user.prematureHistory
-                    : 'Belum diisi',
-              ),
-              const Divider(height: 24),
-              _InfoRow(
-                icon: Icons.diversity_3_outlined,
-                label: 'Riwayat kehamilan ganda',
-                value: user.multiplePregnancyHistory.isNotEmpty
-                    ? user.multiplePregnancyHistory
-                    : 'Belum diisi',
-              ),
+              if (showParentFields) ...[
+                const Divider(height: 24),
+                _InfoRow(
+                  icon: Icons.family_restroom_outlined,
+                  label: 'Paritas',
+                  value: _formatCountValue(
+                    user.parity,
+                    suffix: 'kali persalinan',
+                  ),
+                ),
+                const Divider(height: 24),
+                _InfoRow(
+                  icon: Icons.timeline_outlined,
+                  label: 'Jarak kehamilan',
+                  value: _formatCountValue(
+                    user.pregnancyInterval,
+                    suffix: 'bulan',
+                  ),
+                ),
+                const Divider(height: 24),
+                _InfoRow(
+                  icon: Icons.baby_changing_station_outlined,
+                  label: 'Riwayat prematur',
+                  value: _formatCountValue(user.prematureHistory),
+                ),
+                const Divider(height: 24),
+                _InfoRow(
+                  icon: Icons.diversity_3_outlined,
+                  label: 'Riwayat kehamilan ganda',
+                  value: _formatCountValue(user.multiplePregnancyHistory),
+                ),
+              ],
             ],
           ),
         ),
@@ -131,6 +135,17 @@ class ProfileAccountSection extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _formatCountValue(String rawValue, {String suffix = 'kali'}) {
+    final value = rawValue.trim();
+    if (value.isEmpty || value == 'Belum diisi') {
+      return 'Belum diisi';
+    }
+    if (RegExp(r'^\d+$').hasMatch(value)) {
+      return '$value $suffix';
+    }
+    return value;
   }
 }
 

@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'bootstrap/app_bootstrap.dart';
-import 'data/models/care_notification.dart';
 import 'firebase_options.dart';
 import 'services/notification/local_notification_service.dart';
 
@@ -15,11 +14,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   const notificationService = LocalNotificationService();
   await notificationService.initialize();
-  await notificationService.showInstantNotification(
-    title: message.notification?.title ?? 'Notifikasi Baru',
-    body: message.notification?.body ?? 'Ada update terbaru untuk Anda.',
-    channel: NotificationChannel.push,
-  );
+  await notificationService.showBackgroundPushNotification(message);
 }
 
 Future<void> main() async {

@@ -24,6 +24,7 @@ class AlertsPage extends StatelessWidget {
     final activeAlerts = controller.alerts
         .where((item) => !item.resolved)
         .toList();
+    final hasWeightData = controller.entries.isNotEmpty;
 
     return AppShellScaffold(
       currentTab: AppTab.home,
@@ -35,19 +36,26 @@ class AlertsPage extends StatelessWidget {
           : controller.hasLoadError && controller.alerts.isEmpty
           ? AppEmptyState(
               title: 'Data gagal dimuat',
-              description: 'Terjadi masalah saat memuat peringatan. Periksa koneksi internet Anda lalu coba lagi.',
+              description:
+                  'Terjadi masalah saat memuat peringatan. Periksa koneksi internet Anda lalu coba lagi.',
               actionLabel: 'Muat Ulang',
               onAction: controller.retryLoad,
             )
           : controller.alerts.isEmpty
           ? AppEmptyState(
-              title: 'Tidak ada peringatan',
-              description: 'Semua kondisi bayi normal. Terus catat timbang mingguan agar sistem dapat memantau perkembangan.',
-              actionLabel: 'Catat Timbang Minggu Ini',
-              onAction: () {
-                Navigator.of(context).pop();
-                controller.setTab(AppTab.weight);
-              },
+              title: hasWeightData
+                  ? 'Tidak ada peringatan'
+                  : 'Belum ada data peringatan',
+              description: hasWeightData
+                  ? 'Semua kondisi bayi saat ini terpantau aman. Halaman ini akan menampilkan peringatan bila ada kondisi yang perlu diperhatikan.'
+                  : 'Sistem belum punya data timbang yang cukup untuk membuat peringatan. Catat timbang pertama agar pemantauan bisa dimulai.',
+              actionLabel: hasWeightData ? null : 'Catat Timbangan Pertama',
+              onAction: hasWeightData
+                  ? null
+                  : () {
+                      Navigator.of(context).pop();
+                      controller.setTab(AppTab.weight);
+                    },
             )
           : Column(
               children: [
