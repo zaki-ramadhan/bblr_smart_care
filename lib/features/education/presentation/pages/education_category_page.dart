@@ -76,8 +76,8 @@ class _SlimVideoCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     Container(
-                      width: 110,
-                      height: 72,
+                      width: 144,
+                      height: 81,
                       color: AppColors.primary100,
                       child: video.thumbnailUrl.isNotEmpty
                           ? CachedNetworkImage(
@@ -97,14 +97,14 @@ class _SlimVideoCard extends StatelessWidget {
                     Positioned.fill(
                       child: Center(
                         child: Container(
-                          width: 30,
-                          height: 30,
+                          width: 32,
+                          height: 32,
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.45),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.play_arrow_rounded,
-                              color: Colors.white, size: 18),
+                              color: Colors.white, size: 20),
                         ),
                       ),
                     ),
@@ -123,10 +123,10 @@ class _SlimVideoCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
-                          height: 1.3,
+                          height: 1.2,
                         ),
                       ),
                       if (video.description.isNotEmpty) ...[
@@ -136,7 +136,7 @@ class _SlimVideoCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 13,
                             color: AppColors.textMuted,
                           ),
                         ),
@@ -148,7 +148,7 @@ class _SlimVideoCard extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.only(right: 10),
                 child: Icon(Icons.chevron_right_rounded,
-                    size: 18, color: AppColors.textMuted),
+                    size: 24, color: AppColors.textMuted),
               ),
             ],
           ),

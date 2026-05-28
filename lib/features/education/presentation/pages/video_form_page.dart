@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
-import 'package:get_thumbnail_video/get_thumbnail_video.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../../../core/constants/app_spacing.dart';
@@ -131,6 +130,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       _showSnack('Format tidak didukung. Gunakan: ${EducationVideo.allowedExtensions.join(', ')}');
       return;
     }
+    setState(() {
       _pickedFile = File(picked.path!);
       _pickedFileName = picked.name;
       _capturedThumbnail = null;
@@ -159,7 +159,6 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
       final fileName = await VideoThumbnail.thumbnailFile(
         video: _uploadMode == 'file' ? _pickedFile!.path : _urlCtrl.text,
         thumbnailPath: (await getTemporaryDirectory()).path,
-        imageFormat: ImageFormat.JPEG,
         maxHeight: 480,
         quality: 75,
         timeMs: _vpController!.value.position.inMilliseconds,
@@ -432,7 +431,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
                         label: Text(_isCapturing ? 'Mengambil...' : 'Ambil Thumbnail dari Video'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary600,
-                          side: const BorderSide(color: AppColors.primary200),
+                          side: const BorderSide(color: AppColors.primary100),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
