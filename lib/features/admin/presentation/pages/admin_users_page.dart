@@ -8,6 +8,7 @@ import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../widgets/admin_users_widgets.dart';
+import 'admin_baby_detail_page.dart';
 
 class AdminUsersPage extends StatefulWidget {
   const AdminUsersPage({super.key});
@@ -194,6 +195,16 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                             name: _filtered[i].name,
                             email: _filtered[i].email,
                             registeredAt: _filtered[i].createdAt,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AdminBabyDetailPage(
+                                    uid: _filtered[i].uid,
+                                    userName: _filtered[i].name,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ],

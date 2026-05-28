@@ -4,10 +4,18 @@ import 'package:intl/intl.dart';
 import '../../../../../core/theme/app_colors.dart';
 
 class UserTile extends StatelessWidget {
-  const UserTile({super.key, required this.name, required this.email, required this.registeredAt});
+  const UserTile({
+    super.key,
+    required this.name,
+    required this.email,
+    required this.registeredAt,
+    required this.onTap,
+  });
+
   final String name;
   final String email;
   final DateTime registeredAt;
+  final VoidCallback onTap;
 
   static Color _avatarColor(String name) {
     const colors = [
@@ -21,60 +29,65 @@ class UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _avatarColor(name);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
-                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Center(
+                child: Text(
+                  name.isNotEmpty ? name[0].toUpperCase() : '?',
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          )),
+                  const SizedBox(height: 2),
+                  Text(email,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                          )),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(name,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        )),
-                const SizedBox(height: 2),
-                Text(email,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
-                        )),
+                Text(
+                  DateFormat('dd/MM/yy', 'id').format(registeredAt),
+                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                ),
+                Text(
+                  DateFormat('HH:mm', 'id').format(registeredAt),
+                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                DateFormat('dd/MM/yy', 'id').format(registeredAt),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-              ),
-              Text(
-                DateFormat('HH:mm', 'id').format(registeredAt),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.border),
+          ],
+        ),
       ),
     );
   }
