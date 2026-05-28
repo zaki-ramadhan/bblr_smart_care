@@ -18,13 +18,17 @@ class LocalNotificationService implements AppNotificationService {
     'daily_reminder_channel',
     'Pengingat Harian',
     description: 'Notifikasi rutin untuk pemantauan berat badan bayi',
-    importance: Importance.high,
+    importance: Importance.max,
+    playSound: true,
+    enableVibration: true,
   );
   static const _pushUpdatesChannel = AndroidNotificationChannel(
     'push_updates_channel',
     'Pembaruan Informasi',
     description: 'Notifikasi pembaruan data dan informasi penting',
-    importance: Importance.high,
+    importance: Importance.max,
+    playSound: true,
+    enableVibration: true,
   );
   static const _inAppUpdatesChannel = AndroidNotificationChannel(
     'in_app_updates_channel',
@@ -193,10 +197,7 @@ class LocalNotificationService implements AppNotificationService {
       setting.minute,
     );
 
-    // Jika waktu yang dipilih kurang dari 2 menit dari sekarang, 
-    // undur ke hari berikutnya untuk mencegah error penjadwalan sistem 
-    // atau notifikasi yang langsung muncul mengagetkan user.
-    if (scheduled.isBefore(now.add(const Duration(minutes: 2)))) {
+    if (scheduled.isBefore(now)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
 
@@ -211,10 +212,15 @@ class LocalNotificationService implements AppNotificationService {
             'daily_reminder_channel',
             'Pengingat Harian',
             channelDescription: 'Notifikasi rutin untuk pemantauan berat badan bayi',
-            importance: Importance.high,
+            importance: Importance.max,
             priority: Priority.high,
+            showWhen: true,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,

@@ -129,7 +129,6 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       return;
     }
 
-    UploadNotificationService.instance.showLoading('Membuat file Excel...');
     try {
       final excel = Excel.createExcel();
       final sheet = excel['Laporan Konsultasi'];
@@ -207,9 +206,13 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       final file = File('${dir.path}/laporan_konsultasi_$timestamp.xlsx');
       await file.writeAsBytes(bytes);
 
+      // Notifikasi via Overlay (100% Aman dari debugLocked)
       UploadNotificationService.instance.showSuccess(
         'File disimpan: laporan_konsultasi_$timestamp.xlsx',
       );
+
+      // Jeda 2 detik agar notifikasi terbaca jelas sebelum pindah aplikasi
+      await Future.delayed(const Duration(milliseconds: 2000));
       await OpenFile.open(file.path);
     } catch (e) {
       UploadNotificationService.instance.showError(

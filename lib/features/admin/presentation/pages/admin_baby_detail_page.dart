@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart' hide Border;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,6 +14,7 @@ import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../core/widgets/app_feedback.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../services/upload_notification_service.dart';
 
 class AdminBabyDetailPage extends StatefulWidget {
   const AdminBabyDetailPage({
@@ -72,34 +78,128 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
   }
 
   Future<void> _exportData() async {
-    if (_weightEntries.isEmpty) {
-      AppFeedback.showError(context, 'Tidak ada data untuk diekspor.');
+    final data = _weightEntries;
+    if (data.isEmpty) {
+      UploadNotificationService.instance.showError(
+        'Tidak ada data untuk diekspor.',
+      );
       return;
     }
 
+    final babyName = _babyData?['name'] ?? widget.userName;
+    final timestamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
+    final fileName = 'riwayat_timbang_${babyName.replaceAll(' ', '_')}_$timestamp.xlsx';
+    
     try {
-      // Simulasi pembuatan CSV
-      final header = 'Tanggal,Berat(gram),Catatan\n';
-      final rows = _weightEntries.map((e) {
-        final date = (e['measuredAt'] as Timestamp?)?.toDate() ?? DateTime.now();
-        final weight = e['weightGram'] ?? 0;
-        final note = (e['note'] as String? ?? '').replaceAll(',', ';');
-        return '${DateFormat('dd/MM/yyyy HH:mm').format(date)},$weight,$note';
-      }).join('\n');
+      final excel = Excel.createExcel();
+      final sheet = excel['Riwayat Timbang'];
+      excel.delete('Sheet1');
 
-      final csv = header + rows;
-      
-      // Di dunia nyata, kita akan menggunakan path_provider dan share_plus
-      // Untuk demo, kita beri feedback sukses
-      debugPrint('Generated CSV Content:\n$csv');
-      
-      if (mounted) {
-        AppFeedback.showSuccess(context, 'Data berhasil disiapkan untuk ekspor (CSV).');
+      // Style Header
+      final headerStyle = CellStyle(
+        bold: true,
+        backgroundColorHex: ExcelColor.fromHexString('#2AA699'),
+        fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      // Header Kolom
+      final headers = [
+        'No', 
+        'Minggu Ke-', 
+        'Tanggal', 
+        'Jam', 
+        'Berat (gram)', 
+        'Selisih (g)', 
+        'Tren (%)', 
+        'Status', 
+        'Catatan'
+      ];
+      for (var i = 0; i < headers.length; i++) {
+        final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+        cell.value = TextCellValue(headers[i]);
+        cell.cellStyle = headerStyle;
       }
+
+      // Format Data (Kronologis ASC)
+      final history = data.reversed.toList();
+      final firstDate = (history.first['measuredAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+      final fmtDate = DateFormat('dd/MM/yyyy', 'id');
+      final fmtTime = DateFormat('HH:mm', 'id');
+
+      for (var i = 0; i < history.length; i++) {
+        final entry = history[i];
+        final rowIndex = i + 1;
+        final date = (entry['measuredAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final weight = entry['weightGram'] ?? 0;
+        final note = entry['note'] as String? ?? '-';
+
+        final diffDays = date.difference(firstDate).inDays;
+        final weekNum = (diffDays / 7).floor() + 1;
+
+        String trendGram = '-';
+        String trendPct = '-';
+        String status = 'Awal';
+
+        if (i > 0) {
+          final prevWeight = history[i - 1]['weightGram'] ?? 0;
+          final diff = weight - prevWeight;
+          trendGram = (diff > 0 ? '+' : '') + '$diff g';
+          if (prevWeight > 0) {
+            final pct = (diff / prevWeight) * 100;
+            trendPct = (diff > 0 ? '+' : '') + '${pct.toStringAsFixed(1)}%';
+          }
+          if (diff > 0) status = 'Naik';
+          else if (diff < 0) status = 'Turun';
+          else status = 'Stagnan';
+        }
+
+        final values = [
+          IntCellValue(rowIndex),
+          TextCellValue('Minggu $weekNum'),
+          TextCellValue(fmtDate.format(date)),
+          TextCellValue(fmtTime.format(date)),
+          IntCellValue(weight),
+          TextCellValue(trendGram),
+          TextCellValue(trendPct),
+          TextCellValue(status),
+          TextCellValue(note),
+        ];
+
+        for (var j = 0; j < values.length; j++) {
+          final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: rowIndex));
+          cell.value = values[j];
+          if (j == 7) {
+            if (status == 'Turun') {
+              cell.cellStyle = CellStyle(fontColorHex: ExcelColor.fromHexString('#D32F2F'), bold: true);
+            } else if (status == 'Naik') {
+              cell.cellStyle = CellStyle(fontColorHex: ExcelColor.fromHexString('#2E7D32'), bold: true);
+            }
+          }
+        }
+      }
+
+      // Auto-width
+      for (var i = 0; i < headers.length; i++) {
+        sheet.setColumnWidth(i, i == 8 ? 40 : 15);
+      }
+
+      final bytes = excel.encode();
+      if (bytes == null) throw Exception('Encode gagal');
+
+      final dir = await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(bytes);
+
+      // Notifikasi via Overlay (100% Aman dari debugLocked)
+      UploadNotificationService.instance.showSuccess('File disimpan: $fileName');
+
+      // Jeda 2 detik agar notifikasi terbaca jelas sebelum pindah aplikasi
+      await Future.delayed(const Duration(milliseconds: 2000));
+      await OpenFile.open(file.path);
     } catch (e) {
-      if (mounted) {
-        AppFeedback.showError(context, 'Gagal mengekspor data.');
-      }
+      debugPrint('Export Error: $e');
+      UploadNotificationService.instance.showError('Gagal membuat file Excel. Coba lagi.');
     }
   }
 
@@ -111,9 +211,9 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
       subtitle: 'Memantau data tumbuh kembang dari ${widget.userName}.',
       showAlertAction: false,
       appBarAction: IconButton(
-        icon: const Icon(Icons.download_rounded),
+        icon: const Icon(Icons.file_download_outlined),
         onPressed: _exportData,
-        tooltip: 'Ekspor Data CSV',
+        tooltip: 'Export Excel',
       ),
       body: _loading
           ? const Center(heightFactor: 5, child: CircularProgressIndicator())

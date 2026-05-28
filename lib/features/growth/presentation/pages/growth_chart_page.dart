@@ -239,23 +239,17 @@ class _GrowthLineChart extends StatelessWidget {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 48,
-              getTitlesWidget: (value, meta) => SideTitleWidget(
-                meta: meta,
-                child: Text(
-                  value.toInt().toString(),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 10,
-                        color: AppColors.textSecondary,
-                      ),
-                ),
+              reservedSize: 42,
+              getTitlesWidget: (value, meta) => Text(
+                value.toInt().toString(),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 9),
               ),
             ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 36,
+              reservedSize: 28,
               interval: 1,
               getTitlesWidget: (value, meta) {
                 final weekIndex = value.toInt();
@@ -264,19 +258,15 @@ class _GrowthLineChart extends StatelessWidget {
                 }
 
                 final label = labelBuilder(weekIndex, series.selectedWeeks);
-                if (label.isEmpty) {
-                  return const SizedBox.shrink();
-                }
+                if (label.isEmpty) return const SizedBox.shrink();
 
-                return SideTitleWidget(
-                  meta: meta,
-                  space: 8,
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
                         ),
                   ),
                 );
