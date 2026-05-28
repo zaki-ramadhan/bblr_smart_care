@@ -9,6 +9,7 @@ import '../../../../data/repositories/education_repository.dart';
 import '../../../../services/cloudinary_cache_manager.dart';
 import '../../../../services/cloudinary_service.dart';
 import '../../../../services/upload_notification_service.dart';
+import 'education_detail_page.dart';
 import 'video_form_page.dart' show VideoFormSheet;
 
 class AdminEducationCategoryPage extends StatefulWidget {
@@ -158,97 +159,102 @@ class _AdminVideoCard extends StatelessWidget {
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => EducationDetailPage(video: video)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  video.thumbnailUrl.isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: CloudinaryService.optimizeImageUrl(
-                            video.thumbnailUrl,
-                            width: 720,
-                          ),
-                          cacheManager: CloudinaryCacheManager.instance,
-                          fit: BoxFit.cover,
-                          placeholder: (_, __) => const _ThumbPlaceholder(),
-                          errorWidget: (_, __, ___) =>
-                              const _ThumbPlaceholder(),
-                        )
-                      : const _ThumbPlaceholder(),
-                  Center(
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 28),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          video.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                            height: 1.3,
-                          ),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    video.thumbnailUrl.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: CloudinaryService.optimizeImageUrl(
+                              video.thumbnailUrl,
+                              width: 720,
+                            ),
+                            cacheManager: CloudinaryCacheManager.instance,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => const _ThumbPlaceholder(),
+                            errorWidget: (_, __, ___) =>
+                                const _ThumbPlaceholder(),
+                          )
+                        : const _ThumbPlaceholder(),
+                    Center(
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          shape: BoxShape.circle,
                         ),
-                        if (video.description.isNotEmpty) ...[
-                          const SizedBox(height: 3),
+                        child: const Icon(Icons.play_arrow_rounded,
+                            color: Colors.white, size: 28),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            video.description,
-                            maxLines: 1,
+                            video.title,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textMuted,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.3,
                             ),
                           ),
+                          if (video.description.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              video.description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.edit_rounded, size: 20),
-                    color: AppColors.primary600,
-                    tooltip: 'Edit',
-                    onPressed: onEdit,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_rounded, size: 20),
-                    color: AppColors.danger,
-                    tooltip: 'Hapus',
-                    onPressed: onDelete,
-                  ),
-                ],
+                    IconButton(
+                      icon: const Icon(Icons.edit_rounded, size: 20),
+                      color: AppColors.primary600,
+                      tooltip: 'Edit',
+                      onPressed: onEdit,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_rounded, size: 20),
+                      color: AppColors.danger,
+                      tooltip: 'Hapus',
+                      onPressed: onDelete,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
