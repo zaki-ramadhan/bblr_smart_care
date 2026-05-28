@@ -192,7 +192,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
         ? 1
         : selectedWeeks <= 8
         ? 2
-        : 3;
+        : 4;
     final isVisible =
         weekIndex == 0 ||
         weekIndex == selectedWeeks - 1 ||
@@ -239,17 +239,23 @@ class _GrowthLineChart extends StatelessWidget {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 52,
-              getTitlesWidget: (value, meta) => Text(
-                value.toInt().toString(),
-                style: Theme.of(context).textTheme.bodySmall,
+              reservedSize: 48,
+              getTitlesWidget: (value, meta) => SideTitleWidget(
+                meta: meta,
+                child: Text(
+                  value.toInt().toString(),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                ),
               ),
             ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 32,
+              reservedSize: 36,
               interval: 1,
               getTitlesWidget: (value, meta) {
                 final weekIndex = value.toInt();
@@ -262,11 +268,16 @@ class _GrowthLineChart extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
 
-                return Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                return SideTitleWidget(
+                  meta: meta,
+                  space: 8,
                   child: Text(
                     label,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
                   ),
                 );
               },

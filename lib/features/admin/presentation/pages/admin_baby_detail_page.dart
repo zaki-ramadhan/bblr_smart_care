@@ -270,6 +270,30 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
           final weight = entry['weightGram'] ?? 0;
           final note = entry['note'] as String? ?? '';
 
+          // Hitung tren dibanding data sebelumnya (indeks+1 karena sorting DESC)
+          Widget? trailingWidget;
+          if (index < _weightEntries.length - 1) {
+            final prevWeight = _weightEntries[index + 1]['weightGram'] ?? 0;
+            final diff = weight - prevWeight;
+            if (diff != 0) {
+              final color = diff > 0 ? AppColors.success : AppColors.danger;
+              final icon = diff > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded;
+              final label = (diff > 0 ? '+' : '') + '$diff g';
+
+              trailingWidget = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(icon, color: color, size: 18),
+                ],
+              );
+            }
+          }
+
           return ListTile(
             leading: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -282,7 +306,7 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
             subtitle: note.isNotEmpty 
               ? Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12))
               : Text(DateFormat('HH:mm').format(date), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-            trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.border),
+            trailing: trailingWidget,
           );
         },
       ),

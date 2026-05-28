@@ -117,7 +117,7 @@ class LocalNotificationService implements AppNotificationService {
 
       await _plugin.initialize(settings: settings);
       await _createAndroidChannels();
-      _bindFirebaseMessaging();
+      await _bindFirebaseMessaging();
       _initialized = true;
     } on MissingPluginException {
       _initialized = false;
@@ -254,10 +254,11 @@ class LocalNotificationService implements AppNotificationService {
         ?.createNotificationChannel(_inAppUpdatesChannel);
   }
 
-  void _bindFirebaseMessaging() {
+  Future<void> _bindFirebaseMessaging() async {
     if (_firebaseMessagingBound) return;
     _firebaseMessagingBound = true;
 
+    // Handle when app is in foreground
     FirebaseMessaging.onMessage.listen((message) async {
       final payload = _extractRemotePayload(message);
       if (payload == null) {
@@ -271,6 +272,7 @@ class LocalNotificationService implements AppNotificationService {
       );
     });
 
+    // Handle when app is in background but still in memory
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       final payload = _extractRemotePayload(message);
       if (payload == null) {
@@ -278,6 +280,22 @@ class LocalNotificationService implements AppNotificationService {
       }
       debugPrint('Push opened app: ${payload.title} - ${payload.body}');
     });
+
+    // Handle when app is terminated and opened from notification
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      final payload = _extractRemotePayload(initialMessage);
+      if (payload != null) {
+        debugPrint('App launched from termination via push: ${payload.title}');
+      }
+    }
+
+    // Set foreground notification presentation options
+    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
   }
 
   Future<void> showBackgroundPushNotification(RemoteMessage message) async {
