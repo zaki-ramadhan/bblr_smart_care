@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/navigation/app_tab.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell_scaffold.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 import '../../../../data/repositories/education_repository.dart';
 import '../../../../services/upload_notification_service.dart';
@@ -168,28 +169,35 @@ class _AdminEducationPageState extends State<AdminEducationPage> {
             ),
       body: _loading
           ? const Center(heightFactor: 6, child: CircularProgressIndicator())
-          : Column(
-              children: [
-                for (int i = 0; i < _categories.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  _CategoryTile(
-                    category: _categories[i],
-                    videoCount: _counts[_categories[i]] ?? 0,
-                    onTap: () => _openCategory(_categories[i]),
-                    onDelete: () => _deleteCategory(_categories[i]),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _showAddSheet,
-                    icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text('Tambah Kategori'),
-                  ),
+          : _categories.isEmpty
+              ? AppEmptyState(
+                  title: 'Belum ada kategori edukasi',
+                  description: 'Daftar kategori video edukasi masih kosong. Silakan tambahkan kategori baru untuk mulai mengelola konten.',
+                  actionLabel: 'Tambah Kategori Pertama',
+                  onAction: _showAddSheet,
+                )
+              : Column(
+                  children: [
+                    for (int i = 0; i < _categories.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      _CategoryTile(
+                        category: _categories[i],
+                        videoCount: _counts[_categories[i]] ?? 0,
+                        onTap: () => _openCategory(_categories[i]),
+                        onDelete: () => _deleteCategory(_categories[i]),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _showAddSheet,
+                        icon: const Icon(Icons.add_rounded, size: 20),
+                        label: const Text('Tambah Kategori'),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
     );
   }
 }

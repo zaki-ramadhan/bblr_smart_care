@@ -426,7 +426,7 @@ class _VideoFormSheetState extends State<VideoFormSheet> {
                       child: OutlinedButton.icon(
                         onPressed: _isCapturing ? null : _captureThumbnail,
                         icon: _isCapturing 
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)))
                           : const Icon(Icons.camera_alt_rounded, size: 18),
                         label: Text(_isCapturing ? 'Mengambil...' : 'Ambil Thumbnail dari Video'),
                         style: OutlinedButton.styleFrom(

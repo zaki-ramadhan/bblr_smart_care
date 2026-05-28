@@ -31,12 +31,7 @@ class EducationRepository {
     if (!forceRefresh && _catCache != null) return _catCache!;
     try {
       final snap = await _catCol.orderBy('order').get();
-      if (snap.docs.isEmpty) {
-        _catCache = List.of(EducationVideo.categories);
-        unawaited(_seedCategories().then((_) => _catCache = null));
-      } else {
-        _catCache = snap.docs.map((d) => d.id).toList();
-      }
+      _catCache = snap.docs.map((d) => d.id).toList();
     } catch (_) {
       _catCache = List.of(EducationVideo.categories);
     }
