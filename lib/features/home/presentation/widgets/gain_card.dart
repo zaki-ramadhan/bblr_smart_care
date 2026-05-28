@@ -70,7 +70,7 @@ class GainCard extends StatelessWidget {
                   'Kenaikan berat minggu ini',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontSize: 17, // Naik dari 15
+                        fontSize: 16,
                       ),
                 ),
                 const SizedBox(height: 4),
@@ -85,14 +85,14 @@ class GainCard extends StatelessWidget {
                             ?.copyWith(
                               color: color,
                               fontWeight: FontWeight.w800,
-                              fontSize: 32, // Naik dari 26
+                              fontSize: 24,
                             ),
                       ),
                       const WidgetSpan(child: SizedBox(width: 4)),
                       TextSpan(
                         text: 'gram',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontSize: 20, // Naik dari 18
+                              fontSize: 16,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textSecondary,
                             ),
@@ -106,8 +106,7 @@ class GainCard extends StatelessWidget {
                     'Minggu lalu ${previousWeightGram}g → Minggu ini ${currentWeightGram}g',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.textMuted,
-                          fontSize: 15, // Naik dari 13
-                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
                         ),
                   )
                 else
@@ -115,7 +114,7 @@ class GainCard extends StatelessWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.textMuted,
-                          fontSize: 15, // Naik dari 13
+                          fontSize: 14,
                         ),
                   ),
                 if (weekCount > 0) ...[
@@ -126,15 +125,20 @@ class GainCard extends StatelessWidget {
                         child: RichText(
                           text: TextSpan(
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  fontSize: 16, // Naik dari 14
+                                  fontSize: 15,
                                   color: AppColors.textPrimary,
                                 ),
                             children: [
                               const TextSpan(text: 'Rata-rata: '),
                               TextSpan(
                                 text: '${averageGain.toStringAsFixed(0)} gram',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
+                                  color: averageGain > 0
+                                      ? AppColors.success
+                                      : (averageGain < 0
+                                          ? AppColors.danger
+                                          : AppColors.textPrimary),
                                 ),
                               ),
                               const TextSpan(text: ' /minggu'),
@@ -147,7 +151,7 @@ class GainCard extends StatelessWidget {
                           averageGain > 0
                               ? Icons.trending_up_rounded
                               : Icons.trending_down_rounded,
-                          size: 22, // Naik dari 18
+                          size: 20,
                           color: averageGain > 0
                               ? AppColors.success
                               : AppColors.danger,

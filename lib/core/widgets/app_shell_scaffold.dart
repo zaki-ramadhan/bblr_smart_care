@@ -4,6 +4,9 @@ import '../constants/app_spacing.dart';
 import '../navigation/app_tab.dart';
 import '../theme/app_colors.dart';
 import '../constants/app_icons.dart';
+import '../../application/app_scope.dart';
+import 'modals/app_confirm_dialog.dart';
+import 'app_feedback.dart';
 
 class AppShellScaffold extends StatelessWidget {
   const AppShellScaffold({
@@ -36,11 +39,34 @@ class AppShellScaffold extends StatelessWidget {
               icon: const Icon(AppIcons.alertOutline),
               onPressed: () => Navigator.of(context).pushNamed('/alerts'),
             ),
-          if (appBarAction != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: appBarAction!,
-            ),
+          if (appBarAction != null) ...[
+            appBarAction!,
+            const SizedBox(width: 4),
+          ],
+          IconButton(
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () async {
+              final confirmed = await AppConfirmDialog.show(
+                context,
+                title: 'Keluar dari akun?',
+                message: 'Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses aplikasi.',
+                confirmLabel: 'Keluar',
+                isDestructive: true,
+              );
+
+              if (confirmed && context.mounted) {
+                final result = await AppScope.read(context).logout();
+                if (context.mounted) {
+                  if (result.isSuccess) {
+                    await AppFeedback.showSuccess(context, result.message);
+                  } else {
+                    await AppFeedback.showError(context, result.message);
+                  }
+                }
+              }
+            },
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       floatingActionButton: floatingActionButton,
