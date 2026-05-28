@@ -66,8 +66,13 @@ class GainCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Kenaikan berat minggu ini',
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  'Kenaikan berat minggu ini',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 17, // Naik dari 15
+                      ),
+                ),
                 const SizedBox(height: 4),
                 RichText(
                   text: TextSpan(
@@ -77,43 +82,89 @@ class GainCard extends StatelessWidget {
                         style: Theme.of(context)
                             .textTheme
                             .headlineSmall
-                            ?.copyWith(color: color),
+                            ?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 32, // Naik dari 26
+                            ),
                       ),
                       const WidgetSpan(child: SizedBox(width: 4)),
                       TextSpan(
                         text: 'gram',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyLarge
-                            ?.copyWith(color: AppColors.textPrimary),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 20, // Naik dari 18
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 if (previousWeightGram != null)
                   Text(
-                    'Minggu lalu $previousWeightGram g → Minggu ini $currentWeightGram g',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: AppColors.textMuted),
+                    'Minggu lalu ${previousWeightGram}g → Minggu ini ${currentWeightGram}g',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textMuted,
+                          fontSize: 15, // Naik dari 13
+                          fontWeight: FontWeight.w500,
+                        ),
                   )
                 else
-                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-                if (weekCount > 0) ...[
-                  const SizedBox(height: 4),
                   Text(
-                    'Rata-rata: ${averageGain.toStringAsFixed(0)} gram/minggu ($weekCount minggu)',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: AppColors.textMuted),
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textMuted,
+                          fontSize: 15, // Naik dari 13
+                        ),
+                  ),
+                if (weekCount > 0) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  fontSize: 16, // Naik dari 14
+                                  color: AppColors.textPrimary,
+                                ),
+                            children: [
+                              const TextSpan(text: 'Rata-rata: '),
+                              TextSpan(
+                                text: '${averageGain.toStringAsFixed(0)} gram',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const TextSpan(text: ' /minggu'),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (averageGain != 0)
+                        Icon(
+                          averageGain > 0
+                              ? Icons.trending_up_rounded
+                              : Icons.trending_down_rounded,
+                          size: 22, // Naik dari 18
+                          color: averageGain > 0
+                              ? AppColors.success
+                              : AppColors.danger,
+                        ),
+                    ],
                   ),
                 ],
                 if (gainGram != null && gainGram != 0 && note.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(note, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 6),
+                  Text(
+                    note,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontStyle: FontStyle.italic,
+                          fontSize: 15, // Naik dari 13
+                          color: AppColors.textSecondary,
+                        ),
+                  ),
                 ],
               ],
             ),

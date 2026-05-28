@@ -122,8 +122,55 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                   const SizedBox(height: AppSpacing.md),
                   AppMetricCard(
                     label: 'Rata-rata kenaikan',
-                    value:
-                        '${series.averageWeeklyGainGram.toStringAsFixed(0)} gram/minggu',
+                    valueWidget: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        RichText(
+                          text: TextSpan(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                            children: [
+                              TextSpan(
+                                text:
+                                    '${series.averageWeeklyGainGram.toStringAsFixed(0)} gram',
+                                style: TextStyle(
+                                  color: series.averageWeeklyGainGram > 0
+                                      ? AppColors.success
+                                      : (series.averageWeeklyGainGram < 0
+                                          ? AppColors.danger
+                                          : AppColors.textPrimary),
+                                ),
+                              ),
+                              TextSpan(
+                                text: ' /minggu',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.normal,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (series.averageWeeklyGainGram != 0)
+                          Icon(
+                            series.averageWeeklyGainGram > 0
+                                ? Icons.trending_up_rounded
+                                : Icons.trending_down_rounded,
+                            size: 32,
+                            color: series.averageWeeklyGainGram > 0
+                                ? AppColors.success
+                                : AppColors.danger,
+                          ),
+                      ],
+                    ),
                     caption:
                         'Total ${series.totalGainGram} gram dalam ${series.elapsedWeeks} minggu',
                   ),

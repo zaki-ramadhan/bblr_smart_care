@@ -7,15 +7,19 @@ class AppMetricCard extends StatelessWidget {
   const AppMetricCard({
     super.key,
     required this.label,
-    required this.value,
+    this.value,
     required this.caption,
     this.valueColor,
+    this.valueStyle,
+    this.valueWidget,
   });
 
   final String label;
-  final String value;
+  final String? value;
+  final Widget? valueWidget;
   final String caption;
   final Color? valueColor;
+  final TextStyle? valueStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +29,14 @@ class AppMetricCard extends StatelessWidget {
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 12),
-          Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(color: valueColor),
-          ),
+          valueWidget ??
+              Text(
+                value ?? '-',
+                style: valueStyle ??
+                    Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: valueColor,
+                        ),
+              ),
           const SizedBox(height: AppSpacing.xs),
           Text(caption, style: Theme.of(context).textTheme.bodySmall),
         ],

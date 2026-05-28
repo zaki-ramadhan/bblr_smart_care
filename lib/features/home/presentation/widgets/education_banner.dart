@@ -50,7 +50,7 @@ class EducationBanner extends StatelessWidget {
                     'Video panduan perawatan bayi BBLR',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 14,
+                      fontSize: 15,
                     ),
                   ),
                 ],

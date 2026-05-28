@@ -61,18 +61,30 @@ class TargetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Target kenaikan mingguan',
-                        style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 4),
+                    Text(
+                      'Target kenaikan mingguan',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 16, // Naik dari 14
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Expanded(
-                          child: Text('$min–$max gram/minggu',
-                              style: Theme.of(context).textTheme.titleMedium),
+                          child: Text(
+                            '$min–$max gram/minggu',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 22, // Naik dari 18
+                                ),
+                          ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: barColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
@@ -81,7 +93,8 @@ class TargetCard extends StatelessWidget {
                             statusLabel,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: barColor,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12, // Naik dari 11
                                 ),
                           ),
                         ),
@@ -92,14 +105,14 @@ class TargetCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Stack(
             children: [
               Container(
-                height: 8,
+                height: 12,
                 decoration: BoxDecoration(
                   color: AppColors.border,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(6),
                 ),
               ),
               if (max > 0)
@@ -108,34 +121,35 @@ class TargetCard extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   child: Container(
-                    width: 2,
+                    width: 3,
                     decoration: BoxDecoration(
                       color: AppColors.textMuted,
-                      borderRadius: BorderRadius.circular(1),
+                      borderRadius: BorderRadius.circular(1.5),
                     ),
                   ),
                 ),
               FractionallySizedBox(
                 widthFactor: progress,
                 child: Container(
-                  height: 8,
+                  height: 12,
                   decoration: BoxDecoration(
                     color: barColor,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Text(
             gainGram != null
                 ? 'Kenaikan minggu ini: $gain gram dari target $min–$max gram'
                 : 'Catat timbang minggu ini untuk melihat progres',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: AppColors.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textMuted,
+                  fontSize: 15, // Naik dari 13
+                  fontWeight: FontWeight.w500,
+                ),
           ),
           if (gainGram == null) ...[
             const SizedBox(height: 10),
