@@ -6,6 +6,9 @@ import '../../../../core/widgets/app_feedback.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../core/widgets/modals/app_confirm_dialog.dart';
 
+import '../pages/about_page.dart';
+import '../pages/privacy_policy_page.dart';
+
 class ProfileOtherSection extends StatelessWidget {
   const ProfileOtherSection({super.key, this.isAdmin = false});
 
@@ -36,6 +39,26 @@ class ProfileOtherSection extends StatelessWidget {
                   onTap: () => Navigator.of(context).pushNamed('/consultation'),
                 ),
               ],
+              const Divider(height: 1),
+              _ActionTile(
+                icon: Icons.info_outline_rounded,
+                label: 'Tentang Aplikasi',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const AboutPage(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              _ActionTile(
+                icon: Icons.security_rounded,
+                label: 'Kebijakan Privasi',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyPage(),
+                  ),
+                ),
+              ),
               const Divider(height: 1),
               _ActionTile(
                 icon: Icons.logout_rounded,

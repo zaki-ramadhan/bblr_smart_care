@@ -8,11 +8,13 @@ class AppStatusPill extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
+    this.fontSize,
   });
 
   final String label;
   final Color backgroundColor;
   final Color foregroundColor;
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class AppStatusPill extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: foregroundColor,
             fontWeight: FontWeight.w700,
+            fontSize: fontSize,
           ),
         ),
       ),

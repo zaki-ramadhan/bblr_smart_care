@@ -15,10 +15,41 @@ abstract final class DummyData {
   );
 
   static final weightEntries = <WeightEntry>[
-    WeightEntry(id: 'w-01', measuredAt: DateTime(2026, 4, 27, 8), weightGram: 1620, note: 'Minggu 1 – berat awal.'),
-    WeightEntry(id: 'w-02', measuredAt: DateTime(2026, 5, 4, 8), weightGram: 1780, note: 'Minggu 2 – naik 160 gram.'),
-    WeightEntry(id: 'w-03', measuredAt: DateTime(2026, 5, 11, 8), weightGram: 1950, note: 'Minggu 3 – naik 170 gram.'),
-    WeightEntry(id: 'w-04', measuredAt: DateTime(2026, 5, 18, 8), weightGram: 2115, note: 'Minggu 4 – naik 165 gram. Bayi tenang, sesi timbang berjalan baik.'),
+    // Minggu 1 (April 21 - April 27)
+    WeightEntry(id: 'w-01', measuredAt: DateTime(2026, 4, 21, 8), weightGram: 2700, note: 'Pemantauan hari ke-1.'),
+    WeightEntry(id: 'w-02', measuredAt: DateTime(2026, 4, 22, 8), weightGram: 2715, note: 'Kondisi baik, ASI lancar.'),
+    WeightEntry(id: 'w-03', measuredAt: DateTime(2026, 4, 23, 8), weightGram: 2710, note: 'Menyusu aktif.'),
+    WeightEntry(id: 'w-04', measuredAt: DateTime(2026, 4, 24, 8), weightGram: 2730, note: 'Berat stabil.'),
+    WeightEntry(id: 'w-05', measuredAt: DateTime(2026, 4, 25, 8), weightGram: 2745, note: 'Tidur nyenyak.'),
+    WeightEntry(id: 'w-06', measuredAt: DateTime(2026, 4, 26, 8), weightGram: 2760, note: 'Refleks hisap bagus.'),
+    WeightEntry(id: 'w-07', measuredAt: DateTime(2026, 4, 27, 8), weightGram: 2780, note: 'Evaluasi akhir Minggu 1.'),
+
+    // Minggu 2 (April 28 - May 4)
+    WeightEntry(id: 'w-08', measuredAt: DateTime(2026, 4, 28, 8), weightGram: 2795, note: 'Awal Minggu 2.'),
+    WeightEntry(id: 'w-09', measuredAt: DateTime(2026, 4, 29, 8), weightGram: 2790, note: 'Nafsu makan sedikit menurun.'),
+    WeightEntry(id: 'w-10', measuredAt: DateTime(2026, 4, 30, 8), weightGram: 2780, note: 'Pemantauan ketat.'),
+    WeightEntry(id: 'w-11', measuredAt: DateTime(2026, 5, 1, 8), weightGram: 2775, note: 'Berat sedikit turun.'),
+    WeightEntry(id: 'w-12', measuredAt: DateTime(2026, 5, 2, 8), weightGram: 2790, note: 'Mulai membaik.'),
+    WeightEntry(id: 'w-13', measuredAt: DateTime(2026, 5, 3, 8), weightGram: 2810, note: 'ASI lebih sering.'),
+    WeightEntry(id: 'w-14', measuredAt: DateTime(2026, 5, 4, 8), weightGram: 2835, note: 'Evaluasi akhir Minggu 2.'),
+
+    // Minggu 3 (May 5 - May 11)
+    WeightEntry(id: 'w-15', measuredAt: DateTime(2026, 5, 5, 8), weightGram: 2850, note: 'Awal Minggu 3.'),
+    WeightEntry(id: 'w-16', measuredAt: DateTime(2026, 5, 6, 8), weightGram: 2870, note: 'Sangat aktif.'),
+    WeightEntry(id: 'w-17', measuredAt: DateTime(2026, 5, 7, 8), weightGram: 2895, note: 'Kenaikan bagus.'),
+    WeightEntry(id: 'w-18', measuredAt: DateTime(2026, 5, 8, 8), weightGram: 2920, note: 'Peningkatan berat badan signifikan.'),
+    WeightEntry(id: 'w-19', measuredAt: DateTime(2026, 5, 9, 8), weightGram: 2950, note: 'Pemberian ASI lancar.'),
+    WeightEntry(id: 'w-20', measuredAt: DateTime(2026, 5, 10, 8), weightGram: 2980, note: 'Perkembangan optimal.'),
+    WeightEntry(id: 'w-21', measuredAt: DateTime(2026, 5, 11, 8), weightGram: 3015, note: 'Evaluasi akhir Minggu 3.'),
+
+    // Minggu 4 (May 12 - May 18)
+    WeightEntry(id: 'w-22', measuredAt: DateTime(2026, 5, 12, 8), weightGram: 3030, note: 'Awal Minggu 4.'),
+    WeightEntry(id: 'w-23', measuredAt: DateTime(2026, 5, 13, 8), weightGram: 3020, note: 'Sedikit demam pasca imunisasi.'),
+    WeightEntry(id: 'w-24', measuredAt: DateTime(2026, 5, 14, 8), weightGram: 3015, note: 'Pemantauan suhu tubuh.'),
+    WeightEntry(id: 'w-25', measuredAt: DateTime(2026, 5, 15, 8), weightGram: 3040, note: 'Mulai aktif kembali.'),
+    WeightEntry(id: 'w-26', measuredAt: DateTime(2026, 5, 16, 8), weightGram: 3070, note: 'Pemulihan pasca demam.'),
+    WeightEntry(id: 'w-27', measuredAt: DateTime(2026, 5, 17, 8), weightGram: 3105, note: 'Kenaikan berat kembali.'),
+    WeightEntry(id: 'w-28', measuredAt: DateTime(2026, 5, 18, 8), weightGram: 3150, note: 'Evaluasi akhir pemantauan.'),
   ];
 
   static const reminder = ReminderSetting(
@@ -31,31 +62,31 @@ abstract final class DummyData {
   static final alerts = <AlertItem>[
     AlertItem(
       id: 'alert-1',
-      title: 'Kenaikan berat sesuai target',
-      message: 'Kenaikan minggu ke-4 sebesar 165 gram, berada dalam rentang target 140–210 gram/minggu.',
-      severity: AlertSeverity.low,
+      title: 'Kenaikan berat di bawah target',
+      message: 'Minggu ke-4 mengalami penurunan sebesar 70 gram. Silakan hubungi dokter atau bidan.',
+      severity: AlertSeverity.high,
       createdAt: DateTime(2026, 5, 18, 9),
     ),
     AlertItem(
       id: 'alert-2',
-      title: 'Pantau rutinitas timbang mingguan',
-      message: 'Pastikan sesi timbang dilakukan pada hari dan jam yang sama setiap minggu.',
-      severity: AlertSeverity.medium,
-      createdAt: DateTime(2026, 5, 11, 9),
+      title: 'Kenaikan berat sangat baik',
+      message: 'Minggu ke-3 mengalami kenaikan sebesar 180 gram, pulih dari penurunan sebelumnya.',
+      severity: AlertSeverity.low,
+      createdAt: DateTime(2026, 5, 8, 9),
     ),
     AlertItem(
       id: 'alert-3',
-      title: 'ASI dan rutinitas timbang',
-      message: 'Jaga pola menyusu dan dokumentasikan hasil timbang mingguan.',
-      severity: AlertSeverity.low,
-      createdAt: DateTime(2026, 5, 4, 8, 15),
+      title: 'Perhatian: Berat badan menurun',
+      message: 'Minggu ke-2 berat badan bayi turun 30 gram dari awal minggu.',
+      severity: AlertSeverity.high,
+      createdAt: DateTime(2026, 5, 1, 9),
     ),
     AlertItem(
       id: 'alert-4',
-      title: 'Kenaikan di bawah target',
-      message: 'Kenaikan minggu ke-1 hanya 120 gram. Konsultasikan dengan tenaga medis jika berlanjut.',
-      severity: AlertSeverity.high,
-      createdAt: DateTime(2026, 4, 27, 9),
+      title: 'Awal pemantauan timbang',
+      message: 'Minggu ke-1 kenaikan awal 30 gram. Tetap jaga pola menyusu.',
+      severity: AlertSeverity.medium,
+      createdAt: DateTime(2026, 4, 24, 9),
       resolved: true,
     ),
   ];
@@ -70,17 +101,17 @@ abstract final class DummyData {
     ),
     CareNotification(
       id: 'notif-2',
-      title: 'Berat naik sesuai target',
-      message: 'Kenaikan mingguan terakhir 165 gram, berada dalam rentang target.',
+      title: 'Grafik menunjukkan penurunan',
+      message: 'Berat badan Aini Zhafira terdeteksi menurun di akhir minggu ke-4.',
       createdAt: DateTime(2026, 5, 18, 8, 30),
       channel: NotificationChannel.inApp,
       unread: false,
     ),
     CareNotification(
       id: 'notif-3',
-      title: 'Data berat disimpan',
-      message: 'Catatan timbang terbaru sudah masuk ke riwayat.',
-      createdAt: DateTime(2026, 5, 11, 8, 5),
+      title: 'Kenaikan berat berhasil',
+      message: 'Aini Zhafira menunjukkan tren kenaikan berat yang bagus di minggu ke-3.',
+      createdAt: DateTime(2026, 5, 8, 8, 5),
       channel: NotificationChannel.inApp,
       unread: false,
     ),
@@ -94,9 +125,9 @@ abstract final class DummyData {
     ),
     CareNotification(
       id: 'notif-5',
-      title: 'Minggu pertama selesai',
-      message: 'Aini Zhafira telah melewati minggu pertama pemantauan. Pertahankan rutinitas timbang mingguan.',
-      createdAt: DateTime(2026, 5, 4, 9, 0),
+      title: 'Demam teratasi',
+      message: 'Pemantauan dilanjutkan setelah pulih dari pasca demam.',
+      createdAt: DateTime(2026, 5, 18, 9, 0),
       channel: NotificationChannel.inApp,
       unread: false,
     ),

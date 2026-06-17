@@ -35,7 +35,7 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           const Center(
             child: Text(
-              'v1.0.0',
+              'v1.0.2+4',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),

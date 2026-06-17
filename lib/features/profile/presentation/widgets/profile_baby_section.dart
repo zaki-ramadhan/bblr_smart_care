@@ -3,6 +3,7 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_surface_card.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../data/models/baby_profile.dart';
 import 'edit_baby_sheet.dart';
 
@@ -69,23 +70,15 @@ class ProfileBabySection extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
           width: double.infinity,
-          child: ElevatedButton.icon(
+          child: AppButton(
             onPressed: () => showModalBottomSheet(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
               builder: (_) => EditBabySheet(existing: hasBaby ? baby : null),
             ),
-            icon: Icon(hasBaby ? Icons.edit_outlined : Icons.add),
-            label: Text(hasBaby ? 'Edit Data Bayi' : 'Tambah Data Bayi'),
-            style: ElevatedButton.styleFrom(
-              textStyle: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+            icon: hasBaby ? Icons.edit_outlined : Icons.add,
+            text: hasBaby ? 'Edit Data Bayi' : 'Tambah Data Bayi',
           ),
         ),
       ],

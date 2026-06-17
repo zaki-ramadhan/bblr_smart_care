@@ -107,6 +107,16 @@ abstract final class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
           textStyle: textTheme.titleMedium,
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return Colors.black.withValues(alpha: 0.12);
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return Colors.white.withValues(alpha: 0.08);
+            }
+            return null;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -119,6 +129,16 @@ abstract final class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
           textStyle: textTheme.titleMedium,
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return AppColors.primary100.withValues(alpha: 0.4);
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return AppColors.primary50.withValues(alpha: 0.6);
+            }
+            return null;
+          }),
         ),
       ),
       textButtonTheme: TextButtonThemeData(

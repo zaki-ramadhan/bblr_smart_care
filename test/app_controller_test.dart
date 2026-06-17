@@ -179,4 +179,7 @@ class _FakeNotificationService implements AppNotificationService {
 
   @override
   Future<void> unbindCurrentUser() async {}
+
+  @override
+  Future<void> initializeRemoteMessaging() async {}
 }

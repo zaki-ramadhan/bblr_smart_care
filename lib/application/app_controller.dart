@@ -12,6 +12,7 @@ import '../data/models/weight_entry.dart';
 import '../data/repositories/care_repository.dart';
 import '../services/notification/app_notification_service.dart';
 import '../core/navigation/app_tab.dart';
+import '../bootstrap/app_seeder.dart';
 
 enum AuthStatus { initial, authenticated, unauthenticated }
 
@@ -107,6 +108,7 @@ class AppController extends ChangeNotifier {
         _authStatus = AuthStatus.authenticated;
         final repositoryFactory = _repositoryFactory;
         _activeRepository = repositoryFactory(user.uid);
+        await AppSeeder.runIfNeeded(FirebaseFirestore.instance, 'baby-${user.uid}');
         await _loadUserProfile(user);
         await _reloadAllState();
         await _syncReminderSchedule();

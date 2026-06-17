@@ -110,7 +110,13 @@ class _RegisterPageState extends State<RegisterPage> {
       await AppFeedback.showError(context, result.message);
       return;
     }
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      });
+    }
   }
 
   @override
@@ -138,7 +144,7 @@ class _RegisterPageState extends State<RegisterPage> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                   child: Column(
                     children: [
                       const Spacer(flex: 1),

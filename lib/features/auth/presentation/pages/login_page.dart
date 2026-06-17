@@ -48,7 +48,14 @@ class _LoginPageState extends State<LoginPage> {
       await AppFeedback.showError(context, result.message);
       return;
     }
-    await AppFeedback.showSuccess(context, 'Berhasil masuk. Selamat datang!');
+    AppFeedback.showSuccess(context, 'Berhasil masuk. Selamat datang!');
+    if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      });
+    }
   }
 
   @override
@@ -70,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                   child: Column(
                     children: [
                       const Spacer(flex: 2),

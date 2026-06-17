@@ -10,7 +10,7 @@ import 'features/admin/presentation/pages/admin_shell_page.dart';
 import 'features/shell/presentation/pages/root_tab_page.dart';
 import 'features/alerts/presentation/pages/alerts_page.dart';
 import 'features/splash/presentation/pages/splash_page.dart';
-import 'features/auth/presentation/pages/login_page.dart';
+import 'features/auth/presentation/pages/welcome_page.dart';
 import 'services/upload_notification_service.dart';
 
 class BblrSmartCareApp extends StatefulWidget {
@@ -57,7 +57,7 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
           if (_controller.authStatus == AuthStatus.initial || !_minSplashElapsed) {
             home = const SplashPage();
           } else if (_controller.authStatus == AuthStatus.unauthenticated) {
-            home = const LoginPage();
+            home = const WelcomePage();
           } else if (_controller.userProfile.role == 'Admin') {
             home = const AdminShellPage();
           } else {

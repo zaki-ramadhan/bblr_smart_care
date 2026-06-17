@@ -192,26 +192,40 @@ class _AlertListCard extends StatelessWidget {
                     : alert.severity.name.toUpperCase(),
                 backgroundColor: background,
                 foregroundColor: color,
+                fontSize: 9.5,
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(alert.message, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: AppSpacing.sm),
           Text(
-            DateFormat('dd MMM yyyy, HH:mm').format(alert.createdAt),
-            style: Theme.of(context).textTheme.bodySmall,
+            alert.message,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          if (onResolve != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onResolve,
-                child: const Text('Tandai selesai'),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                DateFormat('dd MMM yyyy, HH:mm').format(alert.createdAt),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
               ),
-            ),
-          ],
+              if (onResolve != null)
+                TextButton(
+                  onPressed: onResolve,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Tandai selesai',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );

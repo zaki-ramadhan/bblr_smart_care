@@ -34,4 +34,5 @@ abstract final class AppColors {
   static const chartPrimary = Color(0xFF2AA699);
   static const chartTarget = Color(0xFFE4BC61);
   static const chartAlert = Color(0xFFE47772);
+  static const ubhiYellow = Color(0xFFE2E73E);
 }
