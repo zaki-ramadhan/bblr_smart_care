@@ -6,6 +6,7 @@ import 'application/app_scope.dart';
 import 'bootstrap/app_bootstrap.dart';
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/scale_size.dart';
 import 'features/admin/presentation/pages/admin_shell_page.dart';
 import 'features/shell/presentation/pages/root_tab_page.dart';
 import 'features/alerts/presentation/pages/alerts_page.dart';
@@ -68,6 +69,17 @@ class _BblrSmartCareAppState extends State<BblrSmartCareApp> {
             title: 'BBLR Smart Care',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
+            builder: (context, child) {
+              final mediaQuery = MediaQuery.of(context);
+              return MediaQuery(
+                data: mediaQuery.copyWith(
+                  textScaler: TextScaler.linear(
+                    ScaleSize.textScaleFactor(context),
+                  ),
+                ),
+                child: child!,
+              );
+            },
             navigatorKey: UploadNotificationService.instance.navigatorKey,
             scaffoldMessengerKey:
                 UploadNotificationService.instance.scaffoldMessengerKey,
