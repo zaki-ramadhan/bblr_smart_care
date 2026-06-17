@@ -3,7 +3,14 @@ import 'package:flutter/material.dart';
 abstract final class ScaleSize {
   static double textScaleFactor(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final double val = width / 390.0;
-    return val.clamp(0.82, 1.20);
+    if (width <= 360) {
+      // Mengecilkan ukuran teks untuk HP layar kecil (iPhone SE, dll)
+      return (width / 360.0).clamp(0.85, 1.0);
+    } else if (width > 450) {
+      // Membesarkan ukuran teks untuk tablet / layar lipat
+      return (width / 450.0).clamp(1.0, 1.15);
+    }
+    // HP ukuran standar (360px - 450px) tetap menggunakan ukuran asli (1.0)
+    return 1.0;
   }
 }
