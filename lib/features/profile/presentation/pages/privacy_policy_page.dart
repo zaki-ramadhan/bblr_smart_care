@@ -92,12 +92,11 @@ class PrivacyPolicyPage extends StatelessWidget {
               headingStyle: headingStyle,
               bodyStyle: bodyStyle,
             ),
-            _buildSection(
+             _buildSection(
               title: '4. Penyimpanan dan Keamanan Data',
               content: 'Kami menerapkan standar keamanan terbaik untuk melindungi data Anda:',
               bulletPoints: const [
-                'Mode Tamu (Tanpa Login): Seluruh data perkembangan bayi disimpan secara lokal pada perangkat Anda dan tidak akan diunggah ke cloud storage.',
-                'Mode Akun Terdaftar: Data Anda disinkronkan dengan aman ke Firebase Cloud Database menggunakan protokol enkripsi.',
+                'Data Anda disinkronkan secara aman ke Firebase Cloud Database menggunakan protokol enkripsi.',
                 'Kami tidak akan membagikan, menjual, atau mendistribusikan data medis pribadi Anda dan bayi Anda kepada pihak ketiga mana pun.',
               ],
               headingStyle: headingStyle,
@@ -105,7 +104,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             ),
             _buildSection(
               title: '5. Hak Pengguna',
-              content: 'Anda berhak untuk mengakses, mengubah, memperbarui, atau menghapus data perkembangan bayi Anda kapan saja melalui antarmuka aplikasi. Jika Anda menggunakan mode terdaftar dan ingin menghapus seluruh akun dan data secara permanen dari server cloud, Anda dapat menghubungi kami.',
+              content: 'Anda berhak untuk mengakses, mengubah, memperbarui, atau menghapus data perkembangan bayi Anda kapan saja melalui antarmuka aplikasi. Jika Anda ingin menghapus seluruh akun dan data Anda secara permanen dari server cloud, Anda dapat menghubungi kami.',
               headingStyle: headingStyle,
               bodyStyle: bodyStyle,
             ),
