@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 abstract final class ScaleSize {
   static double textScaleFactor(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    // Gunakan View.of(context) agar aman diakses di tingkat root/builder (sebelum MaterialApp terbuat)
+    final view = View.of(context);
+    final width = view.physicalSize.width / view.devicePixelRatio;
+    
     if (width <= 360) {
       // Mengecilkan ukuran teks untuk HP layar kecil (iPhone SE, dll)
       return (width / 360.0).clamp(0.85, 1.0);
