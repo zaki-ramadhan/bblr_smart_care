@@ -115,7 +115,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               bulletPoints: const [
                 'Nama: Ria Herawati (CKR0220287)',
                 'Institusi: Universitas Bakti Husada Indonesia (UBHI)',
-                'Email: riaherawati.ubhi@gmail.com',
+                'Email: hera82930@gmail.com',
               ],
               headingStyle: headingStyle,
               bodyStyle: bodyStyle,
