@@ -3,6 +3,7 @@ import '../../../../application/app_scope.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_feedback.dart';
+import '../../../../services/upload_notification_service.dart';
 import '../../../shared/presentation/widgets/app_text_field.dart';
 
 class LoginPage extends StatefulWidget {
@@ -45,10 +46,10 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _isLoading = false);
 
     if (!result.isSuccess) {
-      await AppFeedback.showError(context, result.message);
+      UploadNotificationService.instance.showError(result.message);
       return;
     }
-    AppFeedback.showSuccess(context, 'Berhasil masuk. Selamat datang!');
+    UploadNotificationService.instance.showSuccess('Berhasil masuk. Selamat datang!');
     if (mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../application/app_scope.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_feedback.dart';
+import '../../../../services/upload_notification_service.dart';
 import '../../../shared/presentation/widgets/app_info_number_field.dart';
 import '../../../shared/presentation/widgets/app_text_field.dart';
 
@@ -107,9 +107,10 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() => _isLoading = false);
 
     if (!result.isSuccess) {
-      await AppFeedback.showError(context, result.message);
+      UploadNotificationService.instance.showError(result.message);
       return;
     }
+    UploadNotificationService.instance.showSuccess('Registrasi berhasil. Selamat datang!');
     if (mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
