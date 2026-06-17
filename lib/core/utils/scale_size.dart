@@ -8,12 +8,12 @@ abstract final class ScaleSize {
     
     if (width <= 360) {
       // Mengecilkan ukuran teks untuk HP layar kecil (iPhone SE, dll)
-      return (width / 360.0).clamp(0.85, 1.0);
+      return (width / 360.0).clamp(0.75, 0.90);
     } else if (width > 450) {
       // Membesarkan ukuran teks untuk tablet / layar lipat
-      return (width / 450.0).clamp(1.0, 1.15);
+      return (width / 450.0).clamp(0.90, 1.05);
     }
-    // HP ukuran standar (360px - 450px) tetap menggunakan ukuran asli (1.0)
-    return 1.0;
+    // HP ukuran standar (360px - 450px) diturunkan ke 0.90 agar teks lebih pas dan nyaman dibaca
+    return 0.90;
   }
 }
