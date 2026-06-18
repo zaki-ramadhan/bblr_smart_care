@@ -72,7 +72,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
               return _UserRow(
                 uid: doc.id,
                 name: d['name'] as String? ?? '-',
-                email: d['email'] as String? ?? '-',
+                email: d['email'] as String? ?? '',
+                username: d['username'] as String? ?? '',
                 phone: d['phone'] as String? ?? '',
                 role: d['role'] as String? ?? 'Orang Tua',
                 createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -97,7 +98,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           ? List.of(_users)
           : _users.where((u) {
               return u.name.toLowerCase().contains(q) ||
-                  u.email.toLowerCase().contains(q);
+                  u.email.toLowerCase().contains(q) ||
+                  u.username.toLowerCase().contains(q);
             }).toList();
     });
   }
@@ -193,7 +195,9 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                           if (i > 0) const Divider(height: 1, indent: 66),
                           UserTile(
                             name: _filtered[i].name,
-                            email: _filtered[i].email,
+                            email: _filtered[i].email.isNotEmpty
+                                ? _filtered[i].email
+                                : (_filtered[i].username.isNotEmpty ? '@${_filtered[i].username}' : '-'),
                             registeredAt: _filtered[i].createdAt,
                             onTap: () {
                               Navigator.of(context).push(
@@ -221,10 +225,11 @@ class _UserRow {
     required this.uid,
     required this.name,
     required this.email,
+    required this.username,
     required this.phone,
     required this.role,
     required this.createdAt,
   });
-  final String uid, name, email, phone, role;
+  final String uid, name, email, username, phone, role;
   final DateTime createdAt;
 }

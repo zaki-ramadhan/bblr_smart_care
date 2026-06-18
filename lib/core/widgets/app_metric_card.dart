@@ -12,6 +12,7 @@ class AppMetricCard extends StatelessWidget {
     this.valueColor,
     this.valueStyle,
     this.valueWidget,
+    this.badge,
   });
 
   final String label;
@@ -20,6 +21,7 @@ class AppMetricCard extends StatelessWidget {
   final String caption;
   final Color? valueColor;
   final TextStyle? valueStyle;
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,13 @@ class AppMetricCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodyMedium),
+              if (badge != null) badge!,
+            ],
+          ),
           const SizedBox(height: 12),
           valueWidget ??
               Text(

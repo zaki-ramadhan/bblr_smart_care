@@ -282,6 +282,21 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                           label: 'BB awal',
                           value: '${focusedWeekEntries.first.weightGram} gram',
                           caption: _formatDate(focusedWeekEntries.first.measuredAt),
+                          badge: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary100,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'H${_getDayIndex(focusedWeekEntries.first, startDate)}',
+                              style: const TextStyle(
+                                color: AppColors.primary700,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
@@ -290,6 +305,21 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                           label: 'BB terakhir',
                           value: '${focusedWeekEntries.last.weightGram} gram',
                           caption: _formatDate(focusedWeekEntries.last.measuredAt),
+                          badge: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary100,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'H${_getDayIndex(focusedWeekEntries.last, startDate)}',
+                              style: const TextStyle(
+                                color: AppColors.primary700,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -443,7 +473,7 @@ class _GrowthLineChart extends StatelessWidget {
 
     final startDay = (weekFocus - 1) * 7 + 1;
     const minX = 0.0;
-    const maxX = 7.0;
+    const maxX = 6.0;
 
     final maxY = _calculateMaxY(maxWeight);
     final yInterval = _calculateYInterval(maxWeight);
@@ -484,16 +514,11 @@ class _GrowthLineChart extends StatelessWidget {
               interval: 1,
               getTitlesWidget: (value, meta) {
                 final xVal = value.toInt();
-                if (xVal < 0 || xVal > 7) {
+                if (xVal < 0 || xVal > 6) {
                   return const SizedBox.shrink();
                 }
 
-                // Sembunyikan label 0 di sumbu X karena angka 0 di sumbu Y (kiri bawah) sudah mewakili titik (0,0)
-                if (xVal == 0) {
-                  return const SizedBox.shrink();
-                }
-
-                final day = startDay + xVal - 1;
+                final day = startDay + xVal;
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -519,7 +544,7 @@ class _GrowthLineChart extends StatelessWidget {
                 .map(
                   (entry) {
                     final dayIndex = _getDayIndex(entry.measuredAt);
-                    final xVal = dayIndex - startDay + 1;
+                    final xVal = dayIndex - startDay;
                     return FlSpot(
                       xVal.toDouble(),
                       entry.weightGram.toDouble(),
