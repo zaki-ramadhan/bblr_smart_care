@@ -53,7 +53,7 @@ class UploadNotificationService {
 
     _overlayEntry = OverlayEntry(
       builder: (context) => _AnimatedNotification(
-        key: UniqueKey(),
+        key: const ValueKey('upload_notification_overlay'),
         message: message,
         icon: icon,
         color: color,
