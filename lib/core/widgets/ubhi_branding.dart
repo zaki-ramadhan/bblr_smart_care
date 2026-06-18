@@ -5,9 +5,11 @@ class UbhiBranding extends StatefulWidget {
   const UbhiBranding({
     super.key,
     this.animate = true,
+    this.textColor,
   });
 
   final bool animate;
+  final Color? textColor;
 
   @override
   State<UbhiBranding> createState() => _UbhiBrandingState();
@@ -93,7 +95,7 @@ class _UbhiBrandingState extends State<UbhiBranding>
         Text(
           'UBHI',
           style: theme.textTheme.titleMedium?.copyWith(
-            color: AppColors.textPrimary,
+            color: widget.textColor ?? AppColors.textPrimary,
             fontWeight: FontWeight.w900,
             fontSize: 18,
             letterSpacing: 0.5,
@@ -103,7 +105,7 @@ class _UbhiBrandingState extends State<UbhiBranding>
         Text(
           'Universitas Bakti\nHusada Indonesia',
           style: theme.textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
+            color: widget.textColor?.withValues(alpha: 0.8) ?? AppColors.textSecondary,
             fontWeight: FontWeight.w600,
             fontSize: 10,
             height: 1.25,
