@@ -719,15 +719,27 @@ class AppController extends ChangeNotifier {
       debugPrint('AppController action failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       
-      String message = failureMessage;
       if (error is String) {
-        message = error;
-      } else if (error is FirebaseException) {
-        message = '$failureMessage (${error.message ?? error.code})';
-      } else {
-        message = '$failureMessage ($error)';
+        return AppActionResult.failure(error);
       }
-      return AppActionResult.failure(message);
+      
+      // Menerjemahkan error teknis ke bahasa awam yang memandu
+      String friendlyError = failureMessage;
+      if (error is FirebaseException) {
+        friendlyError = switch (error.code) {
+          'permission-denied' => 'Akses ditolak. Silakan coba masuk ulang ke akun Anda.',
+          'unavailable' => 'Koneksi internet terputus. Silakan periksa jaringan Anda.',
+          'deadline-exceeded' => 'Waktu koneksi habis. Silakan coba beberapa saat lagi.',
+          _ => failureMessage,
+        };
+      } else {
+        final errStr = error.toString().toLowerCase();
+        if (errStr.contains('network') || errStr.contains('connection') || errStr.contains('offline')) {
+          friendlyError = 'Koneksi internet terganggu. Silakan periksa jaringan Anda.';
+        }
+      }
+      
+      return AppActionResult.failure(friendlyError);
     }
   }
 }
