@@ -152,7 +152,7 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             _TeamCard(
-              name: 'Ns Neneng Aria Nengsih, S.Kep., M.Kep.',
+              name: 'Ns. Salis Miftahul Khoeriyah, S.Kep., M,Kep',
               role: 'Dosen Pembimbing 2',
               institution: 'Universitas Bakti Husada Indonesia',
               icon: Icons.supervisor_account_rounded,
