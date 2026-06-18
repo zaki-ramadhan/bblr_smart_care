@@ -414,7 +414,7 @@ class AppController extends ChangeNotifier {
           await FirebaseFirestore.instance
               .collection('users')
               .doc(user.uid)
-              .update({
+              .set({
                 'name': profile.name,
                 'email': profile.email,
                 'phone': profile.phone,
@@ -429,7 +429,7 @@ class AppController extends ChangeNotifier {
                 'birthDate': profile.birthDate != null
                     ? Timestamp.fromDate(profile.birthDate!)
                     : null,
-              });
+              }, SetOptions(merge: true));
         }
         _userProfile = profile;
       },
