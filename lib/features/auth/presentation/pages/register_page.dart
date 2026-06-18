@@ -191,7 +191,6 @@ class _RegisterPageState extends State<RegisterPage> {
                       AppTextField(
                         controller: _usernameController,
                         labelText: 'Username',
-                        hintText: 'Masukkan username (misal: bunda_aini)',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(left: 16, right: 12),
                           child: Icon(Icons.person_outline),
