@@ -29,7 +29,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _handleLogin() async {
     setState(() {
       final input = _usernameController.text.trim();
-      _usernameError = input.isEmpty ? 'Username atau email harus diisi' : null;
+      _usernameError = input.isEmpty ? 'Username harus diisi' : null;
       _passwordError = AppPasswordField.validatePassword(
         _passwordController.text,
       );
@@ -102,8 +102,8 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 48),
                       AppTextField(
                         controller: _usernameController,
-                        labelText: 'Username atau Email',
-                        hintText: 'Masukkan username atau email',
+                        labelText: 'Username',
+                        hintText: 'Masukkan username Anda',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(left: 16, right: 12),
                           child: Icon(Icons.person_outline),

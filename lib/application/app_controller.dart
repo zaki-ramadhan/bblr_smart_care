@@ -134,32 +134,17 @@ class AppController extends ChangeNotifier {
 
   Future<void> retryLoad() => load(force: true);
 
-  Future<AppActionResult> login(String usernameOrEmail, String password) async {
+  Future<AppActionResult> login(String username, String password) async {
     try {
-      final input = usernameOrEmail.trim();
-      String loginEmail;
+      final input = username.trim().toLowerCase();
+      final String loginEmail;
       
-      if (input.contains('@') && input.contains('.')) {
-        loginEmail = input;
+      if (input == 'admin') {
+        loginEmail = 'admin@bblr.test';
+      } else if (input == 'user') {
+        loginEmail = 'user@bblr.test';
       } else {
-        final usernameLower = input.toLowerCase();
-        final query = await FirebaseFirestore.instance
-            .collection('users')
-            .where('username', isEqualTo: usernameLower)
-            .limit(1)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          final data = query.docs.first.data();
-          final authEmail = data['authEmail'] as String? ?? '';
-          if (authEmail.isNotEmpty) {
-            loginEmail = authEmail;
-          } else {
-            loginEmail = '$usernameLower@bblrsmartcare.local';
-          }
-        } else {
-          loginEmail = '$usernameLower@bblrsmartcare.local';
-        }
+        loginEmail = '$input@bblrsmartcare.local';
       }
 
       final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -190,9 +175,9 @@ class AppController extends ChangeNotifier {
       );
       final message = switch (e.code) {
         'user-not-found' ||
-        'invalid-credential' => 'Akun tidak ditemukan. Periksa kembali username/email Anda.',
+        'invalid-credential' => 'Akun tidak ditemukan. Periksa kembali username Anda.',
         'wrong-password' => 'Password salah. Silakan coba lagi.',
-        'invalid-email' => 'Format username atau email tidak valid.',
+        'invalid-email' => 'Format username tidak valid.',
         'user-disabled' => 'Akun ini telah dinonaktifkan.',
         'too-many-requests' => 'Terlalu banyak percobaan. Coba lagi nanti.',
         _ => 'Gagal masuk (${e.code}): ${e.message ?? '-'}',
