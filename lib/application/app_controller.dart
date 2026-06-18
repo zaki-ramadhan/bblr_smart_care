@@ -719,7 +719,14 @@ class AppController extends ChangeNotifier {
       debugPrint('AppController action failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       
-      final message = error is String ? error : failureMessage;
+      String message = failureMessage;
+      if (error is String) {
+        message = error;
+      } else if (error is FirebaseException) {
+        message = '$failureMessage (${error.message ?? error.code})';
+      } else {
+        message = '$failureMessage ($error)';
+      }
       return AppActionResult.failure(message);
     }
   }
