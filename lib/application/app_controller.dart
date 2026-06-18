@@ -137,11 +137,29 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> login(String usernameOrEmail, String password) async {
     try {
       final input = usernameOrEmail.trim();
-      final String loginEmail;
+      String loginEmail;
+      
       if (input.contains('@') && input.contains('.')) {
         loginEmail = input;
       } else {
-        loginEmail = '${input.toLowerCase()}@bblrsmartcare.local';
+        final usernameLower = input.toLowerCase();
+        final query = await FirebaseFirestore.instance
+            .collection('users')
+            .where('username', isEqualTo: usernameLower)
+            .limit(1)
+            .get();
+
+        if (query.docs.isNotEmpty) {
+          final data = query.docs.first.data();
+          final authEmail = data['authEmail'] as String? ?? '';
+          if (authEmail.isNotEmpty) {
+            loginEmail = authEmail;
+          } else {
+            loginEmail = '$usernameLower@bblrsmartcare.local';
+          }
+        } else {
+          loginEmail = '$usernameLower@bblrsmartcare.local';
+        }
       }
 
       final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -213,6 +231,7 @@ class AppController extends ChangeNotifier {
         'name': name.trim(),
         'email': realEmail,
         'username': username.trim().toLowerCase(),
+        'authEmail': generatedEmail,
         'phone': '',
         'role': 'Orang Tua',
         'ageYears': ageYears,
@@ -626,11 +645,25 @@ class AppController extends ChangeNotifier {
         final ageRecordedTs = data['ageRecordedAt'];
         final emailVal = data['email'] as String? ?? '';
         final usernameVal = data['username'] as String? ?? '';
+        final authEmailVal = data['authEmail'] as String? ?? '';
+
+        String finalUsername = usernameVal;
+        if (finalUsername.isEmpty) {
+          finalUsername = user.email!.split('@').first.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '');
+          if (finalUsername.length < 3) finalUsername = '${finalUsername}123';
+        }
+
+        if (usernameVal.isEmpty || authEmailVal.isEmpty) {
+          FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+            'username': finalUsername,
+            'authEmail': user.email,
+          }).ignore();
+        }
 
         _userProfile = UserProfile(
           name: data['name'] as String? ?? user.displayName ?? '',
           email: emailVal.isNotEmpty ? emailVal : (user.email != null && !user.email!.endsWith('@bblrsmartcare.local') ? user.email! : ''),
-          username: usernameVal.isNotEmpty ? usernameVal : (user.email != null && user.email!.endsWith('@bblrsmartcare.local') ? user.email!.split('@').first : ''),
+          username: finalUsername,
           phone: data['phone'] as String? ?? '',
           role: data['role'] as String? ?? 'Orang Tua',
           ageYears: (data['ageYears'] as num?)?.toInt(),
