@@ -3,6 +3,7 @@ class UserProfile {
     required this.name,
     required this.email,
     required this.phone,
+    this.username = '',
     this.role = 'Orang Tua',
     this.ageYears,
     this.ageRecordedAt,
@@ -17,6 +18,7 @@ class UserProfile {
       : name = '',
         email = '',
         phone = '',
+        username = '',
         role = 'Orang Tua',
         ageYears = null,
         ageRecordedAt = null,
@@ -29,6 +31,7 @@ class UserProfile {
   final String name;
   final String email;
   final String phone;
+  final String username;
   final String role;
   final int? ageYears;
   final DateTime? ageRecordedAt;
@@ -39,7 +42,7 @@ class UserProfile {
   // Legacy fallback untuk akun lama yang masih menyimpan tanggal lahir.
   final DateTime? birthDate;
 
-  bool get hasData => name.isNotEmpty && email.isNotEmpty;
+  bool get hasData => name.isNotEmpty;
 
   int? get age {
     if (ageYears != null) {
@@ -68,6 +71,7 @@ class UserProfile {
     String? name,
     String? email,
     String? phone,
+    String? username,
     String? role,
     int? ageYears,
     DateTime? ageRecordedAt,
@@ -83,6 +87,7 @@ class UserProfile {
       name: name ?? this.name,
       email: email ?? this.email,
       phone: phone ?? this.phone,
+      username: username ?? this.username,
       role: role ?? this.role,
       ageYears: clearAge ? null : (ageYears ?? this.ageYears),
       ageRecordedAt: clearAge ? null : (ageRecordedAt ?? this.ageRecordedAt),

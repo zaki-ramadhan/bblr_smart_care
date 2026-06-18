@@ -36,7 +36,10 @@ class ProfileUserCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 2),
-                Text(user.email, style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  user.username.isNotEmpty ? '@${user.username}' : user.email,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ),
           ),

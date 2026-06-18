@@ -21,7 +21,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _pregnancyIntervalCtrl;
   late final TextEditingController _prematureHistoryCtrl;
   late final TextEditingController _multiplePregnancyHistoryCtrl;
-  late final String _email;
+  late final TextEditingController _emailCtrl;
   String? _nameError;
   String? _phoneError;
   String? _ageError;
@@ -29,6 +29,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   String? _pregnancyIntervalError;
   String? _prematureHistoryError;
   String? _multiplePregnancyHistoryError;
+  String? _emailError;
   bool _saving = false;
 
   bool get _showParentFields =>
@@ -41,7 +42,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameCtrl = TextEditingController(text: user.name);
     _phoneCtrl = TextEditingController(text: user.phone);
     _ageCtrl = TextEditingController(text: user.age?.toString() ?? '');
-    _email = user.email;
+    _emailCtrl = TextEditingController(text: user.email);
     _parityCtrl = TextEditingController(
       text: AppInfoNumberField.normalizeLegacyValue(
         user.parity,
@@ -74,6 +75,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _ageCtrl.dispose();
+    _emailCtrl.dispose();
     _parityCtrl.dispose();
     _pregnancyIntervalCtrl.dispose();
     _prematureHistoryCtrl.dispose();
@@ -84,6 +86,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   Future<void> _save() async {
     final currentUser = AppScope.read(context).userProfile;
     final nameErr = _nameCtrl.text.trim().isEmpty ? 'Nama harus diisi' : null;
+    final emailText = _emailCtrl.text.trim();
+    final emailErr = emailText.isNotEmpty
+        ? AppTextField.validateEmail(emailText)
+        : null;
     final phoneErr = _phoneCtrl.text.trim().isNotEmpty
         ? AppTextField.validatePhone(_phoneCtrl.text.trim())
         : null;
@@ -121,6 +127,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         : null;
     setState(() {
       _nameError = nameErr;
+      _emailError = emailErr;
       _phoneError = phoneErr;
       _ageError = ageErr;
       _parityError = parityErr;
@@ -129,6 +136,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       _multiplePregnancyHistoryError = multiplePregnancyHistoryErr;
     });
     if (nameErr != null ||
+        emailErr != null ||
         phoneErr != null ||
         ageErr != null ||
         parityErr != null ||
@@ -142,7 +150,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     final result = await AppScope.read(context).updateUserProfile(
       currentUser.copyWith(
         name: _nameCtrl.text.trim(),
-        email: _email,
+        email: emailText,
         phone: _phoneCtrl.text.trim(),
         ageYears: age,
         ageRecordedAt: DateTime.now(),
@@ -220,38 +228,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   errorText: _nameError,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
+                AppTextField(
+                  controller: _emailCtrl,
+                  labelText: 'Email (Opsional)',
+                  hintText: 'contoh@email.com',
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(left: 16, right: 12),
+                    child: Icon(Icons.email_outlined),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.email_outlined,
-                        size: 20,
-                        color: AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          _email,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.lock_outline,
-                        size: 16,
-                        color: AppColors.textMuted,
-                      ),
-                    ],
-                  ),
+                  type: AppTextFieldType.email,
+                  errorText: _emailError,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(

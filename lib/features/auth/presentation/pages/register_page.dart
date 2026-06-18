@@ -14,7 +14,7 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _ageController = TextEditingController();
   final _parityController = TextEditingController();
@@ -23,7 +23,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _multiplePregnancyHistoryController = TextEditingController();
   bool _isLoading = false;
   String? _nameError;
-  String? _emailError;
+  String? _usernameError;
   String? _passwordError;
   String? _ageError;
   String? _parityError;
@@ -34,7 +34,7 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void dispose() {
     _nameController.dispose();
-    _emailController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     _ageController.dispose();
     _parityController.dispose();
@@ -49,7 +49,18 @@ class _RegisterPageState extends State<RegisterPage> {
       _nameError = _nameController.text.trim().isEmpty
           ? 'Nama harus diisi'
           : null;
-      _emailError = AppTextField.validateEmail(_emailController.text.trim());
+      
+      final usernameText = _usernameController.text.trim();
+      if (usernameText.isEmpty) {
+        _usernameError = 'Username harus diisi';
+      } else if (usernameText.length < 3) {
+        _usernameError = 'Username minimal 3 karakter';
+      } else if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(usernameText)) {
+        _usernameError = 'Username hanya boleh huruf, angka, dan underscore (_)';
+      } else {
+        _usernameError = null;
+      }
+
       _passwordError = AppPasswordField.validatePassword(
         _passwordController.text,
       );
@@ -80,7 +91,7 @@ class _RegisterPageState extends State<RegisterPage> {
           );
     });
     if (_nameError != null ||
-        _emailError != null ||
+        _usernameError != null ||
         _passwordError != null ||
         _ageError != null ||
         _parityError != null ||
@@ -94,7 +105,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     final result = await AppScope.read(context).register(
       name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
+      username: _usernameController.text.trim(),
       password: _passwordController.text,
       ageYears: int.parse(_ageController.text.trim()),
       parity: _parityController.text.trim(),
@@ -178,15 +189,14 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
-                        controller: _emailController,
-                        labelText: 'Email',
-                        hintText: 'contoh@email.com',
+                        controller: _usernameController,
+                        labelText: 'Username',
+                        hintText: 'Masukkan username (misal: bunda_aini)',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(left: 16, right: 12),
-                          child: Icon(Icons.email_outlined),
+                          child: Icon(Icons.person_outline),
                         ),
-                        type: AppTextFieldType.email,
-                        errorText: _emailError,
+                        errorText: _usernameError,
                       ),
                       const SizedBox(height: 16),
                       AppPasswordField(

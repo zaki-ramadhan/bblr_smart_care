@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../application/app_scope.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_feedback.dart';
 import '../../../../services/upload_notification_service.dart';
 import '../../../shared/presentation/widgets/app_text_field.dart';
 
@@ -14,33 +13,34 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
-  String? _emailError;
+  String? _usernameError;
   String? _passwordError;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
     setState(() {
-      _emailError = AppTextField.validateEmail(_emailController.text.trim());
+      final input = _usernameController.text.trim();
+      _usernameError = input.isEmpty ? 'Username atau email harus diisi' : null;
       _passwordError = AppPasswordField.validatePassword(
         _passwordController.text,
       );
     });
-    if (_emailError != null || _passwordError != null) return;
+    if (_usernameError != null || _passwordError != null) return;
 
     setState(() => _isLoading = true);
 
     final result = await AppScope.read(
       context,
-    ).login(_emailController.text, _passwordController.text);
+    ).login(_usernameController.text, _passwordController.text);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -101,15 +101,14 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 48),
                       AppTextField(
-                        controller: _emailController,
-                        labelText: 'Email',
-                        hintText: 'contoh@email.com',
+                        controller: _usernameController,
+                        labelText: 'Username atau Email',
+                        hintText: 'Masukkan username atau email',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(left: 16, right: 12),
-                          child: Icon(Icons.email_outlined),
+                          child: Icon(Icons.person_outline),
                         ),
-                        type: AppTextFieldType.email,
-                        errorText: _emailError,
+                        errorText: _usernameError,
                       ),
                       const SizedBox(height: 16),
                       AppPasswordField(

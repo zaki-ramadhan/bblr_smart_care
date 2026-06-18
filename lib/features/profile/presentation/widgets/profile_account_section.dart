@@ -41,7 +41,7 @@ class ProfileAccountSection extends StatelessWidget {
               _InfoRow(
                 icon: Icons.email_outlined,
                 label: 'Email',
-                value: user.email,
+                value: user.email.isNotEmpty ? user.email : 'Belum diisi',
               ),
               const Divider(height: 24),
               _InfoRow(

@@ -134,10 +134,18 @@ class AppController extends ChangeNotifier {
 
   Future<void> retryLoad() => load(force: true);
 
-  Future<AppActionResult> login(String email, String password) async {
+  Future<AppActionResult> login(String usernameOrEmail, String password) async {
     try {
+      final input = usernameOrEmail.trim();
+      final String loginEmail;
+      if (input.contains('@') && input.contains('.')) {
+        loginEmail = input;
+      } else {
+        loginEmail = '${input.toLowerCase()}@bblrsmartcare.local';
+      }
+
       final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email.trim(),
+        email: loginEmail,
         password: password,
       );
       final user = credential.user!;
@@ -164,9 +172,9 @@ class AppController extends ChangeNotifier {
       );
       final message = switch (e.code) {
         'user-not-found' ||
-        'invalid-credential' => 'Akun dengan email ini tidak ditemukan.',
+        'invalid-credential' => 'Akun tidak ditemukan. Periksa kembali username/email Anda.',
         'wrong-password' => 'Password salah. Silakan coba lagi.',
-        'invalid-email' => 'Format email tidak valid.',
+        'invalid-email' => 'Format username atau email tidak valid.',
         'user-disabled' => 'Akun ini telah dinonaktifkan.',
         'too-many-requests' => 'Terlalu banyak percobaan. Coba lagi nanti.',
         _ => 'Gagal masuk (${e.code}): ${e.message ?? '-'}',
@@ -181,25 +189,30 @@ class AppController extends ChangeNotifier {
 
   Future<AppActionResult> register({
     required String name,
-    required String email,
+    required String username,
     required String password,
     required int ageYears,
+    String? email,
     String parity = 'Belum diisi',
     String pregnancyInterval = 'Belum diisi',
     String prematureHistory = 'Belum diisi',
     String multiplePregnancyHistory = 'Belum diisi',
   }) async {
     try {
+      final generatedEmail = '${username.trim().toLowerCase()}@bblrsmartcare.local';
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-            email: email.trim(),
+            email: generatedEmail,
             password: password,
           );
       final user = credential.user!;
       await user.updateDisplayName(name.trim());
+      final realEmail = email?.trim() ?? '';
+      
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'name': name.trim(),
-        'email': email.trim(),
+        'email': realEmail,
+        'username': username.trim().toLowerCase(),
         'phone': '',
         'role': 'Orang Tua',
         'ageYears': ageYears,
@@ -212,7 +225,8 @@ class AppController extends ChangeNotifier {
       });
       _userProfile = UserProfile(
         name: name.trim(),
-        email: email.trim(),
+        email: realEmail,
+        username: username.trim().toLowerCase(),
         phone: '',
         ageYears: ageYears,
         ageRecordedAt: DateTime.now(),
@@ -240,8 +254,8 @@ class AppController extends ChangeNotifier {
       return const AppActionResult.success('Akun berhasil dibuat.');
     } on FirebaseAuthException catch (e) {
       final message = switch (e.code) {
-        'email-already-in-use' => 'Email ini sudah terdaftar. Silakan masuk.',
-        'invalid-email' => 'Format email tidak valid.',
+        'email-already-in-use' => 'Username ini sudah terdaftar. Silakan pilih username lain.',
+        'invalid-email' => 'Format username tidak valid.',
         'weak-password' =>
           'Password terlalu lemah. Gunakan minimal 6 karakter.',
         _ => 'Gagal membuat akun: ${e.message ?? e.code}',
@@ -398,6 +412,7 @@ class AppController extends ChangeNotifier {
               .doc(user.uid)
               .update({
                 'name': profile.name,
+                'email': profile.email,
                 'phone': profile.phone,
                 'ageYears': profile.ageYears,
                 'ageRecordedAt': profile.ageRecordedAt != null
@@ -609,9 +624,13 @@ class AppController extends ChangeNotifier {
         final data = doc.data()!;
         final birthTs = data['birthDate'];
         final ageRecordedTs = data['ageRecordedAt'];
+        final emailVal = data['email'] as String? ?? '';
+        final usernameVal = data['username'] as String? ?? '';
+
         _userProfile = UserProfile(
           name: data['name'] as String? ?? user.displayName ?? '',
-          email: data['email'] as String? ?? user.email ?? '',
+          email: emailVal.isNotEmpty ? emailVal : (user.email != null && !user.email!.endsWith('@bblrsmartcare.local') ? user.email! : ''),
+          username: usernameVal.isNotEmpty ? usernameVal : (user.email != null && user.email!.endsWith('@bblrsmartcare.local') ? user.email!.split('@').first : ''),
           phone: data['phone'] as String? ?? '',
           role: data['role'] as String? ?? 'Orang Tua',
           ageYears: (data['ageYears'] as num?)?.toInt(),
@@ -630,14 +649,16 @@ class AppController extends ChangeNotifier {
       } else {
         _userProfile = UserProfile(
           name: user.displayName ?? '',
-          email: user.email ?? '',
+          email: user.email != null && !user.email!.endsWith('@bblrsmartcare.local') ? user.email! : '',
+          username: user.email != null && user.email!.endsWith('@bblrsmartcare.local') ? user.email!.split('@').first : '',
           phone: '',
         );
       }
     } catch (_) {
       _userProfile = UserProfile(
         name: user.displayName ?? '',
-        email: user.email ?? '',
+        email: user.email != null && !user.email!.endsWith('@bblrsmartcare.local') ? user.email! : '',
+        username: user.email != null && user.email!.endsWith('@bblrsmartcare.local') ? user.email!.split('@').first : '',
         phone: '',
       );
     }
