@@ -66,7 +66,7 @@ class AboutPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Versi 1.0.3+5',
+                    'Versi 1.1.0+6',
                     style: TextStyle(
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w600,

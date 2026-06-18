@@ -48,7 +48,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Versi 1.0.3+5 • Terakhir Diperbarui: 17 Juni 2026',
+              'Versi 1.1.0+6 • Terakhir Diperbarui: 18 Juni 2026',
               style: TextStyle(
                 color: AppColors.textMuted,
                 fontWeight: FontWeight.w600,
@@ -75,7 +75,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                 'Data Profil Bayi: Nama, tanggal lahir, jenis kelamin, berat badan awal, panjang badan, dan riwayat klinis singkat.',
                 'Catatan Timbang: Log kenaikan berat badan harian atau mingguan yang diinput oleh Anda.',
                 'Pengaturan Pengingat: Waktu alarm pengingat kontrol rutin atau timbang mingguan.',
-                'Data Akun (Bagi Akun Terdaftar): Alamat email, nama orang tua, usia orang tua, riwayat kehamilan (paritas, jarak kehamilan, riwayat prematur), dan kata sandi terenkripsi.',
+                'Data Akun (Bagi Akun Terdaftar): Username, alamat email (opsional), nama orang tua, usia orang tua, riwayat kehamilan (paritas, jarak kehamilan, riwayat prematur), dan kata sandi terenkripsi.',
               ],
               headingStyle: headingStyle,
               bodyStyle: bodyStyle,

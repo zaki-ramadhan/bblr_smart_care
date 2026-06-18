@@ -37,6 +37,14 @@ class ProfileAccountSection extends StatelessWidget {
                 label: 'Nama Lengkap',
                 value: user.name,
               ),
+              if (user.username.isNotEmpty) ...[
+                const Divider(height: 24),
+                _InfoRow(
+                  icon: Icons.account_circle_outlined,
+                  label: 'Username',
+                  value: user.username,
+                ),
+              ],
               const Divider(height: 24),
               _InfoRow(
                 icon: Icons.email_outlined,
