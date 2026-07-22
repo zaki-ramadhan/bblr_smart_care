@@ -39,15 +39,6 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
     return _startOfDay(sorted.first.measuredAt);
   }
 
-  int _getTotalWeeks(List<WeightEntry> entries) {
-    if (entries.isEmpty) return 1;
-    final sorted = [...entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
-    final startDate = _startOfDay(sorted.first.measuredAt);
-    final latestDate = _startOfDay(sorted.last.measuredAt);
-    final diffDays = latestDate.difference(startDate).inDays;
-    return (diffDays / 7).floor() + 1;
-  }
-
   int _getDayIndex(WeightEntry entry, DateTime startDate) {
     final diff = _startOfDay(entry.measuredAt).difference(startDate).inDays;
     return diff + 1;
@@ -195,13 +186,23 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
 
     final sortedEntries = [...controller.entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
     final startDate = _getStartDate(sortedEntries);
-    final currentWeek = _getTotalWeeks(sortedEntries).clamp(1, 4);
-    final activeWeekFocus = _userSelectedWeekFocus ?? currentWeek;
-
+    
     final entriesInWindow = sortedEntries.where((entry) {
       final dayIndex = _getDayIndex(entry, startDate);
       return dayIndex >= 1 && dayIndex <= 28;
     }).toList();
+
+    int currentActiveWeek = 1;
+    if (sortedEntries.isNotEmpty) {
+      final latestDay = _getDayIndex(sortedEntries.last, startDate);
+      currentActiveWeek = ((latestDay - 1) ~/ 7) + 1;
+      if (currentActiveWeek < 1) currentActiveWeek = 1;
+      if (currentActiveWeek > 4) currentActiveWeek = 4;
+    }
+
+    final activeWeekFocus = (_userSelectedWeekFocus != null && _userSelectedWeekFocus! >= 1 && _userSelectedWeekFocus! <= 4)
+        ? _userSelectedWeekFocus!
+        : currentActiveWeek;
 
     final focusedWeekEntries = _getFilteredEntriesForWeek(sortedEntries, activeWeekFocus, startDate);
     final hasFocusedEntries = focusedWeekEntries.isNotEmpty;
