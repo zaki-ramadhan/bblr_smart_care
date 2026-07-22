@@ -47,14 +47,6 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
   }
 
   String? get _timeError {
-    if (!_submitted) return null;
-    final measuredAt = DateTime(
-      _selectedDate.year, _selectedDate.month, _selectedDate.day,
-      _selectedTime.hour, _selectedTime.minute,
-    );
-    if (measuredAt.isAfter(DateTime.now())) {
-      return 'Jam timbang tidak boleh melebihi waktu saat ini.';
-    }
     return null;
   }
 
@@ -172,8 +164,8 @@ class _WeightEntryFormState extends State<WeightEntryForm> {
             config: CalendarDatePicker2Config(
               calendarType: CalendarDatePicker2Type.single,
               selectedDayHighlightColor: Theme.of(context).colorScheme.primary,
-              firstDate: DateTime(2025, 1, 1),
-              lastDate: DateTime.now(),
+              firstDate: DateTime(2020, 1, 1),
+              lastDate: DateTime(2035, 12, 31),
             ),
             value: [selectedDate],
             onValueChanged: (dates) {

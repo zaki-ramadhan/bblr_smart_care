@@ -26,7 +26,7 @@ class GrowthChartPage extends StatefulWidget {
 }
 
 class _GrowthChartPageState extends State<GrowthChartPage> {
-  int _selectedWeekFocus = 4; // Focus on Week 4 by default
+  int? _userSelectedWeekFocus;
   bool _isExporting = false;
 
   DateTime _startOfDay(DateTime value) {
@@ -36,8 +36,16 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
   DateTime _getStartDate(List<WeightEntry> entries) {
     if (entries.isEmpty) return DateTime.now();
     final sorted = [...entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
-    final latest = _startOfDay(sorted.last.measuredAt);
-    return latest.subtract(const Duration(days: 27));
+    return _startOfDay(sorted.first.measuredAt);
+  }
+
+  int _getTotalWeeks(List<WeightEntry> entries) {
+    if (entries.isEmpty) return 1;
+    final sorted = [...entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    final startDate = _startOfDay(sorted.first.measuredAt);
+    final latestDate = _startOfDay(sorted.last.measuredAt);
+    final diffDays = latestDate.difference(startDate).inDays;
+    return (diffDays / 7).floor() + 1;
   }
 
   int _getDayIndex(WeightEntry entry, DateTime startDate) {
@@ -45,10 +53,9 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
     return diff + 1;
   }
 
-  List<WeightEntry> _getFilteredEntriesForWeek(List<WeightEntry> entries, int weekFocus) {
+  List<WeightEntry> _getFilteredEntriesForWeek(List<WeightEntry> entries, int weekFocus, DateTime startDate) {
     if (entries.isEmpty) return [];
 
-    final startDate = _getStartDate(entries);
     final startDay = (weekFocus - 1) * 7 + 1;
     final endDay = weekFocus * 7;
 
@@ -186,13 +193,15 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
   Widget build(BuildContext context) {
     final controller = AppScope.watch(context);
 
-    final startDate = _getStartDate(controller.entries);
-    final entriesInWindow = controller.entries.where((entry) {
-      final dayIndex = _getDayIndex(entry, startDate);
-      return dayIndex >= 1 && dayIndex <= 28;
-    }).toList()..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    final sortedEntries = [...controller.entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    final startDate = _getStartDate(sortedEntries);
+    final totalWeeks = _getTotalWeeks(sortedEntries);
+    final activeWeekFocus = (_userSelectedWeekFocus != null && _userSelectedWeekFocus! <= totalWeeks)
+        ? _userSelectedWeekFocus!
+        : totalWeeks;
 
-    final focusedWeekEntries = _getFilteredEntriesForWeek(controller.entries, _selectedWeekFocus);
+    final entriesInWindow = sortedEntries;
+    final focusedWeekEntries = _getFilteredEntriesForWeek(sortedEntries, activeWeekFocus, startDate);
     final hasFocusedEntries = focusedWeekEntries.isNotEmpty;
 
     int totalGain = 0;
@@ -224,22 +233,27 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
             )
           : Column(
               children: [
-                // Week focus tabs (Minggu 1, 2, 3, 4)
+                // Week focus tabs (Minggu 1, 2, 3... N)
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE8EDEB),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Row(
-                    children: [
-                      for (int wk = 1; wk <= 4; wk++)
-                        _RangeChip(
-                          label: 'Mgg $wk',
-                          selected: _selectedWeekFocus == wk,
-                          onTap: () => setState(() => _selectedWeekFocus = wk),
-                        ),
-                    ],
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        for (int wk = 1; wk <= totalWeeks; wk++)
+                          _RangeChip(
+                            label: 'Mgg $wk',
+                            selected: activeWeekFocus == wk,
+                            onTap: () => setState(() => _userSelectedWeekFocus = wk),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -255,7 +269,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        _buildChartSubtitle(focusedWeekEntries, _selectedWeekFocus, startDate),
+                        _buildChartSubtitle(focusedWeekEntries, activeWeekFocus, startDate),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -265,7 +279,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                           focusedEntries: focusedWeekEntries,
                           allEntries: entriesInWindow,
                           startDate: startDate,
-                          weekFocus: _selectedWeekFocus,
+                          weekFocus: activeWeekFocus,
                         ),
                       ),
                     ],
@@ -367,7 +381,7 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
                           ),
                       ],
                     ),
-                    caption: 'Dihitung dari selisih berat awal dan akhir di Minggu $_selectedWeekFocus',
+                    caption: 'Dihitung dari selisih berat awal dan akhir di Minggu $activeWeekFocus',
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _ExportReportCard(
@@ -576,24 +590,23 @@ class _RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary600 : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: selected ? AppColors.textOnDark : AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary600 : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: selected ? AppColors.textOnDark : AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
             ),
           ),
         ),

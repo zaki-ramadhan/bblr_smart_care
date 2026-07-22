@@ -32,7 +32,7 @@ class _WeightHistoryPageState extends State<WeightHistoryPage> {
       context: context,
       initialDate: _filterDate ?? DateTime.now(),
       firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2035, 12, 31),
     );
     if (picked != null) setState(() => _filterDate = picked);
   }
