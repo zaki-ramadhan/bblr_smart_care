@@ -195,12 +195,14 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
 
     final sortedEntries = [...controller.entries]..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
     final startDate = _getStartDate(sortedEntries);
-    final totalWeeks = _getTotalWeeks(sortedEntries);
-    final activeWeekFocus = (_userSelectedWeekFocus != null && _userSelectedWeekFocus! <= totalWeeks)
-        ? _userSelectedWeekFocus!
-        : totalWeeks;
+    final currentWeek = _getTotalWeeks(sortedEntries).clamp(1, 4);
+    final activeWeekFocus = _userSelectedWeekFocus ?? currentWeek;
 
-    final entriesInWindow = sortedEntries;
+    final entriesInWindow = sortedEntries.where((entry) {
+      final dayIndex = _getDayIndex(entry, startDate);
+      return dayIndex >= 1 && dayIndex <= 28;
+    }).toList();
+
     final focusedWeekEntries = _getFilteredEntriesForWeek(sortedEntries, activeWeekFocus, startDate);
     final hasFocusedEntries = focusedWeekEntries.isNotEmpty;
 
@@ -233,27 +235,22 @@ class _GrowthChartPageState extends State<GrowthChartPage> {
             )
           : Column(
               children: [
-                // Week focus tabs (Minggu 1, 2, 3... N)
+                // Week focus tabs (Minggu 1, 2, 3, 4)
                 Container(
-                  width: double.infinity,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE8EDEB),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        for (int wk = 1; wk <= totalWeeks; wk++)
-                          _RangeChip(
-                            label: 'Mgg $wk',
-                            selected: activeWeekFocus == wk,
-                            onTap: () => setState(() => _userSelectedWeekFocus = wk),
-                          ),
-                      ],
-                    ),
+                  child: Row(
+                    children: [
+                      for (int wk = 1; wk <= 4; wk++)
+                        _RangeChip(
+                          label: 'Mgg $wk',
+                          selected: activeWeekFocus == wk,
+                          onTap: () => setState(() => _userSelectedWeekFocus = wk),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -590,23 +587,24 @@ class _RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary600 : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: selected ? AppColors.textOnDark : AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary600 : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: selected ? AppColors.textOnDark : AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ),
         ),
