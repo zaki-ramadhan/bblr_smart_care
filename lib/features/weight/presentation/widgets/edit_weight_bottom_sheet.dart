@@ -213,6 +213,12 @@ class _EditWeightBottomSheetState extends State<EditWeightBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = AppScope.watch(context);
+    final sortedEntries = [...controller.entries]
+      ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    final isInitialEntry = sortedEntries.isNotEmpty &&
+        sortedEntries.first.id == widget.entry.id;
+
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final formattedDate =
         MaterialLocalizations.of(context).formatMediumDate(_selectedDate);
@@ -251,11 +257,28 @@ class _EditWeightBottomSheetState extends State<EditWeightBottomSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Edit Data Timbang',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Edit Data Timbang',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
+                      if (isInitialEntry) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'Catatan Penimbangan Awal',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: AppColors.primary600,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -340,28 +363,42 @@ class _EditWeightBottomSheetState extends State<EditWeightBottomSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
-                  side: const BorderSide(color: AppColors.danger),
+            if (!isInitialEntry)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                    side: const BorderSide(color: AppColors.danger),
+                  ),
+                  onPressed: (_saving || _deleting) ? null : _delete,
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: _deleting
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(AppColors.danger),
+                          ),
+                        )
+                      : const Text('Hapus Catatan Timbang'),
                 ),
-                onPressed: (_saving || _deleting) ? null : _delete,
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: _deleting
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(AppColors.danger),
+              )
+            else
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    'ℹ️ Data penimbangan awal tidak dapat dihapus, hanya dapat diedit.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey.shade600,
                         ),
-                      )
-                    : const Text('Hapus Catatan Timbang'),
+                  ),
+                ),
               ),
-            ),
           ],
         ),
       ),

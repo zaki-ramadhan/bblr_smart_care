@@ -530,6 +530,13 @@ class AppController extends ChangeNotifier {
   }
 
   Future<AppActionResult> deleteWeightEntry(String entryId) async {
+    final sorted = [..._entries]
+      ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    if (sorted.isNotEmpty && sorted.first.id == entryId) {
+      return const AppActionResult.failure(
+        'Data berat badan awal tidak dapat dihapus, hanya bisa diedit.',
+      );
+    }
     return _guardAction(
       successMessage: 'Data timbang berhasil dihapus.',
       failureMessage: 'Data timbang gagal dihapus.',
