@@ -177,6 +177,21 @@ class FirebaseCareRepository implements CareRepository {
     });
   }
 
+  @override
+  Future<void> updateWeightEntry(WeightEntry entry) async {
+    await _weightEntriesRef.doc(entry.id).update({
+      'measuredAt': Timestamp.fromDate(entry.measuredAt),
+      'weightGram': entry.weightGram,
+      'note': entry.note,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> deleteWeightEntry(String entryId) async {
+    await _weightEntriesRef.doc(entryId).delete();
+  }
+
   AlertItem _alertFromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? const <String, dynamic>{};
     return AlertItem(

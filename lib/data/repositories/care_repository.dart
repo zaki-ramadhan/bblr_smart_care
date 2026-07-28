@@ -19,6 +19,10 @@ abstract class CareRepository {
 
   Future<void> saveWeightEntry(WeightEntry entry);
 
+  Future<void> updateWeightEntry(WeightEntry entry);
+
+  Future<void> deleteWeightEntry(String entryId);
+
   Future<void> saveBabyProfile(BabyProfile profile);
 
   Future<void> saveReminderSetting(ReminderSetting setting);

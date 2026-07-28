@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart' hide Border;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -134,6 +135,20 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       final sheet = excel['Laporan Konsultasi'];
       excel.delete('Sheet1');
 
+      final userIds = data.map((d) => d.userId).toSet();
+      final userMap = <String, Map<String, dynamic>>{};
+      for (final uid in userIds) {
+        try {
+          final doc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .get();
+          if (doc.exists && doc.data() != null) {
+            userMap[uid] = doc.data()!;
+          }
+        } catch (_) {}
+      }
+
       // Header
       final headers = [
         'No',
@@ -142,6 +157,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
         'Tanggal Konsultasi',
         'Topik',
         'Catatan',
+        'Paritas Ibu',
+        'Jarak Kehamilan',
+        'Riwayat Prematur',
+        'Kehamilan Ganda',
         'Jumlah Foto',
         'URL Foto 1',
         'URL Foto 2',
@@ -168,6 +187,8 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
       for (var i = 0; i < data.length; i++) {
         final r = data[i];
         final row = i + 1;
+        final u = userMap[r.userId];
+
         final values = [
           IntCellValue(row),
           TextCellValue(str(r.userName)),
@@ -175,6 +196,10 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
           TextCellValue(fmt.format(r.consultDate)),
           TextCellValue(str(r.topic)),
           TextCellValue(str(r.notes)),
+          TextCellValue(str(u?['parity'] as String?)),
+          TextCellValue(str(u?['pregnancyInterval'] as String?)),
+          TextCellValue(str(u?['prematureHistory'] as String?)),
+          TextCellValue(str(u?['multiplePregnancyHistory'] as String?)),
           IntCellValue(r.photoUrls.length),
           TextCellValue(r.photoUrls.isNotEmpty ? r.photoUrls[0] : '-'),
           TextCellValue(r.photoUrls.length > 1 ? r.photoUrls[1] : '-'),
@@ -193,7 +218,7 @@ class _AdminConsultationPageState extends State<AdminConsultationPage> {
 
       // Auto-width approximation
       for (var i = 0; i < headers.length; i++) {
-        sheet.setColumnWidth(i, i < 4 ? 20 : (i < 6 ? 40 : 15));
+        sheet.setColumnWidth(i, i < 4 ? 20 : (i < 10 ? 25 : 15));
       }
 
       final bytes = excel.encode();

@@ -77,4 +77,17 @@ class DummyCareRepository implements CareRepository {
   Future<void> saveWeightEntry(WeightEntry entry) async {
     _entries.add(entry);
   }
+
+  @override
+  Future<void> updateWeightEntry(WeightEntry entry) async {
+    final index = _entries.indexWhere((e) => e.id == entry.id);
+    if (index != -1) {
+      _entries[index] = entry;
+    }
+  }
+
+  @override
+  Future<void> deleteWeightEntry(String entryId) async {
+    _entries.removeWhere((e) => e.id == entryId);
+  }
 }

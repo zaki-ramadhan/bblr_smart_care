@@ -44,4 +44,10 @@ class EmptyCareRepository implements CareRepository {
 
   @override
   Future<void> saveWeightEntry(WeightEntry entry) async {}
+
+  @override
+  Future<void> updateWeightEntry(WeightEntry entry) async {}
+
+  @override
+  Future<void> deleteWeightEntry(String entryId) async {}
 }

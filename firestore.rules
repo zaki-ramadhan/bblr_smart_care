@@ -43,7 +43,7 @@ service cloud.firestore {
         allow read: if canAccessBaby(babyId);
         allow create: if canAccessBaby(babyId);
         allow update: if canAccessBaby(babyId);
-        allow delete: if isAdmin();
+        allow delete: if canAccessBaby(babyId);
       }
 
       match /reminder_settings/{settingId} {

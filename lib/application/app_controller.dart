@@ -137,14 +137,32 @@ class AppController extends ChangeNotifier {
   Future<AppActionResult> login(String username, String password) async {
     try {
       final input = username.trim().toLowerCase();
-      final String loginEmail;
+      String loginEmail;
       
       if (input == 'admin') {
         loginEmail = 'admin@bblr.test';
       } else if (input == 'user') {
         loginEmail = 'user@bblr.test';
+      } else if (input.contains('@')) {
+        loginEmail = input;
       } else {
-        loginEmail = '$input@bblrsmartcare.local';
+        try {
+          final snap = await FirebaseFirestore.instance
+              .collection('users')
+              .where('username', isEqualTo: input)
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            loginEmail = data['authEmail'] as String? ??
+                data['email'] as String? ??
+                '$input@bblrsmartcare.local';
+          } else {
+            loginEmail = '$input@bblrsmartcare.local';
+          }
+        } catch (_) {
+          loginEmail = '$input@bblrsmartcare.local';
+        }
       }
 
       final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -174,10 +192,12 @@ class AppController extends ChangeNotifier {
         'FirebaseAuthException login: code=${e.code} msg=${e.message}',
       );
       final message = switch (e.code) {
-        'user-not-found' ||
-        'invalid-credential' => 'Akun tidak ditemukan. Periksa kembali username Anda.',
+        'invalid-credential' =>
+          'Username atau password salah. Silakan periksa kembali.',
+        'user-not-found' =>
+          'Akun tidak ditemukan. Periksa kembali username Anda.',
         'wrong-password' => 'Password salah. Silakan coba lagi.',
-        'invalid-email' => 'Format username tidak valid.',
+        'invalid-email' => 'Format username/email tidak valid.',
         'user-disabled' => 'Akun ini telah dinonaktifkan.',
         'too-many-requests' => 'Terlalu banyak percobaan. Coba lagi nanti.',
         _ => 'Gagal masuk (${e.code}): ${e.message ?? '-'}',
@@ -481,6 +501,40 @@ class AppController extends ChangeNotifier {
           message: 'Catatan timbang terbaru sudah masuk ke riwayat.',
           channel: NotificationChannel.inApp,
         );
+        await _reloadAllState();
+      },
+    );
+  }
+
+  Future<AppActionResult> updateWeightEntry({
+    required String id,
+    required int weightGram,
+    required DateTime measuredAt,
+    String note = '',
+  }) async {
+    return _guardAction(
+      successMessage: 'Data timbang berhasil diperbarui.',
+      failureMessage: 'Data timbang gagal diperbarui.',
+      action: () async {
+        await _activeRepository.updateWeightEntry(
+          WeightEntry(
+            id: id,
+            measuredAt: measuredAt,
+            weightGram: weightGram,
+            note: note.trim(),
+          ),
+        );
+        await _reloadAllState();
+      },
+    );
+  }
+
+  Future<AppActionResult> deleteWeightEntry(String entryId) async {
+    return _guardAction(
+      successMessage: 'Data timbang berhasil dihapus.',
+      failureMessage: 'Data timbang gagal dihapus.',
+      action: () async {
+        await _activeRepository.deleteWeightEntry(entryId);
         await _reloadAllState();
       },
     );

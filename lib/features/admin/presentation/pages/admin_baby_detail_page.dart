@@ -33,6 +33,7 @@ class AdminBabyDetailPage extends StatefulWidget {
 class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
   bool _loading = true;
   Map<String, dynamic>? _babyData;
+  Map<String, dynamic>? _userData;
   List<Map<String, dynamic>> _weightEntries = [];
   String? _error;
 
@@ -54,16 +55,24 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
 
       final results = await Future.wait([
         firestore.collection('babies').doc(babyId).get(),
-        firestore.collection('babies').doc(babyId).collection('weight_entries').orderBy('measuredAt', descending: true).get(),
+        firestore
+            .collection('babies')
+            .doc(babyId)
+            .collection('weight_entries')
+            .orderBy('measuredAt', descending: true)
+            .get(),
+        firestore.collection('users').doc(widget.uid).get(),
       ]);
 
       final babyDoc = results[0] as DocumentSnapshot<Map<String, dynamic>>;
       final weightSnap = results[1] as QuerySnapshot<Map<String, dynamic>>;
+      final userDoc = results[2] as DocumentSnapshot<Map<String, dynamic>>;
 
       if (mounted) {
         setState(() {
           _babyData = babyDoc.exists ? babyDoc.data() : null;
           _weightEntries = weightSnap.docs.map((d) => d.data()).toList();
+          _userData = userDoc.exists ? userDoc.data() : null;
           _loading = false;
         });
       }
@@ -87,15 +96,55 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
     }
 
     final babyName = _babyData?['name'] ?? widget.userName;
+    final motherName = _userData?['name'] ?? widget.userName;
+    final parity = _userData?['parity'] as String? ?? '-';
+    final pregnancyInterval = _userData?['pregnancyInterval'] as String? ?? '-';
+    final prematureHistory = _userData?['prematureHistory'] as String? ?? '-';
+    final multiplePregnancyHistory =
+        _userData?['multiplePregnancyHistory'] as String? ?? '-';
+
     final timestamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
-    final fileName = 'riwayat_timbang_${babyName.replaceAll(' ', '_')}_$timestamp.xlsx';
-    
+    final fileName =
+        'riwayat_timbang_${babyName.replaceAll(' ', '_')}_$timestamp.xlsx';
+
     try {
       final excel = Excel.createExcel();
       final sheet = excel['Riwayat Timbang'];
       excel.delete('Sheet1');
 
-      // Style Header
+      final titleStyle = CellStyle(
+        bold: true,
+        fontColorHex: ExcelColor.fromHexString('#1B4D4F'),
+        fontSize: 12,
+      );
+
+      final labelStyle = CellStyle(
+        bold: true,
+        backgroundColorHex: ExcelColor.fromHexString('#E8EDEB'),
+      );
+
+      // Metadata Header Section
+      final metaRows = [
+        ['INFORMASI PROFIL IBU & BAYI', ''],
+        ['Nama Orang Tua / Ibu', motherName],
+        ['Paritas', parity],
+        ['Jarak Kehamilan', pregnancyInterval],
+        ['Riwayat Prematur', prematureHistory],
+        ['Riwayat Kehamilan Ganda', multiplePregnancyHistory],
+        ['Nama Bayi', babyName],
+      ];
+
+      for (var r = 0; r < metaRows.length; r++) {
+        final cellKey = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: r));
+        final cellVal = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: r));
+        cellKey.value = TextCellValue(metaRows[r][0]);
+        cellVal.value = TextCellValue(metaRows[r][1]);
+        cellKey.cellStyle = r == 0 ? titleStyle : labelStyle;
+      }
+
+      final headerRowIndex = metaRows.length + 1;
+
+      // Style Header Tabel
       final headerStyle = CellStyle(
         bold: true,
         backgroundColorHex: ExcelColor.fromHexString('#2AA699'),
@@ -105,32 +154,40 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
 
       // Header Kolom
       final headers = [
-        'No', 
-        'Minggu Ke-', 
-        'Tanggal', 
-        'Jam', 
-        'Berat (gram)', 
-        'Selisih (g)', 
-        'Tren (%)', 
-        'Status', 
-        'Catatan'
+        'No',
+        'Minggu Ke-',
+        'Tanggal',
+        'Jam',
+        'Berat (gram)',
+        'Selisih (g)',
+        'Tren (%)',
+        'Status',
+        'Catatan',
+        'Paritas Ibu',
+        'Jarak Kehamilan',
+        'Riwayat Prematur',
+        'Kehamilan Ganda',
       ];
       for (var i = 0; i < headers.length; i++) {
-        final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+        final cell = sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: headerRowIndex),
+        );
         cell.value = TextCellValue(headers[i]);
         cell.cellStyle = headerStyle;
       }
 
       // Format Data (Kronologis ASC)
       final history = data.reversed.toList();
-      final firstDate = (history.first['measuredAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+      final firstDate = (history.first['measuredAt'] as Timestamp?)?.toDate() ??
+          DateTime.now();
       final fmtDate = DateFormat('dd/MM/yyyy', 'id');
       final fmtTime = DateFormat('HH:mm', 'id');
 
       for (var i = 0; i < history.length; i++) {
         final entry = history[i];
-        final rowIndex = i + 1;
-        final date = (entry['measuredAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final rowIndex = headerRowIndex + 1 + i;
+        final date = (entry['measuredAt'] as Timestamp?)?.toDate() ??
+            DateTime.now();
         final weight = entry['weightGram'] ?? 0;
         final note = entry['note'] as String? ?? '-';
 
@@ -149,13 +206,17 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
             final pct = (diff / prevWeight) * 100;
             trendPct = (diff > 0 ? '+' : '') + '${pct.toStringAsFixed(1)}%';
           }
-          if (diff > 0) status = 'Naik';
-          else if (diff < 0) status = 'Turun';
-          else status = 'Stagnan';
+          if (diff > 0) {
+            status = 'Naik';
+          } else if (diff < 0) {
+            status = 'Turun';
+          } else {
+            status = 'Stagnan';
+          }
         }
 
         final values = [
-          IntCellValue(rowIndex),
+          IntCellValue(i + 1),
           TextCellValue('Minggu $weekNum'),
           TextCellValue(fmtDate.format(date)),
           TextCellValue(fmtTime.format(date)),
@@ -164,16 +225,28 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
           TextCellValue(trendPct),
           TextCellValue(status),
           TextCellValue(note),
+          TextCellValue(parity),
+          TextCellValue(pregnancyInterval),
+          TextCellValue(prematureHistory),
+          TextCellValue(multiplePregnancyHistory),
         ];
 
         for (var j = 0; j < values.length; j++) {
-          final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: j, rowIndex: rowIndex));
+          final cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: j, rowIndex: rowIndex),
+          );
           cell.value = values[j];
           if (j == 7) {
             if (status == 'Turun') {
-              cell.cellStyle = CellStyle(fontColorHex: ExcelColor.fromHexString('#D32F2F'), bold: true);
+              cell.cellStyle = CellStyle(
+                fontColorHex: ExcelColor.fromHexString('#D32F2F'),
+                bold: true,
+              );
             } else if (status == 'Naik') {
-              cell.cellStyle = CellStyle(fontColorHex: ExcelColor.fromHexString('#2E7D32'), bold: true);
+              cell.cellStyle = CellStyle(
+                fontColorHex: ExcelColor.fromHexString('#2E7D32'),
+                bold: true,
+              );
             }
           }
         }
@@ -181,7 +254,7 @@ class _AdminBabyDetailPageState extends State<AdminBabyDetailPage> {
 
       // Auto-width
       for (var i = 0; i < headers.length; i++) {
-        sheet.setColumnWidth(i, i == 8 ? 40 : 15);
+        sheet.setColumnWidth(i, (i == 8 || i >= 9) ? 25 : 15);
       }
 
       final bytes = excel.encode();

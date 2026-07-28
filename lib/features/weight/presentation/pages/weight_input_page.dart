@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_shell_scaffold.dart';
 import '../../../../core/widgets/app_surface_card.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../features/shared/presentation/widgets/baby_profile_card.dart';
+import '../widgets/edit_weight_bottom_sheet.dart';
 import '../widgets/weight_entry_form.dart';
 
 class WeightInputPage extends StatelessWidget {
@@ -85,41 +86,41 @@ class WeightInputPage extends StatelessWidget {
                 ).format(entry.measuredAt);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: AppSurfaceCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${entry.weightGram} gram',
-                                style: Theme.of(context).textTheme.titleLarge,
+                  child: GestureDetector(
+                    onTap: () => EditWeightBottomSheet.show(context, entry),
+                    child: AppSurfaceCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${entry.weightGram} gram',
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
                               ),
-                            ),
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: const BoxDecoration(
+                              const Icon(
+                                Icons.edit_outlined,
+                                size: 18,
                                 color: AppColors.primary600,
-                                shape: BoxShape.circle,
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          formattedDate,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        if (entry.note.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
-                            entry.note,
+                            formattedDate,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
+                          if (entry.note.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              entry.note,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 );
